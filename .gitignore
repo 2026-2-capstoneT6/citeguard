@@ -45,3 +45,11 @@ pgdata/
 # ===== 예외 =====
 !ai/eval/golden_set_v1.jsonl
 !ai/eval/citation_fixtures.json
+
+# ===== AI 코딩 도구 =====
+.claude/
+.claude.json
+CLAUDE.md
+.cursor/
+.aider*
+.github/copilot-instructions.md

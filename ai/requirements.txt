@@ -1,0 +1,11 @@
+# 버전은 초기 구현 후 pip freeze로 고정할 것
+torch
+sentence-transformers
+FlagEmbedding
+numpy
+psycopg[binary]
+python-dotenv
+
+# 평가
+ragas
+datasets

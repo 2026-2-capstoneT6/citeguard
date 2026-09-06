@@ -1,0 +1,9 @@
+# 버전은 초기 구현 후 pip freeze로 고정할 것
+fastapi
+uvicorn[standard]
+sse-starlette
+pydantic
+pydantic-settings
+python-dotenv
+psycopg[binary]
+sqlalchemy
