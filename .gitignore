@@ -1,0 +1,47 @@
+# ===== 커밋 금지 =====
+.env
+.env.*
+!.env.example
+*.key
+credentials.json
+*.pem
+
+# ===== 대용량 =====
+models/
+ai/models/
+*.bin
+*.safetensors
+*.gguf
+data/raw/
+data/dumps/
+*.sqlite
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ===== Node =====
+node_modules/
+dist/
+build/
+.vite/
+*.local
+
+# ===== Docker / DB =====
+pgdata/
+*.dump
+
+# ===== 에디터 / OS =====
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# ===== 예외 =====
+!ai/eval/golden_set_v1.jsonl
+!ai/eval/citation_fixtures.json
