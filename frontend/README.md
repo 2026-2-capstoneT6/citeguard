@@ -30,6 +30,15 @@ npm run dev
 - API 스키마: [../docs/api.md](../docs/api.md)
 - 신뢰도 밴드 표시 규칙: [../docs/architecture.md](../docs/architecture.md)
 
-## UI 결정 대기 항목
+## 확정된 UI 규칙
 
-- `unverifiable`(저장소에 없지만 실존할 수 있는 판례)을 어떻게 표시할지 — 숨김 / 회색 / "확인 불가" 배지
+| 상황 | 표시 |
+|---|---|
+| 인용 `verified_exists` | 초록 배지, 클릭 시 원문 병렬 뷰 |
+| 인용 `not_found` | 주황 배지 + 경고 아이콘 (환각 가능성) |
+| 인용 `unverifiable` | **회색 배지 "출처 확인 불가"** + 툴팁 설명. 숨기지 않는다 |
+| `flags`에 `insufficient_evidence` | "관련 판례를 찾지 못했습니다" 안내 배너. 단, `answer` 본문은 그대로 렌더링 |
+| 스트리밍 중 | 인용 배지는 "확인 중" 상태. `citations` 이벤트 수신 후 확정 표시 |
+
+스트리밍은 `POST /api/consultations` (`stream: true`) → `202`로 받은 id로
+`GET /api/consultations/{id}/stream`을 `EventSource`로 구독하는 2단계 방식이다.

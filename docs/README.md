@@ -8,13 +8,34 @@
 | [proposal.md](proposal.md) — 제안서 | 작성 중 (9/10 마감) | 공동 |
 | [srs.md](srs.md) — 요구사항 명세 | 미착수 | 공동 |
 | [architecture.md](architecture.md) — 시스템 아키텍처 | 초안 | AI + BE |
-| [api.md](api.md) — API 명세 | 미착수 | BE |
-| [db-schema.md](db-schema.md) — DB 스키마 | 미착수 | BE |
+| [api.md](api.md) — API 명세 | **v1 확정** | BE |
+| [db-schema.md](db-schema.md) — DB 스키마 | **v1 확정** | BE |
 | [evaluation/](evaluation/) — 평가 결과·ablation | 미착수 | AI |
 
-## 우선순위
+## 병렬 개발 가능 상태
 
-**1~2주차에 아래 2개를 먼저 확정**해야 세 파트가 병렬로 개발할 수 있다.
+`api.md`와 `db-schema.md`가 확정되어 세 파트가 서로 기다리지 않고 개발할 수 있다.
 
-1. `api.md` — 상담 요청/응답 JSON 스키마 (특히 `citations[]` + 신뢰도)
-2. `db-schema.md` — 판례 레코드 구조
+- **FE**: `api.md`의 열거형·응답 스키마로 위저드 폼과 화면을 만든다. 백엔드 없이 목 JSON으로 시작 가능
+- **BE**: `backend/db/init/02_schema.sql` 실행 후 엔드포인트 구현
+- **AI**: `db-schema.md`의 RRF 쿼리를 기준으로 검색 파이프라인 구현
+
+스키마를 바꿔야 하면 **문서를 먼저 고치고 세 파트에 공유**한다.
+
+## 확정된 설계 결정
+
+| ID | 결정 | 문서 |
+|---|---|---|
+| D-1 | 근거 부족 시 `200` + `flags:["insufficient_evidence"]` (에러 아님) | api.md |
+| D-2 | 스트리밍은 `POST 202` → `GET stream` 2단계 (EventSource 사용) | api.md |
+| D-3 | `unverifiable` 인용은 회색 배지 "출처 확인 불가" | api.md |
+| D-4 | MVP 무인증, `consultation_id`로만 접근 | api.md |
+| D-A | 한국어 키워드 검색은 `simple` + `pg_trgm`으로 시작 | db-schema.md |
+
+## 남은 결정 대기
+
+| ID | 내용 | 기한 |
+|---|---|---|
+| D-B | `full_text` 확보 가능 여부 | 1주차 데이터 검증 |
+| D-C | HNSW 파라미터 튜닝 | 데이터 규모 확정 후 |
+| D-E | 형태소 분석기 도입 여부 | 검색 지표 1차 측정 후 |

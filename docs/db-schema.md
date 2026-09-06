@@ -1,60 +1,181 @@
 # DB 스키마
 
-> 상태: 미착수 — **1~2주차 최우선 확정 항목**
-> PostgreSQL 16 + pgvector
+PostgreSQL 16 + pgvector. 실행 가능한 DDL은 [`backend/db/init/02_schema.sql`](../backend/db/init/02_schema.sql).
 
-## 테이블 (예정)
+## 설계 원칙
 
-### `cases` — 판례 원문
+1. **단일 DB.** 벡터 검색·키워드 검색·원문 조회를 Postgres 하나에서 처리한다. 별도 벡터 DB나 Elasticsearch를 두지 않아 운영 복잡도를 낮춘다.
+2. **청크와 원문 분리.** 검색은 `case_chunks`(구조 단위 조각)에서, 사용자에게 보여줄 원문은 `cases`에서 가져온다.
+3. **상담 기록을 남긴다.** `consultations` + `consultation_citations`는 평가·재현·피드백의 기준이 된다. 어떤 근거 문서로 어떤 답을 냈는지 추적 가능해야 한다.
+
+## 테이블 관계
+
+```
+cases ──< case_chunks
+  │            (검색 대상, embedding + tsv)
+  │
+  └──────────< consultation_citations >────── consultations ──< feedback
+                      │                            
+statutes ─────────────┘
+```
+
+---
+
+## `cases` — 판례 원문
 
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | `id` | bigserial PK | |
-| `case_no` | text UNIQUE | 사건번호 (예: 2019다12345) — **Citation Gate 대조 키** |
-| `court` | text | 법원 |
+| `case_no` | text UNIQUE | 사건번호 `2019다12345` |
+| `case_no_norm` | text (생성 컬럼) | 숫자·한글만 남긴 정규화형. **Citation Gate 대조 키** |
+| `court` | text | 대법원 / 서울중앙지방법원 … |
 | `decided_at` | date | 선고일 |
-| `case_type` | text | 사건 종류 |
-| `instance` | text | 심급 |
+| `case_type` | text | 민사 / 형사 |
+| `instance` | text | 1심 / 2심 / 3심 |
+| `title` | text | 사건명 |
 | `holding` | text | 판시사항 |
 | `summary` | text | 판결요지 |
+| `referenced` | text | 참조조문 |
 | `full_text` | text | 전문 (확보 가능 시) |
 | `source_url` | text | 출처 |
+| `is_traffic` | bool | 교통사고 관련 필터 |
 
-### `case_chunks` — 검색용 청크
+`case_no_norm`이 핵심이다. 답변에 `대법원 2019. 5. 14. 선고 2019다12345 판결`처럼 적혀도, 공백·마침표를 제거한 `2019다12345`로 대조할 수 있다.
+
+## `case_chunks` — 검색 단위
 
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | `id` | bigserial PK | |
-| `case_id` | bigint FK → cases | |
-| `section` | text | 판시사항 / 판결요지 / 참조조문 / 이유 |
+| `case_id` | bigint FK | → cases |
+| `section` | enum | `holding` / `summary` / `referenced` / `reasoning` |
+| `seq` | int | 같은 섹션 내 순번 |
 | `content` | text | 청크 본문 |
-| `embedding` | vector(1024) | BGE-M3 임베딩 |
-| `tsv` | tsvector | 키워드 검색용 (Postgres FTS) |
+| `embedding` | vector(1024) | BGE-M3 출력 |
+| `tsv` | tsvector (생성) | 키워드 검색용 |
 
-### `statutes` — 법령 조문
+> **청킹 규칙**: 판례를 글자 수로 자르지 말고 판시사항 / 판결요지 / 참조조문 / 이유 문단 단위로 나눈다. 검색 정확도에 직접 영향을 주며, 청킹 전략 비교는 평가 실험 항목이다.
+
+## `statutes` — 법령 조문
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `law_name` | text | 도로교통법 |
+| `article_no` / `paragraph_no` / `item_no` | text | 제5조 / 제1항 / 제1호 |
+| `ref_key` | text UNIQUE | `도로교통법제5조제1항` — **Citation Gate 대조 키** |
+| `content` | text | 조문 본문 |
+| `embedding`, `tsv` | | 판례와 동일 |
+
+## `consultations` — 상담 기록
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `id` | uuid PK | |
+| `input` | jsonb | 위저드 입력 원본 |
+| `query_text` | text | 검색에 사용한 변환 질의 |
+| `answer` | text | 생성된 답변 (마크다운) |
+| `trust_score` | real | 0.0 ~ 1.0 |
+| `trust_band` | text | high / medium / low / unverified |
+| `flags` | text[] | `uncited_claim_detected` 등 |
+| `retrieved` | jsonb | 선택된 근거 chunk id + 점수 — **재현성용** |
+| `model`, `latency_ms` | | 성능 측정용 |
+
+## `consultation_citations` — Citation Gate 출력
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `raw` | text | 답변에 나타난 원문 그대로 |
+| `ref_type` | text | `court_case` / `statute` |
+| `ref_no` | text | 추출·정규화된 식별자 |
+| `in_context` | bool | 근거 문서에 실제로 있던 인용인가 |
+| `verification` | text | `verified_exists` / `not_found` / `unverifiable` |
+| `case_id` / `statute_id` | bigint FK | 매칭된 레코드 |
+| `char_offset` | int | 답변 내 위치 — 프론트 하이라이트용 |
+
+## `feedback`
 
 | 컬럼 | 타입 |
 |---|---|
-| `id` | bigserial PK |
-| `law_name` | text |
-| `article` | text (조·항·호) |
-| `content` | text |
-| `effective_date` | date |
+| `rating` | smallint (`-1` / `1`) |
+| `reason` | text |
+| `is_hallucination` | bool |
 
-### `feedback` — 답변 피드백
+---
 
-| 컬럼 | 타입 |
-|---|---|
-| `id` | bigserial PK |
-| `consultation_id` | text |
-| `rating` | smallint (+1 / -1) |
-| `hallucination_report` | text |
-| `created_at` | timestamptz |
+## 핵심 쿼리
 
-## 인덱스 (예정)
+### 1. 하이브리드 검색 (RRF 결합)
+
+벡터 top-50과 키워드 top-50을 각각 구해 Reciprocal Rank Fusion으로 합친다.
+`k=60`은 RRF 논문의 관례값이며 튜닝 대상이다.
 
 ```sql
-CREATE INDEX ON case_chunks USING hnsw (embedding vector_cosine_ops);
-CREATE INDEX ON case_chunks USING gin (tsv);
-CREATE INDEX ON cases (case_no);
+WITH vec AS (
+    SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> $1) AS rank
+    FROM case_chunks
+    WHERE embedding IS NOT NULL
+    ORDER BY embedding <=> $1
+    LIMIT 50
+),
+kw AS (
+    SELECT c.id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(c.tsv, q) DESC) AS rank
+    FROM case_chunks c, plainto_tsquery('simple', $2) q
+    WHERE c.tsv @@ q
+    ORDER BY ts_rank_cd(c.tsv, q) DESC
+    LIMIT 50
+)
+SELECT
+    COALESCE(vec.id, kw.id) AS chunk_id,
+    COALESCE(1.0 / (60 + vec.rank), 0) + COALESCE(1.0 / (60 + kw.rank), 0) AS rrf_score
+FROM vec
+FULL OUTER JOIN kw ON vec.id = kw.id
+ORDER BY rrf_score DESC
+LIMIT 50;
 ```
+
+- `$1` = 질의 임베딩 (`vector(1024)`)
+- `$2` = 질의 텍스트
+- `<=>` = 코사인 거리 (작을수록 유사)
+
+이 결과 50건을 리랭커에 넘겨 top-5를 확정한다.
+
+### 2. Citation Gate 대조
+
+```sql
+-- 판례
+SELECT id, case_no, court, decided_at, source_url
+FROM cases
+WHERE case_no_norm = regexp_replace($1, '[^0-9가-힣]', '', 'g');
+
+-- 법령
+SELECT id, law_name, article_no, content
+FROM statutes
+WHERE ref_key = $1;
+```
+
+결과가 있으면 `verified_exists`, 없으면 `not_found`.
+DB에 없지만 실존 가능성이 있는 경우(수집 범위 밖)는 `unverifiable`로 분류한다.
+
+### 3. 근거 판례 원문 조회 (병렬 뷰용)
+
+```sql
+SELECT case_no, court, decided_at, title, holding, summary, referenced, full_text, source_url
+FROM cases
+WHERE case_no_norm = regexp_replace($1, '[^0-9가-힣]', '', 'g');
+```
+
+---
+
+## 확정 사항
+
+| ID | 결정 | 근거 |
+|---|---|---|
+| D-A | 한국어 키워드 검색은 **`simple` 설정 + `pg_trgm`으로 시작** | 의미 매칭은 벡터 검색이 담당하고 키워드는 보조 역할이다. mecab-ko 같은 형태소 분석기는 Docker 이미지를 직접 빌드해야 해서 초기 세팅 리스크가 크다. Recall@10을 측정해 부족함이 드러나면 그때 도입하고, 도입 전후 지표 비교 자체를 평가 실험 항목으로 삼는다 |
+
+## 결정 대기 항목
+
+| ID | 내용 | 기한 |
+|---|---|---|
+| D-B | `full_text` 확보 가능 여부 — 불가 시 판시사항·판결요지만으로 청킹 | 1주차 데이터 검증 |
+| D-C | HNSW 파라미터(`m`, `ef_construction`) 튜닝 | 데이터 규모 확정 후 |
+| D-E | 형태소 분석기 도입 여부 (D-A의 후속) | 검색 지표 1차 측정 후 |
