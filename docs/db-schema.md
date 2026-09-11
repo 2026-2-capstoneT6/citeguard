@@ -88,9 +88,25 @@ statutes ─────────────┘
 | `ref_type` | text | `court_case` / `statute` |
 | `ref_no` | text | 추출·정규화된 식별자 |
 | `in_context` | bool | 근거 문서에 실제로 있던 인용인가 |
-| `verification` | text | `verified_exists` / `not_found` / `unverifiable` |
+| `verification` | text | **1단계 실존 검증**. `verified_exists` / `not_found` / `unverifiable` |
+| `consistency` | text | **2단계 정합성 검증**. `entailment` / `neutral` / `contradiction` / `not_checked` |
+| `consistency_score` | real | 정합성 판정 확신도 0.0~1.0 |
+| `claim_text` | text | 판정 대상이 된 답변 문장 — 평가·오답 분석용 |
 | `case_id` / `statute_id` | bigint FK | 매칭된 레코드 |
 | `char_offset` | int | 답변 내 위치 — 프론트 하이라이트용 |
+
+2단계는 1단계가 `verified_exists`일 때만 수행한다. 그 외에는 `not_checked`로 남는다.
+
+### 인용 신뢰 등급 (파생)
+
+등급은 컬럼으로 저장하지 않고 세 필드로 계산한다. 규칙이 바뀌면 과거 기록도 같은 규칙으로 다시 계산되어야 하기 때문이다.
+
+| 등급 | 조건 |
+|---|---|
+| 검증 완료 | `verified_exists` + `entailment` |
+| 부분 검증 | `verified_exists` + (`neutral` \| `not_checked`), 또는 `unverifiable` |
+| 인용 오류 의심 | `verified_exists` + `contradiction`, 또는 `in_context = false` |
+| 환각 | `not_found` |
 
 ## `feedback`
 

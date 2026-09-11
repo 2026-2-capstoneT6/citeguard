@@ -5,9 +5,9 @@
 
 | 문서 | 상태 | 담당 |
 |---|---|---|
-| [proposal.md](proposal.md) — 제안서 | 작성 중 (9/10 마감) | 공동 |
-| [srs.md](srs.md) — 요구사항 명세 | 미착수 | 공동 |
-| [architecture.md](architecture.md) — 시스템 아키텍처 | 초안 | AI + BE |
+| [proposal.md](proposal.md) — 제안서 | **제출 완료 (v3, 2026-09-10)** | 공동 |
+| [srs.md](srs.md) — 요구사항 명세 | 초안 | 공동 |
+| [architecture.md](architecture.md) — 시스템 아키텍처 | **제안서 v3 반영** | AI + BE |
 | [api.md](api.md) — API 명세 | **v1 확정** | BE |
 | [db-schema.md](db-schema.md) — DB 스키마 | **v1 확정** | BE |
 | [evaluation/](evaluation/) — 평가 결과·ablation | 미착수 | AI |
@@ -28,9 +28,12 @@
 |---|---|---|
 | D-1 | 근거 부족 시 `200` + `flags:["insufficient_evidence"]` (에러 아님) | api.md |
 | D-2 | 스트리밍은 `POST 202` → `GET stream` 2단계 (EventSource 사용) | api.md |
-| D-3 | `unverifiable` 인용은 회색 배지 "출처 확인 불가" | api.md |
+| D-3 | `unverifiable` 인용은 회색 배지 "확인 필요". 숨기지 않는다 | api.md |
 | D-4 | MVP 무인증, `consultation_id`로만 접근 | api.md |
 | D-A | 한국어 키워드 검색은 `simple` + `pg_trgm`으로 시작 | db-schema.md |
+| D-5 | Citation Gate는 **2단계** — `verification`(실존) + `consistency`(정합성) | api.md, architecture.md |
+| D-6 | `consistency`는 Gate v1에서 항상 `not_checked`. FE는 처음부터 분기 준비 | api.md, frontend/README.md |
+| D-7 | 인용 신뢰 등급은 **저장하지 않고 파생** — 기준 변경 시 과거 기록 재계산 가능하게 | db-schema.md |
 
 ## 남은 결정 대기
 

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 app = FastAPI(
     title="CiteGuard API",
-    description="교통사고 판례 기반 1차 법률 지원 서비스",
+    description="교통사고 판례 기반 초기 정보 탐색 지원 서비스",
     version="0.1.0",
 )
 

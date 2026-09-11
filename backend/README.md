@@ -6,9 +6,16 @@
 
 - FastAPI 서버, 요청 오케스트레이션, SSE 스트리밍
 - 판례 데이터 수집·전처리·청킹·적재 파이프라인
-- 하이브리드 검색 인프라 (pgvector + Postgres FTS, RRF)
-- **Citation Gate 구현** (사건번호 추출, DB 대조, 신뢰도 산출)
+- 하이브리드 검색 인프라 (pgvector + pg_trgm, RRF)
+- **Citation Gate 구현** — 인용 추출 → 실존 검증 → 정합성 검증 → 신뢰 등급 산출
 - 평가 자동화 하네스
+
+## 담당 지표
+
+| 지표 | 목표 |
+|---|---|
+| 인용 실존 검증 정확도 | ≥ 0.95 |
+| P95 응답 지연 | 첫 토큰 ≤ 3초, 전체 완료 ≤ 10초 |
 
 ## 세팅
 
@@ -47,7 +54,20 @@ backend/
 
 ## Citation Gate 구현 노트
 
+알고리즘 설계는 AI 파트, 구현은 백엔드다. 계약은 [../docs/api.md](../docs/api.md)를 따른다.
+
+**v1 — 1단계 실존 검증 (Phase 2, MVP)**
+
 - 사건번호 정규식 기본형: `\d{4}[가-힣]{1,3}\d+` — 표기 변형(선고일 포함, 공백, 병렬 인용) 대응 필요
-- 판정: `verified_exists` / `not_found` / `unverifiable`
-- 인터페이스 계약: [../docs/architecture.md](../docs/architecture.md)
-- 테스트: 실존 사건번호 20건 + 가상 사건번호 20건 픽스처로 검증
+- 정규화 후 `cases.case_no_norm`과 대조. 법령은 `statutes.ref_key`
+- `verification`: `verified_exists` / `not_found` / `unverifiable`
+- 이 단계에서 `consistency`는 **항상 `not_checked`로 내려보낸다**
+
+**v2 — 2단계 정합성 검증 (Phase 3)**
+
+- `verified_exists`인 인용만 대상
+- 답변에서 해당 인용이 뒷받침하는 주장 문장을 잘라내 `claim_text`에 담고, 판례의 `summary`(판결요지)와 함께 함의 판정
+- `consistency`: `entailment` / `neutral` / `contradiction`
+- 결과는 `consultation_citations`에 행 단위로 저장 — 이게 곧 평가 데이터다
+
+**테스트**: `ai/eval/citation_fixtures.json` 60건 (실존 20 / 미실존 20 / 왜곡 20)

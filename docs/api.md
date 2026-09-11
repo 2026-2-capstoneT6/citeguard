@@ -111,6 +111,9 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
       "ref_no": "2019다12345",
       "in_context": true,
       "verification": "verified_exists",
+      "consistency": "entailment",
+      "consistency_score": 0.91,
+      "claim_text": "직진 차량과 좌회전 차량의 사고에서는 좌회전 차량의 과실이 크게 인정됩니다.",
       "char_offset": 142,
       "source": {
         "case_no": "2019다12345",
@@ -125,6 +128,9 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
       "ref_no": "도로교통법제25조제1항",
       "in_context": true,
       "verification": "verified_exists",
+      "consistency": "entailment",
+      "consistency_score": 0.88,
+      "claim_text": "교차로에서 좌회전하려는 차의 운전자는 직진 차량의 진행을 방해해서는 안 됩니다.",
       "char_offset": 310,
       "source": { "law_name": "도로교통법", "article_no": "제25조", "url": "https://..." }
     }
@@ -181,28 +187,57 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | `ref_type` | `court_case` \| `statute` | |
 | `ref_no` | string | 정규화된 식별자. `/api/cases/{ref_no}` 호출에 사용 |
 | `in_context` | bool | 검색된 근거 문서에 실제로 있던 인용인가 |
-| `verification` | (아래 표) | 검증 결과 |
+| `verification` | (아래 표) | **1단계** 실존 검증 결과 |
+| `consistency` | (아래 표) | **2단계** 정합성 검증 결과 |
+| `consistency_score` | float \| null | 정합성 판정 확신도 0.0~1.0 |
+| `claim_text` | string \| null | 2단계가 판정한 답변 문장. 오답 분석용 |
 | `char_offset` | int | `answer` 내 시작 위치 (하이라이트용) |
 | `source` | object \| null | `verified_exists`인 경우에만 채워짐 |
 
-### `verification` 값과 UI 표시 규칙 (D-3)
+### `verification` — 1단계 실존 검증
 
-| 값 | 의미 | UI |
+| 값 | 의미 |
+|---|---|
+| `verified_exists` | 공공 법률 DB에서 확인됨 |
+| `not_found` | DB에 없음 → **환각** |
+| `unverifiable` | 수집 범위 밖이라 판정 불가 |
+
+### `consistency` — 2단계 정합성 검증
+
+답변의 주장 문장(`claim_text`)과 실제 판결요지의 함의 관계.
+**`verification`이 `verified_exists`일 때만 수행**하며, 그 외에는 `not_checked`.
+
+| 값 | 의미 |
+|---|---|
+| `entailment` | 판결요지가 답변의 주장을 뒷받침함 |
+| `neutral` | 관련은 있으나 주장을 직접 지지하지 않음 |
+| `contradiction` | 판결요지가 답변의 주장과 모순됨 → **판시 왜곡** |
+| `not_checked` | 2단계 미수행 (실존 미확인, 또는 Gate v1 단계) |
+
+> Citation Gate v1(Phase 2, MVP)은 `consistency`를 항상 `not_checked`로 내려보낸다.
+> v2(Phase 3)부터 실제 판정값이 들어간다. **프론트엔드는 v1 시점부터 `not_checked`를 처리할 수 있게 만들어 둘 것.**
+
+### 인용 신뢰 등급 — UI 표시 규칙 (D-3, D-5)
+
+등급은 응답에 담지 않는다. 프론트엔드가 아래 규칙으로 계산해 배지를 렌더링한다.
+
+| 등급 | 조건 | 배지 |
 |---|---|---|
-| `verified_exists` | DB에서 확인됨 | 초록 배지, 클릭 시 원문 열림 |
-| `not_found` | DB에 없음 → **환각 가능성** | 주황 배지 + 경고 아이콘 |
-| `unverifiable` | 수집 범위 밖이라 판정 불가 | **회색 배지 "출처 확인 불가"**, 툴팁으로 "본 시스템의 판례 수집 범위 밖입니다" |
+| 검증 완료 | `verified_exists` + `entailment` | 초록. 클릭 시 원문 병렬 뷰 |
+| 부분 검증 | `verified_exists` + (`neutral` \| `not_checked`), 또는 `unverifiable` | **회색 "확인 필요"** + 사유 툴팁 |
+| 인용 오류 의심 | `verified_exists` + `contradiction`, 또는 `in_context: false` | 주황 + 경고 아이콘 |
+| 환각 | `not_found` | 빨강 + 경고 |
 
-> `unverifiable`은 숨기지 않는다. 답변 본문에 언급된 인용이 목록에 없으면 사용자가 혼란스럽고, 실존할 수도 있는 판례를 경고색으로 표시하면 부당하게 의심하게 만든다. 우리가 아는 것은 "확인하지 못했다"뿐이므로 중립적으로 표시한다.
+> `unverifiable`은 숨기지 않는다. 답변 본문에 언급된 인용이 목록에 없으면 사용자가 혼란스럽고, 실존할 수도 있는 판례를 경고색으로 표시하면 부당하게 의심하게 만든다. 우리가 아는 것은 "확인하지 못했다"뿐이므로 중립적으로 표시한다. → D-3
 
-### `trust_band` — 신뢰도 밴드
+### `trust_band` — 상담 단위 신뢰도
 
 | 값 | 조건 | UI |
 |---|---|---|
-| `high` | 모든 인용이 `verified_exists` + `in_context` | 초록 |
-| `medium` | `not_found` 없고, `unverifiable`이 일부 존재 | 회색 |
-| `low` | `not_found` 1건 이상 | 주황 + 경고 |
-| `unverified` | 인용 0건이거나 검증 단계 실패 | 회색 + "확인 불가" |
+| `high` | 모든 인용이 검증 완료 등급 | 초록 |
+| `medium` | 환각·인용 오류 의심 없고, 부분 검증이 일부 존재 | 회색 |
+| `low` | 인용 오류 의심 1건 이상 (환각은 없음) | 주황 + 경고 |
+| `unverified` | 환각 1건 이상, 인용 0건, 또는 검증 단계 실패 | 빨강 + "확인 불가" |
 
 ### `flags[]`
 
@@ -251,6 +286,7 @@ data: {"consultation_id": "0f9c2b7e-..."}
 > **왜 2단계인가 (D-2)**: 브라우저 `EventSource` API는 GET만 지원한다. POST로 스트림을 직접 열려면 `fetch` + `ReadableStream`으로 SSE를 손수 파싱하고 재연결도 직접 구현해야 한다. 2단계로 나누면 `EventSource`를 그대로 쓸 수 있고, `consultation_id`가 먼저 생성되므로 DB 기록·재조회·스트림 끊김 후 재구독이 모두 자연스럽다.
 
 > 인용 검증은 **답변 전체가 생성된 뒤에만** 가능하므로 `citations`는 항상 `token` 스트림이 끝난 후에 온다. 프론트는 그 전까지 인용 배지를 "확인 중" 상태로 표시한다.
+> 단, 검증이 토큰 출력을 막지는 않는다. 사용자 체감 대기 시간은 첫 토큰까지의 시간으로 결정된다.
 
 ---
 
@@ -331,5 +367,7 @@ data: {"consultation_id": "0f9c2b7e-..."}
 |---|---|---|
 | D-1 | 근거 부족 시 **`200` + `flags:["insufficient_evidence"]`** | FR-07의 취지는 "단정하지 않고 사실을 알린다". 에러로 던지면 프론트가 빈 화면을 띄워 고장처럼 보인다. 에러 코드는 실제 장애 전용 |
 | D-2 | 스트리밍은 **`POST 202` → `GET stream` 2단계** | `EventSource`가 GET만 지원. id 선생성으로 DB 기록·재구독이 자연스러움 |
-| D-3 | `unverifiable`은 **회색 배지 "출처 확인 불가"** | 숨기면 근거를 못 보고, 경고색이면 실존 판례를 부당하게 의심하게 됨 |
+| D-3 | `unverifiable`은 **회색 배지 "확인 필요"** (부분 검증 등급) | 숨기면 근거를 못 보고, 경고색이면 실존 판례를 부당하게 의심하게 됨 |
 | D-4 | MVP는 **무인증**, `consultation_id`(UUID)로만 접근 | 학기 데모 범위. 인증은 확장 항목 |
+| D-5 | Citation Gate는 **2단계**. `verification`(실존) + `consistency`(정합성) 두 필드로 분리 | 실존만으로는 판시 왜곡 인용을 못 잡는다. 등급은 두 필드의 조합으로 파생시켜, 기준이 바뀌어도 과거 기록을 같은 규칙으로 재계산할 수 있게 한다 |
+| D-6 | `consistency`는 v1에서 항상 `not_checked` | Gate v1(Phase 2)은 실존까지만. FE는 v1 시점부터 `not_checked` 분기를 갖춰 둔다 |

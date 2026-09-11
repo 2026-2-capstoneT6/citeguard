@@ -134,14 +134,30 @@ CREATE TABLE IF NOT EXISTS consultation_citations (
 
     -- 근거 문서(context)에 실제로 있던 인용인가
     in_context      BOOLEAN NOT NULL DEFAULT FALSE,
-    -- DB 대조 결과
+
+    -- [1단계] 실존 검증: DB 대조 결과
     verification    TEXT    NOT NULL CHECK (
                         verification IN ('verified_exists','not_found','unverifiable')),
+
+    -- [2단계] 정합성 검증: 답변의 주장 문장 vs 실제 판결요지의 함의 관계.
+    --   1단계가 verified_exists일 때만 수행한다. 그 외에는 'not_checked'.
+    consistency     TEXT    NOT NULL DEFAULT 'not_checked' CHECK (
+                        consistency IN ('entailment','neutral','contradiction','not_checked')),
+    consistency_score REAL,                 -- 판정 확신도 0.0~1.0
+    -- 어떤 문장을 판정했는지. 평가·디버깅에 필수 (이게 없으면 오답 분석이 불가능)
+    claim_text      TEXT,
 
     case_id         BIGINT  REFERENCES cases(id),
     statute_id      BIGINT  REFERENCES statutes(id),
     char_offset     INT                     -- 답변 본문 내 위치 (프론트 하이라이트용)
 );
+
+-- 인용 신뢰 등급은 저장하지 않고 (verification, consistency, in_context)로 파생시킨다.
+--   검증 완료     : verified_exists + entailment
+--   부분 검증     : verified_exists + (neutral | not_checked) 또는 unverifiable
+--   인용 오류 의심 : verified_exists + contradiction, 또는 in_context = false
+--   환각          : not_found
+-- 규칙이 바뀔 때 과거 기록까지 재계산되어야 하므로 컬럼으로 굳히지 않는다.
 
 
 -- =====================================================================
