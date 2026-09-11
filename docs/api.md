@@ -212,7 +212,7 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | `entailment` | 판결요지가 답변의 주장을 뒷받침함 |
 | `neutral` | 관련은 있으나 주장을 직접 지지하지 않음 |
 | `contradiction` | 판결요지가 답변의 주장과 모순됨 → **판시 왜곡** |
-| `not_checked` | 2단계 미수행 (실존 미확인, 또는 Gate v1 단계) |
+| `not_checked` | 2단계 미수행. 실존 미확인, Gate v1 단계, 또는 **비교할 판결요지·판시사항이 없는 판례** |
 
 > Citation Gate v1(Phase 2, MVP)은 `consistency`를 항상 `not_checked`로 내려보낸다.
 > v2(Phase 3)부터 실제 판정값이 들어간다. **프론트엔드는 v1 시점부터 `not_checked`를 처리할 수 있게 만들어 둘 것.**
