@@ -1,0 +1,110 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--color-canvas-soft);
+}
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-canvas);
+  border-bottom: 1px solid var(--color-hairline);
+  flex-wrap: wrap;
+}
+
+.app.dark {
+  background: radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.35), transparent 55%),
+    radial-gradient(circle at 82% 0%, rgba(56, 132, 255, 0.28), transparent 50%), #0a0a0e;
+}
+
+.topbar.dark {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.topbar.dark .brandName {
+  color: var(--color-on-primary);
+}
+
+.topbar.dark .brandSub {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.topbar.dark .chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.topbar.dark .chip b {
+  color: var(--color-on-primary);
+}
+
+.topbar.dark .chipEmpty {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  text-decoration: none;
+  color: inherit;
+}
+
+.brandMark {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex: none;
+}
+
+.brandName {
+  display: block;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-heading);
+  color: var(--color-ink);
+}
+
+.brandSub {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  margin-top: 1px;
+}
+
+.chipRow {
+  display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 30px;
+}
+
+.chip {
+  background: var(--color-canvas-soft);
+  border-radius: var(--radius-full);
+  padding: var(--space-xxs) var(--space-sm);
+  font-size: var(--fs-caption);
+  color: var(--color-ink-soft);
+}
+
+.chip b {
+  color: var(--color-ink);
+  font-weight: var(--fw-link);
+}
+
+.chipEmpty {
+  font-size: var(--fs-caption);
+  color: var(--color-text-faint);
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

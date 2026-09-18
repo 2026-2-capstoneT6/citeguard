@@ -1,0 +1,25 @@
+.textarea {
+  width: 100%;
+  min-height: 160px;
+  border: 1.5px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  resize: vertical;
+  background: var(--color-field);
+  color: var(--color-ink);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.hint {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  margin-top: var(--space-sm);
+}

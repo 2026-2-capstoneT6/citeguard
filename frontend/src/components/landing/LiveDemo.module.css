@@ -1,0 +1,49 @@
+.window {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  background: var(--color-canvas);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.5);
+  text-align: left;
+}
+
+.titlebar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-canvas-soft);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  flex: none;
+}
+
+.dotRed {
+  background: #ff5f57;
+}
+
+.dotYellow {
+  background: #febc2e;
+}
+
+.dotGreen {
+  background: #28c840;
+}
+
+.titlebarLabel {
+  margin: 0 auto;
+  transform: translateX(-18px);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.body {
+  height: 600px;
+}
