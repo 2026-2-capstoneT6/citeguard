@@ -2,6 +2,14 @@
 
 from fastapi import FastAPI
 
+import json
+import os
+
+import psycopg
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import uuid
 from datetime import datetime, timezone
 from typing import Literal
@@ -78,22 +86,57 @@ def verify(raw_citations: list[dict]) -> list[dict]:
         })
     return verified
 
+def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str, flags: list[str]) -> None:
+    """상담 기록을 DB에 저장한다 (평가·재현·피드백의 기준)."""
+    conn = psycopg.connect(
+        host=os.environ["POSTGRES_HOST"],
+        port=os.environ["POSTGRES_PORT"],
+        dbname=os.environ["POSTGRES_DB"],
+        user=os.environ["POSTGRES_USER"],
+        password=os.environ["POSTGRES_PASSWORD"],
+    )
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO consultations (id, input, answer, trust_score, trust_band, flags)
+                VALUES (%s, %s::jsonb, %s, %s, %s, %s)
+                """,
+                (consultation_id, json.dumps(req.model_dump()), answer, trust_score, trust_band, flags),
+            )
+    conn.close()
+
 # TODO: GET  /cases/{case_no} — 판례 원문 조회 (FR-12)
 # TODO: POST /feedback — 답변 피드백 (FR-14)
 
 @app.post("/api/consultations")
 def create_consultation(req: ConsultationRequest) -> dict:
-    """상담 요청 오케스트레이션: generate() -> verify() -> 응답 조립."""
+    """상담 요청 오케스트레이션: generate() -> verify() -> 저장 -> 응답 조립."""
+    consultation_id = str(uuid.uuid4())
     result = generate(req)
     citations = verify(result["raw_citations"])
 
+    answer = result["answer"]
+    trust_score = 0.86 if citations else 0.0
+    trust_band = "high" if citations else "unverified"
+    flags = [] if citations else ["insufficient_evidence"]
+
+    save_consultation(
+        consultation_id=consultation_id,
+        req=req,
+        answer=answer,
+        trust_score=trust_score,
+        trust_band=trust_band,
+        flags=flags,
+    )
+
     return {
-        "consultation_id": str(uuid.uuid4()),
-        "answer": result["answer"],
+        "consultation_id": consultation_id,
+        "answer": answer,
         "citations": citations,
-        "trust_score": 0.86 if citations else 0.0,
-        "trust_band": "high" if citations else "unverified",
-        "flags": [] if citations else ["insufficient_evidence"],
+        "trust_score": trust_score,
+        "trust_band": trust_band,
+        "flags": flags,
         "retrieved_count": result["retrieved_count"],
         "disclaimer": "본 답변은 법률 자문이 아니며 참고용입니다.",
         "created_at": datetime.now(timezone.utc).isoformat(),
