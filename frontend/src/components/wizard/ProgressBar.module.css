@@ -1,0 +1,26 @@
+.progress {
+  display: flex;
+  gap: var(--space-xxs);
+  margin-bottom: var(--space-xl);
+}
+
+.seg {
+  flex: 1;
+  height: 3px;
+  background: var(--color-hairline);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+}
+
+.done {
+  background: var(--color-ink);
+}
+
+.current::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: 0.4;
+}

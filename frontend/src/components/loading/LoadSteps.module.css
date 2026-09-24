@@ -1,0 +1,88 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  position: relative;
+}
+
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 44px;
+  width: 1px;
+  height: calc(100% - 8px);
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.3s ease;
+}
+
+.step.done:not(:last-child)::after {
+  background: linear-gradient(180deg, #6c8cff, #a78bfa);
+}
+
+.dot {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  z-index: 1;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step.active .dot {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 5px rgba(167, 139, 250, 0.16);
+}
+
+.step.done .dot {
+  border-color: transparent;
+  background: linear-gradient(120deg, #6c8cff, #a78bfa);
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: var(--radius-full);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #a78bfa;
+  animation: spin 0.7s linear infinite;
+}
+
+.check {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: var(--fw-link);
+}
+
+.text {
+  font-size: var(--fs-title);
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.2s ease, font-size 0.2s ease;
+}
+
+.step.active .text {
+  color: var(--color-on-primary);
+  font-weight: var(--fw-heading);
+  font-size: var(--fs-h4);
+}
+
+.step.done .text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

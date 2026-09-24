@@ -1,0 +1,24 @@
+.loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: clamp(48px, 22vh, 220px) var(--space-lg) var(--space-lg);
+  text-align: left;
+}
+
+.title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-heading);
+  color: var(--color-on-primary);
+  margin-bottom: var(--space-sm);
+  word-break: keep-all;
+}
+
+.sub {
+  font-size: var(--fs-body);
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: var(--space-xxl);
+}

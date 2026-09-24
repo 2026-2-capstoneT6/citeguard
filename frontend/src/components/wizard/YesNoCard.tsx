@@ -1,0 +1,34 @@
+import styles from './QuestionCard.module.css';
+
+interface YesNoCardProps {
+  eyebrow: string;
+  question: string;
+  selected: boolean | undefined;
+  onSelect: (value: boolean) => void;
+}
+
+export default function YesNoCard({ eyebrow, question, selected, onSelect }: YesNoCardProps) {
+  const options: { value: boolean; label: string }[] = [
+    { value: true, label: '예' },
+    { value: false, label: '아니오' },
+  ];
+
+  return (
+    <div>
+      <div className={styles.eyebrow}>{eyebrow}</div>
+      <h2 className={styles.question}>{question}</h2>
+      <div className={styles.options}>
+        {options.map((opt) => (
+          <button
+            key={String(opt.value)}
+            type="button"
+            className={`${styles.opt} ${selected === opt.value ? styles.selected : ''}`}
+            onClick={() => onSelect(opt.value)}
+          >
+            <span className={styles.optLabel}>{opt.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
