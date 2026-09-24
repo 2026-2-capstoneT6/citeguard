@@ -34,11 +34,12 @@
 | D-5 | Citation Gate는 **2단계** — `verification`(실존) + `consistency`(정합성) | api.md, architecture.md |
 | D-6 | `consistency`는 Gate v1에서 항상 `not_checked`. FE는 처음부터 분기 준비 | api.md, frontend/README.md |
 | D-7 | 인용 신뢰 등급은 **저장하지 않고 파생** — 기준 변경 시 과거 기록 재계산 가능하게 | db-schema.md |
+| D-B | **`full_text` 확보 가능** (2026-09-11 실측). 전문까지 청킹 | db-schema.md |
 
 ## 남은 결정 대기
 
 | ID | 내용 | 기한 |
 |---|---|---|
-| D-B | `full_text` 확보 가능 여부 | 1주차 데이터 검증 |
 | D-C | HNSW 파라미터 튜닝 | 데이터 규모 확정 후 |
 | D-E | 형태소 분석기 도입 여부 | 검색 지표 1차 측정 후 |
+| D-F | 형사 판례 검색 노출 정책 — 수집은 전부, 검색 시 `case_type` 필터 여부 | 골든셋 작성 시 |

@@ -28,8 +28,12 @@ CREATE TABLE IF NOT EXISTS cases (
 
     holding      TEXT,                                  -- 판시사항
     summary      TEXT,                                  -- 판결요지
-    referenced   TEXT,                                  -- 참조조문
-    full_text    TEXT,                                  -- 전문 (확보 가능한 경우)
+    referenced   TEXT,                                  -- 참조조문 (법령)
+    -- 참조판례. 실제 인용 문자열이 그대로 들어있어 Citation Gate 정규식 검증과
+    -- 인용 픽스처(실존 인용) 구축에 그대로 쓸 수 있다.
+    --   예: '대법원 2026. 1. 29. 선고 2022다287284 판결(공2026상, 641)'
+    referenced_cases TEXT,
+    full_text    TEXT,                                  -- 전문 (판례내용). D-B 확보 확인됨
 
     source_url   TEXT,
     is_traffic   BOOLEAN     NOT NULL DEFAULT FALSE,    -- 교통사고 관련 필터
