@@ -56,6 +56,23 @@ class ConsultationRequest(BaseModel):
     description: str = ""
     stream: bool = False
 
+class FeedbackRequest(BaseModel):
+    rating: Literal[1, -1]
+    reason: str = ""
+    is_hallucination: bool = False
+
+@app.post("/api/consultations/{consultation_id}/feedback", status_code=204)
+def create_feedback(consultation_id: str, feedback: FeedbackRequest) -> None:
+    """피드백 저장."""
+    conn = get_connection()
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO feedback (consultation_id, rating, reason, is_hallucination) VALUES (%s, %s, %s, %s)",
+                (consultation_id, feedback.rating, feedback.reason, feedback.is_hallucination),
+            )
+    conn.close()
+
 def generate(req: ConsultationRequest) -> dict:
     """AI 파이프라인 스텁. 실제로는 검색+리랭커+LLM 호출이 여기 들어간다."""
     return {
@@ -86,15 +103,19 @@ def verify(raw_citations: list[dict]) -> list[dict]:
         })
     return verified
 
-def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str, flags: list[str]) -> None:
-    """상담 기록을 DB에 저장한다 (평가·재현·피드백의 기준)."""
-    conn = psycopg.connect(
+def get_connection() -> psycopg.Connection:
+    """DB 접속. .env의 POSTGRES_* 값을 사용."""
+    return psycopg.connect(
         host=os.environ["POSTGRES_HOST"],
         port=os.environ["POSTGRES_PORT"],
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
     )
+
+def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str, flags: list[str]) -> None:
+    """상담 기록을 DB에 저장한다 (평가·재현·피드백의 기준)."""
+    conn = get_connection()
     with conn:
         with conn.cursor() as cur:
             cur.execute(
