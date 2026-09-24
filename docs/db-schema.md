@@ -37,7 +37,7 @@ statutes ─────────────┘
 | `summary` | text | 판결요지 |
 | `referenced` | text | 참조조문 (법령) |
 | `referenced_cases` | text | 참조판례. 실제 인용 문자열 — 정규식 검증·픽스처용 |
-| `full_text` | text | 전문 (`판례내용`). **확보 확인됨 (D-B)** |
+| `full_text` | text | 전문 (`판례내용`). 확보 확인됨 (D-B) |
 | `source_url` | text | 출처 |
 | `is_traffic` | bool | 교통사고 관련 필터 |
 
@@ -209,6 +209,7 @@ WHERE case_no_norm = regexp_replace($1, '[^0-9가-힣]', '', 'g');
 | `판례상세링크` | `source_url` | |
 
 `<br/>` 외의 HTML 태그나 엔티티는 나타나지 않는다(실측). 따라서 전처리는 `<br/>` 치환과 공백 정리로 충분하다.
+`ai/scripts/fetch_cases.py`로 국가법령정보 공동활용 API 실제 호출 검증(2026-09-14). "교통사고" 검색 결과 총 470건.
 
 ## 결정 대기 항목
 

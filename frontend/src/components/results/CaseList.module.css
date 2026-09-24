@@ -1,0 +1,39 @@
+.panel {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .panel {
+    height: 560px;
+  }
+}
+
+.panelHead {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--color-hairline);
+  flex: none;
+}
+
+.panelHead h2 {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-heading);
+}
+
+.count {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  margin-top: 3px;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
