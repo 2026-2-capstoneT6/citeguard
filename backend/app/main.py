@@ -1,6 +1,6 @@
 """CiteGuard API 서버 진입점."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 import json
 import os
@@ -128,6 +128,29 @@ def save_consultation(consultation_id: str, req: ConsultationRequest, answer: st
     conn.close()
 
 # TODO: GET  /cases/{case_no} — 판례 원문 조회 (FR-12)
+@app.get("/api/cases/{case_no}")
+def get_case(case_no: str) -> dict:
+    """판례 원문 조회. 병렬 뷰에서 인용 클릭 시 호출."""
+    conn = get_connection()
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT case_no, court, decided_at, case_type, instance, title, holding, summary, referenced, full_text, source_url
+                FROM cases
+                WHERE case_no_norm = regexp_replace(%s, '[^0-9가-힣]', '', 'g')
+                """,
+                (case_no,),
+            )
+            row = cur.fetchone()
+    conn.close()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="NOT_FOUND")
+
+    columns = ["case_no", "court", "decided_at", "case_type", "instance", "title", "holding", "summary", "referenced", "full_text", "source_url"]
+    return dict(zip(columns, row))
+
 # TODO: POST /feedback — 답변 피드백 (FR-14)
 
 @app.post("/api/consultations")
