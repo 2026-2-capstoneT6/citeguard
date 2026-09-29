@@ -1,6 +1,8 @@
 """CiteGuard API 서버 진입점."""
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse, StreamingResponse
+import asyncio
 
 import json
 import os
@@ -55,6 +57,8 @@ class ConsultationRequest(BaseModel):
     has_dashcam: bool = False
     description: str = ""
     stream: bool = False
+
+pending_requests: dict[str, ConsultationRequest] = {}
 
 class FeedbackRequest(BaseModel):
     rating: Literal[1, -1]
@@ -157,6 +161,9 @@ def get_case(case_no: str) -> dict:
 def create_consultation(req: ConsultationRequest) -> dict:
     """상담 요청 오케스트레이션: generate() -> verify() -> 저장 -> 응답 조립."""
     consultation_id = str(uuid.uuid4())
+    if req.stream:
+        pending_requests[consultation_id] = req
+        return JSONResponse(status_code=202, content={"consultation_id": consultation_id})
     result = generate(req)
     citations = verify(result["raw_citations"])
 
@@ -185,3 +192,27 @@ def create_consultation(req: ConsultationRequest) -> dict:
         "disclaimer": "본 답변은 법률 자문이 아니며 참고용입니다.",
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+
+@app.get("/api/consultations/{consultation_id}/stream")
+async def stream_consultation(consultation_id: str):
+    """SSE 토큰 스트리밍."""
+    req = pending_requests.pop(consultation_id, None)
+    if req is None:
+        raise HTTPException(status_code=404, detail="NOT_FOUND")
+    async def event_generator():
+        result = generate(req)
+        for word in result["answer"].split():
+            yield f"event: token\ndata: {json.dumps({'text': word + ' '})}\n\n"
+            await asyncio.sleep(0.1)
+
+        citations = verify(result["raw_citations"])
+        trust_score = 0.86 if citations else 0.0
+        trust_band = "high" if citations else "unverified"
+        flags = [] if citations else ["insufficient_evidence"]
+        yield f"event: citations\ndata: {json.dumps({'citations': citations, 'trust_score': trust_score, 'trust_band': trust_band, 'flags': flags})}\n\n"
+
+        save_consultation(consultation_id, req, result["answer"], trust_score, trust_band, flags)
+
+        yield f"event: done\ndata: {json.dumps({'consultation_id': consultation_id})}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
