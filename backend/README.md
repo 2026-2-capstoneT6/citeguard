@@ -38,7 +38,30 @@ docker run -d --name citeguard-db \
   -p 5432:5432 pgvector/pgvector:pg16
 ```
 
-초기화 SQL: `backend/db/init/01_pgvector.sql`
+초기화 SQL 실행 (Windows/PowerShell 필독):
+
+```powershell
+docker cp backend/db/init/01_pgvector.sql citeguard-db:/tmp/01_pgvector.sql
+docker cp backend/db/init/02_schema.sql   citeguard-db:/tmp/02_schema.sql
+docker exec -i citeguard-db psql -U citeguard -d citeguard -f /tmp/01_pgvector.sql
+docker exec -i citeguard-db psql -U citeguard -d citeguard -f /tmp/02_schema.sql
+```
+
+> ⚠️ **`Get-Content 파일 | docker exec -i ... psql` 방식은 쓰지 말 것.** PowerShell이 파이프로 넘기는 과정에서 한글이 깨진다. `case_no_norm` 생성 컬럼의 정규식(`[^0-9가-힣]`)처럼 SQL 문자열 안에 한글이 있는 부분이 조용히 손상되고, 스키마 생성 자체는 에러 없이 성공하지만 나중에 실제 데이터를 넣을 때 터진다. `docker cp` + `-f`로 파일을 통째로 복사해 컨테이너 안에서 직접 읽게 하면 이 문제가 없다.
+>
+> 이미 파이프 방식으로 세팅했다면 아래로 `case_no_norm`이 깨졌는지 확인:
+> ```bash
+> docker exec -i citeguard-db psql -U citeguard -d citeguard -c "SELECT generation_expression FROM information_schema.columns WHERE table_name='cases' AND column_name='case_no_norm';"
+> ```
+> 결과에 `가-힣` 대신 `?`나 이상한 문자가 보이면 컬럼을 다시 만들어야 한다:
+> ```sql
+> ALTER TABLE cases DROP COLUMN case_no_norm;
+> ALTER TABLE cases ADD COLUMN case_no_norm TEXT GENERATED ALWAYS AS (
+>     regexp_replace(case_no, '[^0-9가-힣]', '', 'g')
+> ) STORED;
+> CREATE INDEX IF NOT EXISTS idx_cases_case_no_norm ON cases (case_no_norm);
+> ```
+
 스키마 정의: [../docs/db-schema.md](../docs/db-schema.md)
 
 ## 구조
