@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { ConsultationRequest, ConsultationResponse } from '../types/api';
+import type { ConsultationRequest } from '../types/api';
 
 export const WIZARD_STEP_ORDER = [
   'signal',
@@ -22,8 +22,9 @@ interface WizardContextValue {
   setAnswer: <K extends keyof ConsultationRequest>(key: K, value: ConsultationRequest[K]) => void;
   isComplete: boolean;
   asRequest: () => ConsultationRequest | null;
-  result: ConsultationResponse | null;
-  setResult: (result: ConsultationResponse | null) => void;
+  /** Set once the POST /api/consultations (stream:true) handshake returns its 202 id. */
+  consultationId: string | null;
+  setConsultationId: (id: string | null) => void;
   reset: () => void;
 }
 
@@ -31,7 +32,7 @@ const WizardContext = createContext<WizardContextValue | null>(null);
 
 export function WizardProvider({ children }: { children: ReactNode }) {
   const [answers, setAnswers] = useState<WizardAnswers>({});
-  const [result, setResult] = useState<ConsultationResponse | null>(null);
+  const [consultationId, setConsultationId] = useState<string | null>(null);
 
   const setAnswer = useCallback<WizardContextValue['setAnswer']>((key, value) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
@@ -39,22 +40,26 @@ export function WizardProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     setAnswers({});
-    setResult(null);
+    setConsultationId(null);
   }, []);
 
+  // `description` is the optional free-text step — everything else must be answered.
   const isComplete = useMemo(
-    () => WIZARD_STEP_ORDER.every((key) => answers[key] !== undefined && answers[key] !== ''),
+    () =>
+      WIZARD_STEP_ORDER.filter((key) => key !== 'description').every(
+        (key) => answers[key] !== undefined && answers[key] !== '',
+      ),
     [answers],
   );
 
   const asRequest = useCallback((): ConsultationRequest | null => {
     if (!isComplete) return null;
-    return answers as ConsultationRequest;
+    return { ...answers, description: answers.description ?? '' } as ConsultationRequest;
   }, [answers, isComplete]);
 
   const value = useMemo(
-    () => ({ answers, setAnswer, isComplete, asRequest, result, setResult, reset }),
-    [answers, setAnswer, isComplete, asRequest, result, reset],
+    () => ({ answers, setAnswer, isComplete, asRequest, consultationId, setConsultationId, reset }),
+    [answers, setAnswer, isComplete, asRequest, consultationId, reset],
   );
 
   return <WizardContext.Provider value={value}>{children}</WizardContext.Provider>;

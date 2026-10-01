@@ -1,7 +1,9 @@
 .section {
+  width: 100%;
   max-width: 1024px;
   margin: 0 auto;
   padding: var(--space-section) var(--space-lg);
+  overflow: hidden;
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.7s ease, transform 0.7s ease;
@@ -18,7 +20,7 @@
   line-height: var(--lh-heading);
   text-align: center;
   padding-bottom: var(--space-lg);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-xxl);
   border-bottom: 1px solid var(--color-hairline);
 }
 
@@ -28,39 +30,215 @@
   }
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
 }
 
-@media (max-width: 768px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  opacity: 0;
+  transform: translate(-24px, 28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
-.card {
-  background: var(--color-canvas-soft);
-  border-radius: var(--radius-md);
-  padding: var(--space-lg);
+.row.reverse {
+  flex-direction: row-reverse;
+  transform: translate(24px, 28px);
+}
+
+.row.visible {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.content {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .num {
-  font-size: var(--fs-h3);
+  font-size: var(--fs-h4);
   font-weight: var(--fw-heading);
-  color: var(--color-text-faint);
-  margin-bottom: var(--space-sm);
-}
-
-.title {
-  font-size: var(--fs-title);
-  font-weight: var(--fw-title);
+  color: var(--color-accent);
   margin-bottom: var(--space-xs);
 }
 
-.desc {
-  font-size: var(--fs-body-sm);
+.title {
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading-sm);
+  margin-bottom: var(--space-md);
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.points li {
+  position: relative;
+  padding-left: var(--space-md);
+  font-size: var(--fs-body);
   color: var(--color-text-muted);
   line-height: var(--lh-body);
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.connector {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 64px;
+}
+
+.connectorDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex: none;
+}
+
+.connectorLine {
+  flex: 1;
+  height: 1px;
+  background: var(--color-hairline);
+}
+
+.media {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringWrap {
+  position: relative;
+  width: min(420px, 80vw);
+  height: min(420px, 80vw);
+  flex: none;
+}
+
+.ringSvg {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+}
+
+.ringLabel {
+  position: absolute;
+  inset: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-title);
+  color: var(--color-ink);
+  line-height: var(--lh-body-sm);
+}
+
+.badge {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-navy);
+  box-shadow: 0 0 0 3px var(--color-gold), 0 10px 24px -10px rgba(31, 58, 99, 0.55);
+  border: 3px solid var(--color-canvas);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.row.visible .badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.badgeIcon {
+  width: 30px;
+  height: 30px;
+  color: #ffffff;
+}
+
+.badgeA {
+  top: -22px;
+  right: 40px;
+  width: 112px;
+  height: 112px;
+}
+
+.row.visible .badgeA {
+  transition-delay: 0.15s;
+}
+
+.badgeA .badgeIcon {
+  width: 48px;
+  height: 48px;
+}
+
+.badgeB {
+  bottom: 14px;
+  left: -22px;
+}
+
+.row.visible .badgeB {
+  transition-delay: 0.32s;
+}
+
+.badgeC {
+  bottom: -16px;
+  right: 14px;
+  width: 54px;
+  height: 54px;
+}
+
+.row.visible .badgeC {
+  transition-delay: 0.45s;
+}
+
+.badgeC .badgeIcon {
+  width: 22px;
+  height: 22px;
+}
+
+@media (max-width: 768px) {
+  .row,
+  .row.reverse {
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .connector {
+    display: none;
+  }
+
+  .content {
+    text-align: center;
+  }
+
+  .points li {
+    text-align: left;
+  }
 }

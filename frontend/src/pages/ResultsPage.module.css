@@ -29,6 +29,13 @@
 }
 
 .grid {
+  /* gray theme: tint the neutral tokens so panels, chips and inputs follow */
+  --color-canvas: #f3f3f3;
+  --color-canvas-soft: #e8e8e8;
+  --color-field: #e8e8e8;
+  --color-hairline: #dcdcdc;
+  --color-hairline-soft: #dcdcdc;
+
   display: grid;
   grid-template-columns: 3fr 2fr;
   gap: var(--space-lg);

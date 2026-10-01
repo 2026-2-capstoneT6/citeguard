@@ -23,7 +23,7 @@
 }
 
 .step.done:not(:last-child)::after {
-  background: linear-gradient(180deg, #6c8cff, #a78bfa);
+  background: #2fa866;
 }
 
 .dot {
@@ -41,13 +41,13 @@
 }
 
 .step.active .dot {
-  border-color: #a78bfa;
-  box-shadow: 0 0 0 5px rgba(167, 139, 250, 0.16);
+  border-color: #2fa866;
+  box-shadow: 0 0 0 5px rgba(47, 168, 102, 0.18);
 }
 
 .step.done .dot {
   border-color: transparent;
-  background: linear-gradient(120deg, #6c8cff, #a78bfa);
+  background: #2fa866;
 }
 
 .spinner {
@@ -55,7 +55,7 @@
   height: 13px;
   border-radius: var(--radius-full);
   border: 2px solid rgba(255, 255, 255, 0.22);
-  border-top-color: #a78bfa;
+  border-top-color: #2fa866;
   animation: spin 0.7s linear infinite;
 }
 

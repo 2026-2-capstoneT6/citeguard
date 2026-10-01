@@ -12,6 +12,13 @@
   --color-hairline: #e0e0e0;
   --color-accent: #0066ff;
 
+  /* ---------- Brand gradient: navy -> steel blue -> brass gold ---------- */
+  --color-navy-deep: #152544;
+  --color-navy: #1f3a63;
+  --color-navy-soft: #4a6fa1;
+  --color-gold: #c9a227;
+  --color-gold-soft: #e0bf5c;
+
   /* ---------- Semantic extension (verification badges only) ---------- */
   --status-ok: #2f7a55;
   --status-ok-soft: #deeee4;
