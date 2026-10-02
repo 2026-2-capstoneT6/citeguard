@@ -1,6 +1,7 @@
 """CiteGuard API 서버 진입점."""
 
 from fastapi import FastAPI, HTTPException
+import re
 from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
 
@@ -39,20 +40,15 @@ Movement = Literal[
 VehicleType = Literal["car", "truck", "motorcycle", "bicycle", "pedestrian"]
 
 class ConsultationRequest(BaseModel):
-    signal: Literal["none", "green", "yellow", "red", "unknown"]
-    road_type: Literal[
-        "intersection_signal", "intersection_no_signal", "straight_road",
-        "crosswalk", "alley", "parking_lot", "highway", "intersection_unprotected",
-    ]
-    accident_type: Literal[
-        "rear_end", "side_impact", "head_on", "lane_change", "right_turn",
-        "left_turn", "u_turn", "reversing", "pedestrian", "door_open",
-    ]
-    weather: Literal["clear", "rain", "snow", "fog", "night"] = "clear"
-    my_vehicle: VehicleType
-    my_movement: Movement
-    other_vehicle: VehicleType
-    other_movement: Movement
+    """선택지 필드는 api.md의 열거형을 권장값으로 삼되, 자유 텍스트 입력도 허용한다(D-6)."""
+    signal: str
+    road_type: str
+    accident_type: str
+    weather: str = "clear"
+    my_vehicle: str
+    my_movement: str
+    other_vehicle: str
+    other_movement: str
     has_injury: bool = False
     has_dashcam: bool = False
     description: str = ""
@@ -209,10 +205,9 @@ async def stream_consultation(consultation_id: str):
         raise HTTPException(status_code=404, detail="NOT_FOUND")
     async def event_generator():
         result = generate(req)
-        for word in result["answer"].split():
-            yield f"event: token\ndata: {json.dumps({'text': word + ' '})}\n\n"
+        for chunk in re.findall(r"\S+\s*", result["answer"]):
+            yield f"event: token\ndata: {json.dumps({'text': chunk})}\n\n"
             await asyncio.sleep(0.1)
-
         citations = verify(result["raw_citations"])
         trust_score = 0.86 if citations else 0.0
         trust_band = "high" if citations else "unverified"
