@@ -115,6 +115,7 @@ def get_connection() -> psycopg.Connection:
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
+        connect_timeout=5,
     )
 
 def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str, flags: list[str]) -> None:
@@ -164,22 +165,29 @@ def create_consultation(req: ConsultationRequest) -> dict:
     if req.stream:
         pending_requests[consultation_id] = req
         return JSONResponse(status_code=202, content={"consultation_id": consultation_id})
-    result = generate(req)
-    citations = verify(result["raw_citations"])
 
-    answer = result["answer"]
-    trust_score = 0.86 if citations else 0.0
-    trust_band = "high" if citations else "unverified"
-    flags = [] if citations else ["insufficient_evidence"]
+    try:
+        result = generate(req)
+        citations = verify(result["raw_citations"])
 
-    save_consultation(
-        consultation_id=consultation_id,
-        req=req,
-        answer=answer,
-        trust_score=trust_score,
-        trust_band=trust_band,
-        flags=flags,
-    )
+        answer = result["answer"]
+        trust_score = 0.86 if citations else 0.0
+        trust_band = "high" if citations else "unverified"
+        flags = [] if citations else ["insufficient_evidence"]
+
+        save_consultation(
+            consultation_id=consultation_id,
+            req=req,
+            answer=answer,
+            trust_score=trust_score,
+            trust_band=trust_band,
+            flags=flags,
+        )
+    except Exception:
+        return JSONResponse(
+            status_code=502,
+            content={"error": {"code": "LLM_UNAVAILABLE", "message": "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.", "detail": None}},
+        )
 
     return {
         "consultation_id": consultation_id,
