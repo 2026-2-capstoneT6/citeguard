@@ -1,3 +1,4 @@
+import ReactMarkdown from 'react-markdown';
 import type { CaseDetail, Citation, Statute } from '../../types/api';
 import { consistencyLabel, verificationLabel } from '../../lib/labels';
 import { VerifyBox } from './VerifyBadge';
@@ -74,11 +75,11 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                   </section>
                   <section className={styles.section}>
                     <h4>판시사항</h4>
-                    <p>{caseDetail.holding}</p>
+                    <ReactMarkdown>{caseDetail.holding}</ReactMarkdown>
                   </section>
                   <section className={styles.section}>
                     <h4>판결요지</h4>
-                    <p>{caseDetail.summary}</p>
+                    <ReactMarkdown>{caseDetail.summary}</ReactMarkdown>
                   </section>
                   <section className={styles.section}>
                     <h4>관련 법령</h4>
@@ -86,7 +87,11 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                   </section>
                   <section className={styles.section}>
                     <h4>전문</h4>
-                    <p>{caseDetail.full_text ?? '전문은 아직 제공되지 않아요.'}</p>
+                    {caseDetail.full_text ? (
+                      <ReactMarkdown>{caseDetail.full_text}</ReactMarkdown>
+                    ) : (
+                      <p>전문은 아직 제공되지 않아요.</p>
+                    )}
                   </section>
                   {caseDetail.source_url && (
                     <a className={styles.sourceLink} href={caseDetail.source_url} target="_blank" rel="noreferrer">
@@ -106,7 +111,7 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                   </section>
                   <section className={styles.section}>
                     <h4>조문 내용</h4>
-                    <p>{statute.content}</p>
+                    <ReactMarkdown>{statute.content}</ReactMarkdown>
                   </section>
                   {statute.source_url && (
                     <a className={styles.sourceLink} href={statute.source_url} target="_blank" rel="noreferrer">

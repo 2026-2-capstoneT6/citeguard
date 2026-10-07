@@ -2,6 +2,7 @@
   background: var(--color-canvas);
   border: 1px solid var(--color-hairline-soft);
   border-radius: var(--radius-md);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -62,23 +63,90 @@
   color: var(--color-accent);
 }
 
-.paragraph {
+.markdown {
   color: var(--color-ink-soft);
+}
+
+.markdown p {
   margin-bottom: var(--space-sm);
-  white-space: pre-line;
 }
 
-.flags {
-  margin: var(--space-sm) 0;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--status-warn-soft);
-  border-radius: var(--radius-sm);
-  color: var(--status-warn);
+.markdown p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown strong {
+  font-weight: var(--fw-link);
+  color: var(--color-ink);
+}
+
+.markdown ul,
+.markdown ol {
+  margin: 0 0 var(--space-sm);
+  padding-left: 1.3em;
+}
+
+.markdown li {
+  margin-bottom: var(--space-xxs);
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.markdown code {
+  background: var(--color-canvas-soft);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 0.92em;
+}
+
+.streamingBadge {
   font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  background: var(--color-canvas-soft);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  animation: streamingPulse 1.4s ease-in-out infinite;
 }
 
-.flags li + li {
-  margin-top: var(--space-xxs);
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: var(--color-ink);
+  vertical-align: text-bottom;
+  animation: cursorBlink 0.9s step-end infinite;
+}
+
+@keyframes streamingPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cursorBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 .citations {
@@ -160,4 +228,10 @@
   height: 40px;
   flex: none;
   font-size: var(--fs-title);
+}
+
+.inputRow input:disabled,
+.inputRow button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

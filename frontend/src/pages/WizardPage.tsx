@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
+import SiteFooter from '../components/layout/SiteFooter';
 import ProgressBar from '../components/wizard/ProgressBar';
 import QuestionCard from '../components/wizard/QuestionCard';
 import YesNoCard from '../components/wizard/YesNoCard';
@@ -19,8 +20,13 @@ export default function WizardPage() {
   const isLast = step === wizardSteps.length - 1;
   const currentValue = answers[config.key];
 
+  // The free-text step is optional, so "next" is always enabled there.
   const nextDisabled =
-    config.type === 'yesno' ? currentValue === undefined : !currentValue || String(currentValue).trim() === '';
+    config.type === 'text'
+      ? false
+      : config.type === 'yesno'
+        ? currentValue === undefined
+        : !currentValue || String(currentValue).trim() === '';
 
   const handleNext = () => {
     if (nextDisabled) return;
@@ -79,6 +85,8 @@ export default function WizardPage() {
           />
         </div>
       </div>
+
+      <SiteFooter />
     </AppShell>
   );
 }

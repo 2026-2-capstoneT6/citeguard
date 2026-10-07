@@ -6,9 +6,11 @@ import styles from './CaseList.module.css';
 interface CaseListProps {
   citations: Citation[];
   onSelect: (citation: Citation) => void;
+  /** True while the citations are still being verified — not yet known to be empty. */
+  loading?: boolean;
 }
 
-export default function CaseList({ citations, onSelect }: CaseListProps) {
+export default function CaseList({ citations, onSelect, loading = false }: CaseListProps) {
   const seen = new Set<string>();
   const courtCitations = citations.filter((c) => {
     if (c.ref_type !== 'court_case') return false;
@@ -21,17 +23,30 @@ export default function CaseList({ citations, onSelect }: CaseListProps) {
     <div className={styles.panel}>
       <div className={styles.panelHead}>
         <h2>관련 판례</h2>
-        <div className={styles.count}>유사 사건 {courtCitations.length}건</div>
+        <div className={styles.count}>{loading ? '검색 중...' : `유사 사건 ${courtCitations.length}건`}</div>
       </div>
       <div className={styles.list}>
-        {courtCitations.map((citation) => (
-          <CaseRow
-            key={citation.ref_no}
-            citation={citation}
-            caseDetail={findCaseByNo(citation.ref_no)}
-            onClick={() => onSelect(citation)}
-          />
-        ))}
+        {loading ? (
+          <div className={styles.empty}>
+            <p>관련 판례를 찾는 중이에요...</p>
+          </div>
+        ) : courtCitations.length === 0 ? (
+          <div className={styles.empty}>
+            <p>관련 판례를 찾지 못했어요.</p>
+            <p className={styles.emptySub}>
+              입력하신 상황을 조금 더 구체적으로 설명해주시면 더 정확한 판례를 찾는 데 도움이 돼요.
+            </p>
+          </div>
+        ) : (
+          courtCitations.map((citation) => (
+            <CaseRow
+              key={citation.ref_no}
+              citation={citation}
+              caseDetail={findCaseByNo(citation.ref_no)}
+              onClick={() => onSelect(citation)}
+            />
+          ))
+        )}
       </div>
     </div>
   );

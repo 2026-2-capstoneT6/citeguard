@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import ReactMarkdown from 'react-markdown';
 import type { Citation, ConsultationResponse } from '../../types/api';
-import { flagLabel } from '../../lib/labels';
 import { VerifyChip } from './VerifyBadge';
-import TrustBadge from './TrustBadge';
 import styles from './ChatPanel.module.css';
 
 interface ChatMessage {
@@ -14,11 +13,14 @@ interface ChatMessage {
 interface ChatPanelProps {
   response: ConsultationResponse;
   onCitationClick: (citation: Citation) => void;
+  /** True while the answer is still streaming in — hides not-yet-final sections and locks the composer. */
+  streaming?: boolean;
 }
 
-export default function ChatPanel({ response, onCitationClick }: ChatPanelProps) {
+export default function ChatPanel({ response, onCitationClick, streaming = false }: ChatPanelProps) {
   const [followUps, setFollowUps] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
+  const statuteCitations = response.citations.filter((c) => c.ref_type === 'statute');
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
@@ -50,40 +52,37 @@ export default function ChatPanel({ response, onCitationClick }: ChatPanelProps)
         <div className={styles.aiMessage}>
           <div className={styles.aiHead}>
             <span className={styles.aiLabel}>AI 종합 분석</span>
-            <TrustBadge score={response.trust_score} band={response.trust_band} />
+            {streaming && <span className={styles.streamingBadge}>답변 생성 중…</span>}
           </div>
 
-          {response.answer.split('\n\n').map((paragraph, i) => (
-            <p key={i} className={styles.paragraph}>
-              {paragraph}
-            </p>
-          ))}
+          <div className={styles.markdown}>
+            <ReactMarkdown>{response.answer}</ReactMarkdown>
+            {streaming && <span className={styles.cursor} aria-hidden="true" />}
+          </div>
 
-          {response.flags.length > 0 && (
-            <ul className={styles.flags}>
-              {response.flags.map((flag) => (
-                <li key={flag}>⚠ {flagLabel[flag]}</li>
-              ))}
-            </ul>
+          {!streaming && (
+            <>
+              {statuteCitations.length > 0 && (
+                <div className={styles.citations}>
+                  <div className={styles.citeLabel}>이 답변에서 인용한 법령 ({statuteCitations.length}건)</div>
+                  <div className={styles.citeRow}>
+                    {statuteCitations.map((citation) => (
+                      <button
+                        key={citation.ref_no + citation.char_offset}
+                        type="button"
+                        className={styles.citeBtn}
+                        onClick={() => onCitationClick(citation)}
+                      >
+                        <VerifyChip citation={citation} label={citation.ref_no} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <p className={styles.disclaimer}>{response.disclaimer}</p>
+            </>
           )}
-
-          <div className={styles.citations}>
-            <div className={styles.citeLabel}>이 답변에서 인용한 판례·법령 ({response.citations.length}건)</div>
-            <div className={styles.citeRow}>
-              {response.citations.map((citation) => (
-                <button
-                  key={citation.ref_no + citation.char_offset}
-                  type="button"
-                  className={styles.citeBtn}
-                  onClick={() => onCitationClick(citation)}
-                >
-                  <VerifyChip citation={citation} label={citation.ref_no} />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <p className={styles.disclaimer}>{response.disclaimer}</p>
         </div>
 
         {followUps.map((msg) => (
@@ -98,9 +97,10 @@ export default function ChatPanel({ response, onCitationClick }: ChatPanelProps)
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="예) 과실비율은 어떻게 정해지나요?"
+          placeholder={streaming ? '답변이 끝나면 추가로 질문할 수 있어요' : '예) 과실비율은 어떻게 정해지나요?'}
+          disabled={streaming}
         />
-        <button type="submit" aria-label="전송">
+        <button type="submit" aria-label="전송" disabled={streaming}>
           ↑
         </button>
       </form>

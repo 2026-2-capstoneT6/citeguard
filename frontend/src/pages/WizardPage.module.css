@@ -6,10 +6,25 @@
 }
 
 .card {
-  background: var(--color-canvas);
+  /* dark theme for the card: remap tokens so child components follow */
+  --color-ink: #f5f5f5;
+  --color-ink-soft: #e0e0e0;
+  --color-on-primary: #141414;
+  --color-text-muted: #a8a8b0;
+  --color-text-faint: #7d7d86;
+  --color-canvas: rgba(255, 255, 255, 0.04);
+  --color-canvas-soft: rgba(255, 255, 255, 0.1);
+  --color-field: rgba(255, 255, 255, 0.06);
+  --color-hairline: rgba(255, 255, 255, 0.16);
+  --color-accent: #6ea0ff;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-ink);
   border-radius: var(--radius-md);
   padding: var(--space-xl);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
 }
 
 @media (max-width: 640px) {

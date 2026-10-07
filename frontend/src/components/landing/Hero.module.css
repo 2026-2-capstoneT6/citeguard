@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   z-index: 1;
-  flex: 1;
+  flex: 1 0 auto;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
@@ -26,7 +26,7 @@
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
   margin-bottom: var(--space-lg);
-  background: linear-gradient(120deg, #8fb4ff 0%, #b48cff 55%, #ff9ecf 100%);
+  background: linear-gradient(120deg, #a9c3e8 0%, #e7dab4 55%, var(--color-gold-soft) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -53,9 +53,9 @@
   font-size: var(--fs-title);
   font-weight: var(--fw-heading);
   color: #ffffff;
-  background: linear-gradient(120deg, #6c8cff 0%, #a78bfa 50%, #ff8fc7 100%);
+  background: linear-gradient(120deg, var(--color-navy) 0%, var(--color-navy-soft) 55%, var(--color-gold) 100%);
   border: none;
-  box-shadow: 0 14px 40px -10px rgba(140, 120, 255, 0.7);
+  box-shadow: 0 14px 40px -10px rgba(201, 162, 39, 0.5);
   margin-bottom: var(--space-section);
   animation: ctaPulse 2.4s ease-in-out infinite;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -63,16 +63,16 @@
 
 .cta:hover {
   transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 20px 50px -8px rgba(140, 120, 255, 0.9);
+  box-shadow: 0 20px 50px -8px rgba(201, 162, 39, 0.65);
 }
 
 @keyframes ctaPulse {
   0%,
   100% {
-    box-shadow: 0 14px 40px -10px rgba(140, 120, 255, 0.7);
+    box-shadow: 0 14px 40px -10px rgba(201, 162, 39, 0.5);
   }
   50% {
-    box-shadow: 0 14px 50px -6px rgba(180, 140, 255, 0.9);
+    box-shadow: 0 14px 50px -6px rgba(201, 162, 39, 0.7);
   }
 }
 

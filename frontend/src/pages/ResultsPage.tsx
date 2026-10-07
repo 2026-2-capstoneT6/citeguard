@@ -8,26 +8,104 @@ import Button from '../components/ui/Button';
 import { useWizard } from '../context/WizardContext';
 import { findCaseByNo } from '../data/cases';
 import { findStatuteByKey } from '../data/statutes';
-import type { Citation } from '../types/api';
+import { streamConsultationTokens, type ApiErrorBody } from '../lib/api';
+import type { Citation, ConsultationResponse } from '../types/api';
+import ErrorState from '../components/loading/ErrorState';
+import SiteFooter from '../components/layout/SiteFooter';
 import styles from './ResultsPage.module.css';
+
+// Not sent over the stream by the backend (see streamConsultationTokens's doc
+// comment) — it's a fixed string there too, so it's safe to hardcode here.
+const STANDARD_DISCLAIMER =
+  '본 답변은 법률 자문이 아니며 참고용 안내예요. 정확한 판단을 위해서는 변호사 상담을 권장해요.';
+
+interface StreamState {
+  answer: string;
+  citations: Citation[] | null;
+  trust_score: number;
+  trust_band: ConsultationResponse['trust_band'];
+  flags: ConsultationResponse['flags'];
+  done: boolean;
+}
+
+const INITIAL_STREAM_STATE: StreamState = {
+  answer: '',
+  citations: null,
+  trust_score: 0,
+  trust_band: 'unverified',
+  flags: [],
+  done: false,
+};
 
 export default function ResultsPage() {
   const navigate = useNavigate();
-  const { result, reset } = useWizard();
+  const { isComplete, asRequest, consultationId, setConsultationId, reset } = useWizard();
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
+  const [stream, setStream] = useState<StreamState>(INITIAL_STREAM_STATE);
+  const [error, setError] = useState<ApiErrorBody | null>(null);
 
   useEffect(() => {
-    if (!result) {
-      navigate('/', { replace: true });
+    if (!isComplete) {
+      navigate('/wizard', { replace: true });
+      return;
     }
-  }, [result, navigate]);
+    if (!consultationId) {
+      // No handshake id yet (e.g. direct navigation to /results) — redo it via /loading.
+      navigate('/loading', { replace: true });
+      return;
+    }
 
-  if (!result) return null;
+    setStream(INITIAL_STREAM_STATE);
+    setError(null);
+
+    const request = asRequest();
+    const cancel = streamConsultationTokens(consultationId, request!, {
+      onToken: (text) => setStream((s) => ({ ...s, answer: s.answer + text })),
+      onCitations: (payload) => setStream((s) => ({ ...s, ...payload })),
+      onDone: () => setStream((s) => ({ ...s, done: true })),
+      onError: setError,
+    });
+
+    return cancel;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isComplete, consultationId]);
+
+  if (!isComplete || !consultationId) return null;
+
+  const response: ConsultationResponse = {
+    consultation_id: consultationId,
+    answer: stream.answer,
+    citations: stream.citations ?? [],
+    trust_score: stream.trust_score,
+    trust_band: stream.trust_band,
+    flags: stream.flags,
+    retrieved_count: (stream.citations ?? []).length,
+    disclaimer: STANDARD_DISCLAIMER,
+    created_at: new Date().toISOString(),
+  };
 
   const handleReset = () => {
     reset();
     navigate('/');
   };
+
+  if (error) {
+    return (
+      <AppShell variant="dark">
+        <ErrorState
+          code={error.code}
+          message={error.message}
+          // The stream id is single-use, so retrying redoes the handshake on /loading.
+          onRetry={() => {
+            setConsultationId(null);
+            navigate('/loading');
+          }}
+          onBack={() => navigate('/wizard')}
+        />
+        <SiteFooter />
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell variant="dark">
@@ -35,7 +113,10 @@ export default function ResultsPage() {
         <div className={styles.head}>
           <div>
             <h1>입력하신 상황에 맞는 법률 · 판례예요</h1>
-            <p>정확한 판단을 위해 변호사 상담을 권장해요. 아래 내용은 참고용 안내예요.</p>
+            <p>
+              본 서비스는 법률 정보 제공을 위한 참고용이며 변호사의 법률 자문을 대체하지 않습니다. 소송·합의·보험
+              처리 등 중요한 결정 전에는 변호사 등 전문가와 상담하시기 바랍니다.
+            </p>
           </div>
           <Button variant="outline" onClick={handleReset}>
             처음부터 다시 입력하기
@@ -43,8 +124,12 @@ export default function ResultsPage() {
         </div>
 
         <div className={styles.grid}>
-          <ChatPanel response={result} onCitationClick={setSelectedCitation} />
-          <CaseList citations={result.citations} onSelect={setSelectedCitation} />
+          <ChatPanel response={response} onCitationClick={setSelectedCitation} streaming={!stream.done} />
+          <CaseList
+            citations={response.citations}
+            onSelect={setSelectedCitation}
+            loading={stream.citations === null}
+          />
         </div>
       </div>
 
@@ -54,7 +139,7 @@ export default function ResultsPage() {
           selectedCitation?.ref_type === 'court_case' ? findCaseByNo(selectedCitation.ref_no) : undefined
         }
         statute={selectedCitation?.ref_type === 'statute' ? findStatuteByKey(selectedCitation.ref_no) : undefined}
-        checkedAt={result.created_at}
+        checkedAt={response.created_at}
         onClose={() => setSelectedCitation(null)}
       />
     </AppShell>

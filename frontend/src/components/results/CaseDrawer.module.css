@@ -87,6 +87,41 @@
   color: var(--color-ink-soft);
 }
 
+.section p:not(:last-child) {
+  margin-bottom: var(--space-sm);
+}
+
+.section strong {
+  font-weight: var(--fw-link);
+  color: var(--color-ink);
+}
+
+.section ul,
+.section ol {
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+  margin: 0 0 var(--space-sm);
+  padding-left: 1.3em;
+}
+
+.section ul {
+  list-style: disc;
+}
+
+.section ol {
+  list-style: decimal;
+}
+
+.section li {
+  margin-bottom: var(--space-xxs);
+}
+
+.section a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 .rows {
   margin-top: var(--space-sm);
 }

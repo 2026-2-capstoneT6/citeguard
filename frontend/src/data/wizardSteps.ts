@@ -100,7 +100,7 @@ export const wizardSteps: WizardStepConfig[] = [
   {
     key: 'description',
     type: 'text',
-    eyebrow: '질문 11 · 상황 설명',
+    eyebrow: '질문 11 · 상황 설명 (선택)',
     question: '추가로 설명하고 싶은 사고 상황을 알려주세요.',
   },
 ];
