@@ -1,5 +1,6 @@
 import ReactMarkdown from 'react-markdown';
 import type { CaseDetail, Citation, Statute } from '../../types/api';
+import { formatStatuteRef } from '../../lib/formatRefNo';
 import { consistencyLabel, verificationLabel } from '../../lib/labels';
 import { VerifyBox } from './VerifyBadge';
 import styles from './CaseDrawer.module.css';
@@ -24,7 +25,9 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
           <>
             <div className={styles.head}>
               <div>
-                <div className={styles.caseNo}>{citation.ref_no}</div>
+                <div className={styles.caseNo}>
+                  {citation.ref_type === 'statute' ? formatStatuteRef(citation.ref_no) : citation.ref_no}
+                </div>
                 <h3>{title}</h3>
               </div>
               <button type="button" className={styles.close} onClick={onClose} aria-label="닫기">
@@ -38,19 +41,16 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                 <VerifyBox citation={citation} />
                 <div className={styles.rows}>
                   <div className={styles.row}>
-                    <span>① 실존 검증</span>
+                    <span>① 판례 실존 여부</span>
                     <b>{verificationLabel[citation.verification]}</b>
                   </div>
                   <div className={styles.row}>
-                    <span>② 정합성 검증</span>
-                    <b>
-                      {consistencyLabel[citation.consistency]}
-                      {citation.consistency_score !== null && ` (${citation.consistency_score.toFixed(2)})`}
-                    </b>
+                    <span>② 상담 내용과 판결 내용의 일치 여부</span>
+                    <b>{consistencyLabel[citation.consistency]}</b>
                   </div>
                   <div className={styles.row}>
-                    <span>③ 문맥 일치</span>
-                    <b>{citation.in_context ? '일치' : '불일치'}</b>
+                    <span>③ 상담에 인용된 판례의 검색 자료 포함 여부</span>
+                    <b>{citation.in_context ? '확인됨' : '확인되지 않음'}</b>
                   </div>
                   <div className={styles.row}>
                     <span>확인 시각</span>
@@ -60,7 +60,7 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
               </section>
 
               <section className={styles.section}>
-                <h4>인용된 원문</h4>
+                <h4>AI 상담에 인용된 원문 내용</h4>
                 <p className={styles.raw}>{citation.raw}</p>
                 {citation.claim_text && <p className={styles.claim}>"{citation.claim_text}"</p>}
               </section>
@@ -84,14 +84,6 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                   <section className={styles.section}>
                     <h4>관련 법령</h4>
                     <p>{caseDetail.referenced}</p>
-                  </section>
-                  <section className={styles.section}>
-                    <h4>전문</h4>
-                    {caseDetail.full_text ? (
-                      <ReactMarkdown>{caseDetail.full_text}</ReactMarkdown>
-                    ) : (
-                      <p>전문은 아직 제공되지 않아요.</p>
-                    )}
                   </section>
                   {caseDetail.source_url && (
                     <a className={styles.sourceLink} href={caseDetail.source_url} target="_blank" rel="noreferrer">

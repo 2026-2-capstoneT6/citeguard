@@ -30,7 +30,7 @@ export function citationGrade(citation: Pick<Citation, 'verification' | 'consist
       key: 'contradict',
       icon: '⚠',
       label: '인용 오류 의심',
-      description: '판례는 실존하지만, 실제 답변 맥락과 무관하게 인용되었습니다.',
+      description: '판례는 실존하지만, AI가 검색된 근거 자료에 없던 판례를 인용했습니다.',
     };
   }
 
