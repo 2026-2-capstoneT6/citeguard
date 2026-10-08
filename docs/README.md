@@ -10,7 +10,7 @@
 | [architecture.md](architecture.md) — 시스템 아키텍처 | **제안서 v3 반영** | AI + BE |
 | [api.md](api.md) — API 명세 | **v1 확정** | BE |
 | [db-schema.md](db-schema.md) — DB 스키마 | **v1 확정** | BE |
-| [evaluation/](evaluation/) — 평가 결과·ablation | 미착수 | AI |
+| [evaluation/](evaluation/) — 평가 결과·ablation | [corpus-v1.md](evaluation/corpus-v1.md) 작성 | AI |
 
 ## 병렬 개발 가능 상태
 

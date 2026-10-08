@@ -180,6 +180,12 @@ def main() -> None:
                 print(f"\n[중단] {e}")
                 break
 
+            # API는 없는 판례에도 200으로 {"Law": "일치하는 판례가 없습니다..."}를 준다.
+            # 그대로 저장하면 빈 레코드가 코퍼스에 섞이고, 재실행해도 '보유'로 건너뛴다.
+            if not body.get("사건번호"):
+                fail += 1
+                continue
+
             (CASE_DIR / f"{cid}.json").write_text(
                 json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
             ok += 1
