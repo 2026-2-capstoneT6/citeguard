@@ -1,0 +1,110 @@
+<mxfile host="app.diagrams.net" agent="CiteGuard">
+  <diagram name="CiteGuard 시스템 구성도" id="citeguard-arch">
+    <mxGraphModel dx="1205" dy="834" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="u" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#babcb4;fontSize=14;fontStyle=1;" value="사용자 · 웹 브라우저" vertex="1">
+          <mxGeometry height="50" width="300" x="410" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f4f5f3;strokeColor=#d9d9d2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#45484f;" value="프론트엔드" vertex="1">
+          <mxGeometry height="112" width="620" x="220" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="fe1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="위저드 입력 폼&#xa;(단계별 상황 수집)" vertex="1">
+          <mxGeometry height="60" width="182" x="244" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="fe2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="답변 · 판례&#xa;병렬 뷰" vertex="1">
+          <mxGeometry height="60" width="170" x="444" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="fe3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="스트리밍 렌더러&#xa;(실시간 답변 표시)" vertex="1">
+          <mxGeometry height="60" width="184" x="632" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="be" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#babcb4;fontSize=13;fontStyle=1;" value="백엔드 API 서버&#xa;요청 오케스트레이션 · SSE 스트리밍" vertex="1">
+          <mxGeometry height="58" width="620" x="220" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f4f5f3;strokeColor=#d9d9d2;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=12;fontStyle=1;fontColor=#45484f;" value="AI 파이프라인" vertex="1">
+          <mxGeometry height="212" width="380" x="220" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="ai1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="질의 변환" vertex="1">
+          <mxGeometry height="36" width="340" x="240" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="ai2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="하이브리드 검색 (키워드 + 벡터, RRF)" vertex="1">
+          <mxGeometry height="36" width="340" x="240" y="496" as="geometry" />
+        </mxCell>
+        <mxCell id="ai3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="리랭커 재정렬 → 상위 근거 문서" vertex="1">
+          <mxGeometry height="36" width="340" x="240" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="ai4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="답변 생성 (LLM)" vertex="1">
+          <mxGeometry height="36" width="340" x="240" y="584" as="geometry" />
+        </mxCell>
+        <mxCell id="gate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbf1ef;strokeColor=#9c2b25;strokeWidth=2;verticalAlign=top;align=center;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#9c2b25;" value="Citation Gate" vertex="1">
+          <mxGeometry height="212" width="220" x="640" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="g1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="인용 추출" vertex="1">
+          <mxGeometry height="42" width="180" x="660" y="458" as="geometry" />
+        </mxCell>
+        <mxCell id="g2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="실존 검증 (대조)" vertex="1">
+          <mxGeometry height="42" width="180" x="660" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="g3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fbfbf9;strokeColor=#c7c8c0;fontSize=12;" value="신뢰도 산출" vertex="1">
+          <mxGeometry height="42" width="180" x="660" y="562" as="geometry" />
+        </mxCell>
+        <mxCell id="llm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f4;strokeColor=#9aa6b2;fontSize=12;" value="LLM API&#xa;호스티드 상용 모델" vertex="1">
+          <mxGeometry height="56" width="170" x="920" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#babcb4;fontSize=13;fontStyle=1;" value="데이터 저장소 — PostgreSQL + pgvector&#xa;판례 임베딩 벡터 · 판례 원문(판시사항·판결요지·전문) · 법령 조문" vertex="1">
+          <mxGeometry height="66" width="620" x="220" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="batch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f4f5f3;strokeColor=#d9d9d2;dashed=1;verticalAlign=top;align=center;spacingTop=8;fontSize=12;fontColor=#45484f;" value="오프라인 데이터 적재 배치&#xa;&#xa;수집 → 전처리 · 정규화 → 구조 단위 청킹 → 임베딩 → 적재&#xa;(사용자 요청과 무관하게 주기적으로 수행)" vertex="1">
+          <mxGeometry height="104" width="620" x="220" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="src" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef1f4;strokeColor=#9aa6b2;fontSize=12;" value="공공 법률 데이터&#xa;법제처&#xa;국가법령정보 공동활용&#xa;AI-Hub" vertex="1">
+          <mxGeometry height="90" width="176" x="20" y="812" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="u" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;startArrow=block;" target="fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;startArrow=block;fontSize=11;fontColor=#45484f;" target="be" value="요청 / SSE 스트리밍">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="be" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;fontSize=11;fontColor=#45484f;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ai" value="① 상담 요청">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="ai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;fontSize=11;fontColor=#45484f;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="gate" value="② 답변 + 근거 문서">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="gate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9c2b25;strokeWidth=2;endArrow=block;fontSize=11;fontColor=#9c2b25;fontStyle=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.92;entryY=1;entryDx=0;entryDy=0;" target="be" value="③ 검증 결과 · 신뢰도">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="384" />
+              <mxPoint x="790" y="384" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="ai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;startArrow=block;fontSize=11;fontColor=#45484f;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" target="db" value="검색">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="gate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;startArrow=block;fontSize=11;fontColor=#45484f;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" target="db" value="대조">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="ai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6b7079;strokeWidth=1.6;endArrow=block;startArrow=block;fontSize=11;fontColor=#45484f;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="llm" value="생성 요청 / 응답">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="452" />
+              <mxPoint x="890" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="batch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8a8d85;strokeWidth=1.5;dashed=1;endArrow=block;fontSize=11;fontColor=#45484f;" target="db" value="적재">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#8a8d85;strokeWidth=1.5;dashed=1;endArrow=block;" target="batch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lg" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#45484f;" value="― 실시간 상담 처리    ┄ 오프라인 사전 구축    ― 근거 검증 경로 (핵심 차별점)" vertex="1">
+          <mxGeometry height="24" width="620" x="220" y="764" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

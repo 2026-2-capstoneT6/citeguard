@@ -11,6 +11,9 @@
 | [api.md](api.md) — API 명세 | **v1 확정** | BE |
 | [db-schema.md](db-schema.md) — DB 스키마 | **v1 확정** | BE |
 | [evaluation/](evaluation/) — 평가 결과·ablation | [corpus-v1.md](evaluation/corpus-v1.md) 작성 | AI |
+| [proposal-v3.pdf](proposal-v3.pdf) — 제안서 제출본 원본 | 제출 완료 | 공동 |
+| [architecture.png](architecture.png) · [architecture.drawio](architecture.drawio) — 구성도 | 제안서 v3 기준 | AI + BE |
+| [mentoring/](mentoring/) — 멘토링 자료(사전 자료·피드백·보고서·면담·진행 상황) | 보관용 (1차). 원본은 노션 | 공동 |
 
 ## 병렬 개발 가능 상태
 
