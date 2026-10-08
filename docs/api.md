@@ -58,6 +58,8 @@ movement        straight | left_turn | right_turn | u_turn | stopped |
 vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 ```
 
+> **위 값들은 권장 목록이지 강제 열거형이 아니다 (D-7).** 선택지에 없는 상황일 때 사용자가 직접 입력할 수 있어야 해서, 위 필드들은 백엔드에서 `string`으로 받는다. AI 파트는 검색 질의 생성 시 목록에 없는 값이 올 수 있다는 걸 감안할 것.
+
 ---
 
 ## POST /api/consultations
@@ -371,3 +373,4 @@ data: {"consultation_id": "0f9c2b7e-..."}
 | D-4 | MVP는 **무인증**, `consultation_id`(UUID)로만 접근 | 학기 데모 범위. 인증은 확장 항목 |
 | D-5 | Citation Gate는 **2단계**. `verification`(실존) + `consistency`(정합성) 두 필드로 분리 | 실존만으로는 판시 왜곡 인용을 못 잡는다. 등급은 두 필드의 조합으로 파생시켜, 기준이 바뀌어도 과거 기록을 같은 규칙으로 재계산할 수 있게 한다 |
 | D-6 | `consistency`는 v1에서 항상 `not_checked` | Gate v1(Phase 2)은 실존까지만. FE는 v1 시점부터 `not_checked` 분기를 갖춰 둔다 |
+| D-7 | 위저드 선택지 필드(`signal`~`other_movement`)는 **엄격한 열거형 대신 `string`** | FE 실제 연동 중 "선택지에 없는 상황" 자유 입력 요구 확인(2026-10-02). 엄격한 검증보다 입력 유연성이 우선. AI 파트의 질의 생성 로직은 목록 외 값 처리를 고려해야 함 |
