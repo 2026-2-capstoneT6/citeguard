@@ -149,6 +149,21 @@
   }
 }
 
+.caseIntro {
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-canvas-soft);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+
+.caseIntro strong {
+  font-weight: var(--fw-link);
+  color: var(--color-ink);
+}
+
 .citations {
   margin-top: var(--space-lg);
   padding-top: var(--space-md);

@@ -11,21 +11,20 @@ const statusClass: Record<GradeKey, string> = {
   halluc: styles.danger,
 };
 
-export function VerifyIcon({ citation }: { citation: GradeInput }) {
+export function VerifyLabel({ citation }: { citation: GradeInput }) {
   const grade = citationGrade(citation);
   return (
-    <span className={`${styles.icon} ${statusClass[grade.key]}`} title={`${grade.label} · ${grade.description}`}>
-      {grade.icon}
+    <span className={`${styles.label} ${statusClass[grade.key]}`} title={grade.description}>
+      {grade.label}
     </span>
   );
 }
 
 export function VerifyChip({ citation, label }: { citation: GradeInput; label: string }) {
-  const grade = citationGrade(citation);
   return (
     <span className={styles.chip}>
       <span className={styles.chipNo}>{label}</span>
-      <span className={`${styles.icon} ${statusClass[grade.key]}`}>{grade.icon}</span>
+      <VerifyLabel citation={citation} />
     </span>
   );
 }

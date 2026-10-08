@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Citation, ConsultationResponse } from '../../types/api';
+import { formatStatuteRef } from '../../lib/formatRefNo';
 import { VerifyChip } from './VerifyBadge';
 import styles from './ChatPanel.module.css';
 
@@ -21,6 +22,7 @@ export default function ChatPanel({ response, onCitationClick, streaming = false
   const [followUps, setFollowUps] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const statuteCitations = response.citations.filter((c) => c.ref_type === 'statute');
+  const caseCount = new Set(response.citations.filter((c) => c.ref_type === 'court_case').map((c) => c.ref_no)).size;
 
   const handleSend = (e: FormEvent) => {
     e.preventDefault();
@@ -55,6 +57,13 @@ export default function ChatPanel({ response, onCitationClick, streaming = false
             {streaming && <span className={styles.streamingBadge}>답변 생성 중…</span>}
           </div>
 
+          {caseCount > 0 && (
+            <p className={styles.caseIntro}>
+              관련 판례 <strong>{caseCount}건</strong>을 찾아봤어요. 그중 입력하신 상황과 가장 비슷한 사건부터
+              우선순위로 '관련 판례'에 담아두었어요.
+            </p>
+          )}
+
           <div className={styles.markdown}>
             <ReactMarkdown>{response.answer}</ReactMarkdown>
             {streaming && <span className={styles.cursor} aria-hidden="true" />}
@@ -73,7 +82,7 @@ export default function ChatPanel({ response, onCitationClick, streaming = false
                         className={styles.citeBtn}
                         onClick={() => onCitationClick(citation)}
                       >
-                        <VerifyChip citation={citation} label={citation.ref_no} />
+                        <VerifyChip citation={citation} label={formatStatuteRef(citation.ref_no)} />
                       </button>
                     ))}
                   </div>
