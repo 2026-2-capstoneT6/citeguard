@@ -19,10 +19,15 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+_PUBLIC = os.environ.get("CITEGUARD_PUBLIC") == "1"     # 외부 공개 시 API 문서 비활성화
+
 app = FastAPI(
     title="CiteGuard API",
     description="교통사고 판례 기반 초기 정보 탐색 지원 서비스",
     version="0.1.0",
+    docs_url=None if _PUBLIC else "/docs",
+    redoc_url=None if _PUBLIC else "/redoc",
+    openapi_url=None if _PUBLIC else "/openapi.json",
 )
 
 
@@ -219,3 +224,20 @@ async def stream_consultation(consultation_id: str):
         yield f"event: done\ndata: {json.dumps({'consultation_id': consultation_id})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+# --- 프론트엔드 정적 서빙 (터널 데모용). `npm run build` 로 frontend/dist 가 있을 때만 동작한다. ---
+# BrowserRouter 라서 /results 같은 경로를 새로고침해도 index.html 로 돌려줘야 한다.
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+_DIST = (Path(__file__).resolve().parents[2] / "frontend" / "dist").resolve()
+
+if _DIST.is_dir():
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="NOT_FOUND")
+        target = (_DIST / full_path).resolve()
+        if target.is_file() and _DIST in target.parents:      # 경로 이탈 차단
+            return FileResponse(target)
+        return FileResponse(_DIST / "index.html")
