@@ -1,9 +1,10 @@
 """
 LLM 얇은 래퍼. 제공자는 .env 로 고르고 나중에 교체할 수 있게 인터페이스를 두 개로 좁혔다.
 
-  LLM_PROVIDER   gemini (기본)
+  LLM_PROVIDER   gemini (기본) | mock (호출 없이 시험)
   LLM_MODEL      모델 이름. 코드에 박지 않는다.
   LLM_API_KEY    키. 로그·예외 메시지에 절대 싣지 않는다 (헤더로만 보낸다).
+  LLM_RETRIES          429/5xx 자동 재시도 횟수 (기본 0)
   LLM_THINKING_LEVEL   (선택) Gemini 사고 수준 minimal|low|medium|high. 첫 토큰 지연을 줄이려면 낮게.
   LLM_THINKING_BUDGET  (선택) 구형 Gemini 의 사고 토큰 상한. LEVEL 이 있으면 무시. 비우면 기본값.
 
@@ -13,7 +14,9 @@ LLM 얇은 래퍼. 제공자는 .env 로 고르고 나중에 교체할 수 있�
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Iterator, Protocol
@@ -22,6 +25,8 @@ import httpx
 from dotenv import load_dotenv
 
 __all__ = ["LLM", "LLMError", "LLMResult"]
+
+log = logging.getLogger("citeguard.llm")
 
 
 class LLMError(RuntimeError):
@@ -83,14 +88,15 @@ class _Gemini:
         url = f"{self.BASE}/{self.model}:generateContent"
         body = self._body(system, user, temperature, max_tokens)
         t0 = time.time()
-        for attempt in range(2):                      # 429/5xx 는 한 번만 다시 시도
+        retries = int(os.environ.get("LLM_RETRIES", "0"))     # 기본 0: 한도를 아끼려고 자동 재시도 안 함
+        for attempt in range(retries + 1):
             try:
                 r = httpx.post(url, headers=self._headers(), json=body, timeout=self.timeout)
             except httpx.HTTPError as e:
                 raise LLMError(f"Gemini 연결 실패: {type(e).__name__}") from None
             if r.status_code == 200:
                 break
-            if r.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(1.5)
                 continue
             raise self._fail(r)
@@ -118,7 +124,32 @@ class _Gemini:
             raise LLMError(f"Gemini 스트리밍 실패: {type(e).__name__}") from None
 
 
-_PROVIDERS = {"gemini": _Gemini}
+class _Mock:
+    """호출 없이 파이프라인을 시험하는 가짜 제공자 (LLM_PROVIDER=mock).
+    프롬프트의 `[근거 n] 사건번호: X` 를 그대로 인용한 짧은 답을 만든다."""
+    model = "mock"
+
+    def __init__(self, model: str | None, api_key: str | None, timeout: float):
+        pass
+
+    @staticmethod
+    def _answer(user: str) -> str:
+        nos = [n.strip(",") for n in re.findall(r"\[근거 \d+\]\s*사건번호:\s*(\S+)", user)]
+        if not nos:
+            return "제공된 근거 문서가 없어 판례를 인용할 수 없습니다."
+        lines = ["**한눈에 보기**", "[모의 응답] 제공된 판례를 바탕으로 한 1차 안내입니다.", "", "**근거 판례**"]
+        lines += [f"- {n} 판결은 비슷한 사고 유형에서 과실 판단의 근거로 참고할 수 있습니다." for n in nos[:3]]
+        lines += ["", "본 답변은 법률 자문이 아니며 참고용입니다."]
+        return "\n".join(lines)
+
+    def generate(self, system, user, *, temperature, max_tokens) -> LLMResult:
+        return LLMResult(text=self._answer(user), model=self.model, finish_reason="STOP")
+
+    def stream(self, system, user, *, temperature, max_tokens) -> Iterator[str]:
+        yield from re.findall(r"\S+\s*", self._answer(user))
+
+
+_PROVIDERS = {"gemini": _Gemini, "mock": _Mock}
 
 
 class LLM:
@@ -130,7 +161,7 @@ class LLM:
         key = api_key or os.environ.get("LLM_API_KEY")
         if name not in _PROVIDERS:
             raise LLMError(f"지원하지 않는 LLM_PROVIDER: {name} (가능: {', '.join(_PROVIDERS)})")
-        if not model or not key:
+        if name != "mock" and (not model or not key):
             raise LLMError("LLM_MODEL / LLM_API_KEY 가 .env 에 없다.")
         self.provider = name
         self._impl: _Provider = _PROVIDERS[name](model, key, timeout)
@@ -141,7 +172,12 @@ class LLM:
 
     def generate(self, system: str, user: str, *, temperature: float = 0.2,
                  max_tokens: int = 4096) -> LLMResult:
-        return self._impl.generate(system, user, temperature=temperature, max_tokens=max_tokens)
+        res = self._impl.generate(system, user, temperature=temperature, max_tokens=max_tokens)
+        u = res.usage or {}
+        log.info("llm model=%s in=%s out=%s thoughts=%s finish=%s ms=%s", res.model,
+                 u.get("promptTokenCount"), u.get("candidatesTokenCount"),
+                 u.get("thoughtsTokenCount"), res.finish_reason, res.latency_ms)
+        return res
 
     def stream(self, system: str, user: str, *, temperature: float = 0.2,
                max_tokens: int = 4096) -> Iterator[str]:

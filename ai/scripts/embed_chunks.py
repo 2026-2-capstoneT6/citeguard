@@ -12,7 +12,7 @@ load_cases.py 가 청크 내용이 바뀐 행의 embedding을 NULL로 되돌리�
 
 설정 (인자 > .env > 기본값)
   DEVICE            cuda | cpu        (기본 cuda. 쓸 수 없으면 조용히 CPU로 가지 않고 종료한다)
-  EMBED_DTYPE       fp16 | fp32       (기본 fp16)
+  EMBED_DTYPE       fp16 | fp32       (기본 fp32. 이 GPU에서는 fp32가 더 빠르다)
   EMBED_BATCH_SIZE  정수              (기본 16. GPU 메모리가 모자라면 자동으로 절반씩 줄인다)
 
 GTX 16 시리즈는 텐서 코어가 없어 fp16에서 NaN이나 전부 같은 벡터가 나올 수 있다.
@@ -156,7 +156,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default=os.environ.get("DEVICE", "cuda"))
     ap.add_argument("--dtype", choices=["fp16", "fp32"],
-                    default=os.environ.get("EMBED_DTYPE", "fp16"))
+                    default=os.environ.get("EMBED_DTYPE", "fp32"))
     ap.add_argument("--batch-size", type=int,
                     default=int(os.environ.get("EMBED_BATCH_SIZE", "16")))
     ap.add_argument("--max-length", type=int, default=1024,

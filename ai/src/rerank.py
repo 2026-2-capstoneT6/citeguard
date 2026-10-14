@@ -5,11 +5,13 @@ RRF 후보를 (질의, 청크) 쌍으로 직접 채점해 순서를 다시 정�
 질의 지연의 대부분을 차지하므로, 후보 수(max_candidates)로 지연을 조절한다.
 시간이 부족하면 이 단계를 가장 먼저 뺀다 (ai/README.md). 빼도 나머지 파이프라인은 그대로 동작한다.
 
-fp16에서 NaN이 나면 fp32로 바꿔 한 번 더 계산한다 (GTX 16 시리즈 대비).
+기본은 fp32다. GTX 1660 Ti(텐서 코어 없음)에서는 fp16이 10쌍에 4.6초, fp32가 1.05초였다.
+RERANK_DTYPE=fp16 으로 바꿀 수 있고, fp16에서 NaN이 나면 fp32로 바꿔 한 번 더 계산한다.
 """
 
 from __future__ import annotations
 
+import os
 import threading
 
 import numpy as np
@@ -20,7 +22,7 @@ MODEL = "BAAI/bge-reranker-v2-m3"
 MAX_LENGTH = 512
 
 _model = None
-_dtype = "fp16"
+_dtype = os.environ.get("RERANK_DTYPE", "fp32")   # GTX 16 시리즈는 fp16이 fp32보다 느리다(실측 4.4배)
 _lock = threading.Lock()
 
 
