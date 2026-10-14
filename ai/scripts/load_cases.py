@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from collections import Counter
@@ -152,14 +151,9 @@ WHERE case_id = %s AND (section::text || ':' || seq::text) <> ALL(%s)
 
 def load_db(rows: list[dict]) -> None:
     import psycopg
-    from dotenv import load_dotenv
+    from ai.src.db import get_dsn
 
-    load_dotenv()
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        sys.exit("DATABASE_URL이 없다. .env를 확인할 것.")
-
-    with psycopg.connect(url) as conn, conn.cursor() as cur:
+    with psycopg.connect(get_dsn()) as conn, conn.cursor() as cur:
         for i, row in enumerate(rows, 1):
             cur.execute(UPSERT_CASE, row)
             case_id = cur.fetchone()[0]
