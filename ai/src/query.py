@@ -87,3 +87,24 @@ def build_query(req: dict) -> Query:
     core = " ".join([road, accident, signal, mine, other])
     terms = _domain_terms(core) + [t for t in _domain_terms(desc) if t not in _domain_terms(core)]
     return Query(text=". ".join(parts), terms=terms[:10])
+
+
+_SIGNAL_ALL = {**_SIGNAL, "none": "신호 없음", "unknown": "신호 상태 불명"}
+
+
+def describe_request(req: dict) -> str:
+    """프롬프트에 넣을 사고 상황 요약. 목록에 없는 값은 사용자가 입력한 그대로 보여 준다(D-7)."""
+    rows = [
+        ("신호", _label(_SIGNAL_ALL, req.get("signal"))),
+        ("도로", _label(_ROAD, req.get("road_type"))),
+        ("사고 유형", _label(_ACCIDENT, req.get("accident_type"))),
+        ("날씨", _label(_WEATHER, req.get("weather")) or "맑음"),
+        ("내 차량", _mover(req.get("my_vehicle"), req.get("my_movement"))),
+        ("상대", _mover(req.get("other_vehicle"), req.get("other_movement"))),
+        ("인적 피해", "있음" if req.get("has_injury") else "없음"),
+        ("블랙박스", "있음" if req.get("has_dashcam") else "없음"),
+    ]
+    desc = str(req.get("description") or "").strip()
+    if desc:
+        rows.append(("자유 서술", desc))
+    return "\n".join(f"- {k}: {v}" for k, v in rows if v)
