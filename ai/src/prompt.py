@@ -57,7 +57,7 @@ def _cut(text: str | None, n: int) -> str:
     return t if len(t) <= n else t[:n].rstrip() + "…"
 
 
-def build_user_prompt(req: dict, docs: list[Doc]) -> str:
+def render_docs(docs: list[Doc]) -> str:
     blocks = []
     for d in docs:
         head = " · ".join(x for x in (d.court, f"{d.decided_at.year}. {d.decided_at.month}. {d.decided_at.day}." if d.decided_at else None,
@@ -71,6 +71,36 @@ def build_user_prompt(req: dict, docs: list[Doc]) -> str:
             lines.append(f"참조조문: {_cut(d.referenced, 300)}")
         lines.append(f"관련 발췌: {_cut(d.excerpt, 600)}")
         blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+def build_user_prompt(req: dict, docs: list[Doc]) -> str:
     return (f"## 사고 상황\n{describe_request(req)}\n\n"
-            f"## 근거 문서\n" + "\n\n".join(blocks) +
-            "\n\n위 근거 문서만 사용해 답변하세요.")
+            f"## 근거 문서\n{render_docs(docs)}\n\n위 근거 문서만 사용해 답변하세요.")
+
+
+# --- 후속 질문 ---------------------------------------------------------------------------------
+# 규칙(근거 문서의 판례만 인용 등)은 첫 답변과 같고, 답변 구성만 질문에 직접 답하는 형태로 바꾼다.
+SYSTEM_FOLLOWUP = SYSTEM.split("답변 구성")[0] + """7. 이전 답변과 모순되지 않게 답합니다. 이전 답변에서 인용한 판례도 아래 근거 문서에 다시 실려 있습니다.
+8. 질문이 이 사고와 무관하거나 근거 문서로 답할 수 없으면 억지로 답하지 말고, 그렇다고 솔직히 말합니다.
+
+답변 구성 (마크다운, 500자 안팎)
+- 첫 문장에서 질문에 직접 답합니다.
+- 이어서 근거가 되는 판례를 인용해 설명합니다.
+- 마지막 줄: 본 답변은 법률 자문이 아니며 참고용입니다."""
+
+INSUFFICIENT_FOLLOWUP = """이 질문과 충분히 관련된 판례를 찾지 못했어요. 그래서 판례를 인용한 답은 드리기 어렵습니다.
+
+질문을 사고 상황(신호, 장소, 진행 방향 등)과 연결해서 조금 더 구체적으로 적어 주시면 다시 찾아볼게요.
+
+본 답변은 법률 자문이 아니며 참고용입니다."""
+
+
+def build_followup_prompt(req: dict, docs: list[Doc], prev_answer: str,
+                          history: list[dict], question: str) -> str:
+    convo = "\n".join(f"{'사용자' if t['role'] == 'user' else 'AI'}: {_cut(t['text'], 600)}" for t in history)
+    return (f"## 사고 상황\n{describe_request(req)}\n\n"
+            f"## 이전 답변\n{_cut(prev_answer, 1200)}\n\n"
+            + (f"## 이어진 대화\n{convo}\n\n" if convo else "")
+            + f"## 근거 문서\n{render_docs(docs)}\n\n"
+            f"## 사용자 질문\n{question}\n\n위 근거 문서만 사용해 질문에 답하세요.")
