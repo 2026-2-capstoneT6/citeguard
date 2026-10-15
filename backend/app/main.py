@@ -1,8 +1,10 @@
 """CiteGuard API 서버 진입점."""
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 import re
 import sys
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -209,9 +211,37 @@ def get_case(case_no: str) -> dict:
 
 # TODO: POST /feedback — 답변 피드백 (FR-14)
 
+# --- 요청 횟수 제한 (IP당, 메모리 보관). LLM 호출 비용이 새지 않게 한다. ---
+# 터널(Cloudflare) 뒤에서는 접속자 IP 가 cf-connecting-ip 헤더로 온다. 백엔드는 127.0.0.1 에만 열려 있어
+# 이 헤더를 클라이언트가 직접 위조해 보낼 수 없다.
+_RATE_WINDOW = 600
+_RATE_MAX = int(os.environ.get("RATE_LIMIT_PER_10MIN", "30"))
+_rate_log: dict[str, deque] = defaultdict(deque)
+
+
+def _client_ip(request: Request) -> str:
+    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "unknown")
+
+
+def _rate_limited(request: Request) -> bool:
+    now, q = time.time(), _rate_log[_client_ip(request)]
+    while q and now - q[0] > _RATE_WINDOW:
+        q.popleft()
+    if len(q) >= _RATE_MAX:
+        return True
+    q.append(now)
+    return False
+
+
+def _error(status: int, code: str, message: str, detail=None) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "detail": detail}})
+
+
 @app.post("/api/consultations")
-def create_consultation(req: ConsultationRequest) -> dict:
+def create_consultation(req: ConsultationRequest, request: Request) -> dict:
     """상담 요청 오케스트레이션: generate() -> verify() -> 저장 -> 응답 조립."""
+    if _rate_limited(request):
+        return _error(429, "RATE_LIMITED", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.")
     consultation_id = str(uuid.uuid4())
     if req.stream:
         pending_requests[consultation_id] = req
@@ -300,6 +330,58 @@ async def stream_consultation(consultation_id: str):
         yield f"event: done\ndata: {json.dumps({'consultation_id': consultation_id})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+class FollowUpTurn(BaseModel):
+    role: Literal["user", "ai"]
+    text: str
+
+
+class FollowUpRequest(BaseModel):
+    message: str
+    history: list[FollowUpTurn] = []        # 이번 질문 이전의 후속 대화 (프론트가 보관)
+
+
+@app.post("/api/consultations/{consultation_id}/messages")
+def create_message(consultation_id: str, body: FollowUpRequest, request: Request):
+    """후속 질문. 원래 상담의 사고 정보와 답변을 바탕으로 다시 검색·생성하고,
+    첫 답변과 같은 Citation Gate 로 인용을 검증해 돌려준다."""
+    message = body.message.strip()[:500]
+    if not message:
+        return _error(400, "VALIDATION_ERROR", "질문을 입력해 주세요.", ["message"])
+    if _rate_limited(request):
+        return _error(429, "RATE_LIMITED", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.")
+
+    try:
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute("SELECT input, answer FROM consultations WHERE id = %s", (consultation_id,))
+            row = cur.fetchone()
+    except Exception:                                   # 잘못된 uuid 등
+        row = None
+    if row is None:
+        return _error(404, "NOT_FOUND", "상담 기록을 찾을 수 없어요.")
+    req_input, prev_answer = row
+
+    if _USE_STUB:
+        result = {"answer": "(테스트용 고정 답변) 후속 질문을 받았어요.", "retrieved_count": 0, "raw_citations": []}
+    else:
+        history = [{"role": t.role, "text": t.text[:1500]} for t in body.history[-6:]]
+        try:
+            from ai.src.pipeline import run_followup
+            result = run_followup(req_input, prev_answer or "", history, message).to_contract()
+        except Exception:
+            return _error(502, "LLM_UNAVAILABLE", "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.")
+
+    fin = finalize(result["raw_citations"])
+    return {
+        "answer": result["answer"],
+        "citations": fin["citations"],
+        "trust_score": fin["trust_score"],
+        "trust_band": fin["trust_band"],
+        "flags": fin["flags"],
+        "retrieved_count": result["retrieved_count"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+
 
 # --- 프론트엔드 정적 서빙 (터널 데모용). `npm run build` 로 frontend/dist 가 있을 때만 동작한다. ---
 # BrowserRouter 라서 /results 같은 경로를 새로고침해도 index.html 로 돌려줘야 한다.
