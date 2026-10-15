@@ -1,16 +1,17 @@
-import { findCaseByNo } from '../../data/cases';
-import type { Citation } from '../../types/api';
+import type { CaseDetail, Citation } from '../../types/api';
 import CaseRow from './CaseRow';
 import styles from './CaseList.module.css';
 
 interface CaseListProps {
   citations: Citation[];
+  /** ref_no 별 판례 원문. 아직 못 가져온 판례는 없다. */
+  caseDetails?: Record<string, CaseDetail>;
   onSelect: (citation: Citation) => void;
   /** True while the citations are still being verified — not yet known to be empty. */
   loading?: boolean;
 }
 
-export default function CaseList({ citations, onSelect, loading = false }: CaseListProps) {
+export default function CaseList({ citations, caseDetails = {}, onSelect, loading = false }: CaseListProps) {
   const seen = new Set<string>();
   const courtCitations = citations.filter((c) => {
     if (c.ref_type !== 'court_case') return false;
@@ -42,7 +43,7 @@ export default function CaseList({ citations, onSelect, loading = false }: CaseL
             <CaseRow
               key={citation.ref_no}
               citation={citation}
-              caseDetail={findCaseByNo(citation.ref_no)}
+              caseDetail={caseDetails[citation.ref_no]}
               onClick={() => onSelect(citation)}
             />
           ))
