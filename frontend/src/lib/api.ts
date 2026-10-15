@@ -5,7 +5,7 @@ import {
   type ApiErrorBody,
   type ConsultationStreamHandlers,
 } from './consultationError';
-import type { ApiErrorCode, CaseDetail, ConsultationRequest } from '../types/api';
+import type { ApiErrorCode, CaseDetail, Citation, ConsultationFlag, ConsultationRequest, TrustBand } from '../types/api';
 
 export { ConsultationError } from './consultationError';
 export type {
@@ -138,6 +138,48 @@ function realStreamConsultationTokens(
     clearTimeout(timer);
     source?.close();
   };
+}
+
+export interface FollowUpTurn {
+  role: 'user' | 'ai';
+  text: string;
+}
+
+export interface FollowUpResponse {
+  answer: string;
+  citations: Citation[];
+  trust_score: number;
+  trust_band: TrustBand;
+  flags: ConsultationFlag[];
+  retrieved_count: number;
+}
+
+// POST /api/consultations/{id}/messages: 후속 질문. 첫 답변과 같은 Citation Gate 를 거쳐 인용이 검증돼 온다.
+// history 는 이번 질문 이전의 후속 대화(서버는 대화를 저장하지 않으므로 프론트가 보낸다).
+export async function sendFollowUp(
+  consultationId: string,
+  message: string,
+  history: FollowUpTurn[],
+): Promise<FollowUpResponse> {
+  if (USE_MOCK) {
+    return { answer: '(목 응답) 후속 질문을 받았어요.', citations: [], trust_score: 0, trust_band: 'unverified', flags: [], retrieved_count: 0 };
+  }
+  let res: Response;
+  try {
+    res = await fetch(`/api/consultations/${consultationId}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, history }),
+    });
+  } catch {
+    throw new ConsultationError({
+      code: 'INTERNAL_ERROR',
+      message: '서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.',
+      detail: null,
+    });
+  }
+  if (!res.ok) throw new ConsultationError(await toApiError(res));
+  return (await res.json()) as FollowUpResponse;
 }
 
 // GET /api/cases/{case_no}: 판례 원문. 없으면(404) 또는 실패하면 null.
