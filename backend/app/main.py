@@ -2,6 +2,9 @@
 
 from fastapi import FastAPI, HTTPException
 import re
+import sys
+from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
 
@@ -20,8 +23,31 @@ from typing import Literal
 from pydantic import BaseModel
 
 _PUBLIC = os.environ.get("CITEGUARD_PUBLIC") == "1"     # 외부 공개 시 API 문서 비활성화
+_USE_STUB = os.environ.get("CITEGUARD_AI") == "stub"    # stub 이면 고정 답변 (AI 의존성 없이 화면만 볼 때)
+
+# ai/ 패키지를 import 하려면 레포 루트가 경로에 있어야 한다 (uvicorn --app-dir backend 로 띄우므로).
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """시작 때 임베딩·리랭커를 백그라운드로 미리 올려, 첫 요청이 모델 로딩(약 15초)을 떠안지 않게 한다."""
+    if not _USE_STUB:
+        async def _warm() -> None:
+            try:
+                from ai.src.pipeline import warmup
+                info = await asyncio.to_thread(warmup)
+                print(f"[warmup] 완료 {info}")
+            except Exception as e:                       # 실패해도 서버는 뜬다. 첫 요청에서 로딩된다.
+                print(f"[warmup 실패] {type(e).__name__}: {e}")
+        app.state.warmup_task = asyncio.create_task(_warm())
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="CiteGuard API",
     description="교통사고 판례 기반 초기 정보 탐색 지원 서비스",
     version="0.1.0",
@@ -79,7 +105,15 @@ def create_feedback(consultation_id: str, feedback: FeedbackRequest) -> None:
     conn.close()
 
 def generate(req: ConsultationRequest) -> dict:
-    """AI 파이프라인 스텁. 실제로는 검색+리랭커+LLM 호출이 여기 들어간다."""
+    """AI 파이프라인: 검색 → 리랭커 → LLM → 인용 추출. CITEGUARD_AI=stub 이면 고정 답변."""
+    if _USE_STUB:
+        return _generate_stub(req)
+    from ai.src.pipeline import generate_answer
+    return generate_answer(req)
+
+
+def _generate_stub(req: ConsultationRequest) -> dict:
+    """예전 스텁. 화면만 확인할 때 쓴다."""
     return {
         "answer": "직진 차량과 좌회전 차량의 사고에서는 일반적으로 좌회전 차량의 과실이 크게 인정됩니다. (테스트용 고정 답변)",
         "retrieved_count": 1,
@@ -88,8 +122,8 @@ def generate(req: ConsultationRequest) -> dict:
         ],
     }
 
-def verify(raw_citations: list[dict]) -> list[dict]:
-    """Citation Gate 스텁. 실제로는 DB 대조(1단계) + 자연어추론(2단계)이 여기 들어간다."""
+def _verify_stub(raw_citations: list[dict]) -> list[dict]:
+    """옛 Citation Gate 스텁(CITEGUARD_AI=stub 일 때만). 모든 인용을 실존으로 표시한다."""
     verified = []
     for c in raw_citations:
         verified.append({
@@ -107,6 +141,22 @@ def verify(raw_citations: list[dict]) -> list[dict]:
             },
         })
     return verified
+
+def finalize(raw_citations: list[dict]) -> dict:
+    """Citation Gate v1(1단계 실존 검증) + 상담 단위 신뢰 요약. consistency 는 항상 not_checked."""
+    if _USE_STUB:
+        citations = _verify_stub(raw_citations)
+        return {"citations": citations, "trust_score": 0.86 if citations else 0.0,
+                "trust_band": "high" if citations else "unverified",
+                "flags": [] if citations else ["insufficient_evidence"]}
+    from ai.src.gate import summarize, verify_citations
+    citations, gate_flags = verify_citations(raw_citations)
+    return {"citations": citations, **summarize(citations, gate_flags)}
+
+
+def verify(raw_citations: list[dict]) -> list[dict]:
+    return finalize(raw_citations)["citations"]
+
 
 def get_connection() -> psycopg.Connection:
     """DB 접속. .env의 POSTGRES_* 값을 사용."""
@@ -169,12 +219,9 @@ def create_consultation(req: ConsultationRequest) -> dict:
 
     try:
         result = generate(req)
-        citations = verify(result["raw_citations"])
-
+        fin = finalize(result["raw_citations"])
+        citations, trust_score, trust_band, flags = fin["citations"], fin["trust_score"], fin["trust_band"], fin["flags"]
         answer = result["answer"]
-        trust_score = 0.86 if citations else 0.0
-        trust_band = "high" if citations else "unverified"
-        flags = [] if citations else ["insufficient_evidence"]
 
         save_consultation(
             consultation_id=consultation_id,
@@ -202,6 +249,28 @@ def create_consultation(req: ConsultationRequest) -> dict:
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
+async def _answer_events(req: ConsultationRequest):
+    """('retrieval' | 'token' | 'final', 값) 이벤트. 실제 모드는 LLM 토큰을 그대로 흘리고,
+    stub 모드는 완성된 고정 답변을 단어 단위로 쪼개 보낸다."""
+    if _USE_STUB:
+        result = _generate_stub(req)
+        yield "retrieval", {"retrieved_count": result["retrieved_count"]}
+        for chunk in re.findall(r"\S+\s*", result["answer"]):
+            yield "token", chunk
+            await asyncio.sleep(0.1)
+        yield "final", result
+        return
+    from ai.src.pipeline import stream_pipeline
+    it = stream_pipeline(req.model_dump())
+    done = object()
+    while True:                                   # 동기 제너레이터를 한 걸음씩 스레드에서 돌려 이벤트 루프를 막지 않는다
+        item = await asyncio.to_thread(next, it, done)
+        if item is done:
+            return
+        kind, value = item
+        yield kind, (value.to_contract() if kind == "final" else value)
+
+
 @app.get("/api/consultations/{consultation_id}/stream")
 async def stream_consultation(consultation_id: str):
     """SSE 토큰 스트리밍."""
@@ -209,18 +278,25 @@ async def stream_consultation(consultation_id: str):
     if req is None:
         raise HTTPException(status_code=404, detail="NOT_FOUND")
     async def event_generator():
-        result = generate(req)
-        for chunk in re.findall(r"\S+\s*", result["answer"]):
-            yield f"event: token\ndata: {json.dumps({'text': chunk})}\n\n"
-            await asyncio.sleep(0.1)
-        citations = verify(result["raw_citations"])
-        trust_score = 0.86 if citations else 0.0
-        trust_band = "high" if citations else "unverified"
-        flags = [] if citations else ["insufficient_evidence"]
-        yield f"event: citations\ndata: {json.dumps({'citations': citations, 'trust_score': trust_score, 'trust_band': trust_band, 'flags': flags})}\n\n"
-
-        save_consultation(consultation_id, req, result["answer"], trust_score, trust_band, flags)
-
+        result = None
+        try:
+            async for kind, value in _answer_events(req):
+                if kind == "retrieval":
+                    yield f"event: retrieval\ndata: {json.dumps(value)}\n\n"
+                elif kind == "token":
+                    yield f"event: token\ndata: {json.dumps({'text': value}, ensure_ascii=False)}\n\n"
+                else:
+                    result = value
+            if result is None:
+                raise RuntimeError("파이프라인이 최종 결과 없이 끝났다")
+            fin = await asyncio.to_thread(finalize, result["raw_citations"])
+            await asyncio.to_thread(save_consultation, consultation_id, req, result["answer"],
+                                    fin["trust_score"], fin["trust_band"], fin["flags"])
+        except Exception:
+            err = {"code": "LLM_UNAVAILABLE", "message": "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요."}
+            yield f"event: error\ndata: {json.dumps(err, ensure_ascii=False)}\n\n"
+            return
+        yield f"event: citations\ndata: {json.dumps({k: fin[k] for k in ('citations', 'trust_score', 'trust_band', 'flags')})}\n\n"
         yield f"event: done\ndata: {json.dumps({'consultation_id': consultation_id})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
