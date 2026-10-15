@@ -9,6 +9,7 @@ generate_answer 파이프라인을 끝까지 돌려 본다. 기본은 LLM_PROVID
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import sys
 from pathlib import Path
@@ -23,6 +24,8 @@ def main() -> None:
     ap.add_argument("--no-rerank", action="store_true")
     ap.add_argument("-n", type=int, default=0, help="시나리오 번호(1부터). 0이면 전부")
     args = ap.parse_args()
+    logging.basicConfig(level=logging.WARNING, format="[로그] %(message)s")
+    logging.getLogger("citeguard.llm").setLevel(logging.INFO)      # LLM 호출의 토큰 사용량만 출력
 
     if not args.real:
         os.environ["LLM_PROVIDER"] = "mock"

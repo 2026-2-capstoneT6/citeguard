@@ -49,6 +49,7 @@ class Doc:
     holding: str | None
     summary: str | None
     excerpt: str            # 검색에서 걸린 청크
+    referenced: str | None = None     # 참조조문
 
 
 def _cut(text: str | None, n: int) -> str:
@@ -59,13 +60,15 @@ def _cut(text: str | None, n: int) -> str:
 def build_user_prompt(req: dict, docs: list[Doc]) -> str:
     blocks = []
     for d in docs:
-        head = " · ".join(x for x in (d.court, d.decided_at.isoformat() if d.decided_at else None,
+        head = " · ".join(x for x in (d.court, f"{d.decided_at.year}. {d.decided_at.month}. {d.decided_at.day}." if d.decided_at else None,
                                       d.case_type, f"사건명 {d.title}" if d.title else None) if x)
         lines = [f"[근거 {d.n}] 사건번호: {d.case_no}", head]
         if d.holding:
             lines.append(f"판시사항: {_cut(d.holding, 500)}")
         if d.summary:
             lines.append(f"판결요지: {_cut(d.summary, 800)}")
+        if d.referenced:
+            lines.append(f"참조조문: {_cut(d.referenced, 300)}")
         lines.append(f"관련 발췌: {_cut(d.excerpt, 600)}")
         blocks.append("\n".join(lines))
     return (f"## 사고 상황\n{describe_request(req)}\n\n"
