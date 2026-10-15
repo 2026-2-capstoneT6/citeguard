@@ -121,10 +121,15 @@ def extract_case_numbers(text: str) -> list[dict]:
     """사건번호를 추출한다. 반환 순서는 본문 등장 순서."""
     clean = _REPORTER.sub(" ", strip_html(text))
     out, seen = [], set()
-    for m in _CASE_NO.finditer(clean):
+    pos = 0
+    while (m := _CASE_NO.search(clean, pos)):
         year, code, serial = m.groups()
         if code in _NOT_A_CODE:
+            # `1987-09-29 선고 86다카2617` 에서 '29 선고 86' 이 먼저 잡혀 버려지면, finditer 는 그 안의
+            # '86'을 소비해 진짜 번호 '86다카2617'을 놓친다. 일련번호 자리에서 다시 찾는다.
+            pos = m.start(3)
             continue
+        pos = m.end()
         ref_no = normalize_case_no(year, code, serial)
         if ref_no in seen:
             continue
