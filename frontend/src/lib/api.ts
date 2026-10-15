@@ -1,10 +1,11 @@
 import * as mock from './mockApi';
+import { findCaseByNo } from '../data/cases';
 import {
   ConsultationError,
   type ApiErrorBody,
   type ConsultationStreamHandlers,
 } from './consultationError';
-import type { ApiErrorCode, ConsultationRequest } from '../types/api';
+import type { ApiErrorCode, CaseDetail, ConsultationRequest } from '../types/api';
 
 export { ConsultationError } from './consultationError';
 export type {
@@ -19,7 +20,7 @@ export type {
 // Requests go to the same origin; Vite proxies /api to the backend in dev
 // (vite.config.ts). Set USE_MOCK = true to run on the fake data in mockApi.ts
 // without a backend; false calls the real backend.
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 const DEFAULT_MESSAGES: Record<ApiErrorCode, string> = {
   VALIDATION_ERROR: '입력하신 내용을 서버에서 처리하지 못했어요. 입력을 확인해주세요.',
@@ -138,6 +139,22 @@ function realStreamConsultationTokens(
     source?.close();
   };
 }
+
+// GET /api/cases/{case_no}: 판례 원문. 없으면(404) 또는 실패하면 null.
+// 합쳐진 사건번호('93가합2387, 25779')도 조회되도록, 호출하는 쪽에서 DB의 실제 case_no를 넘긴다.
+async function realFetchCase(caseNo: string): Promise<CaseDetail | null> {
+  try {
+    const res = await fetch(`/api/cases/${encodeURIComponent(caseNo)}`);
+    if (!res.ok) return null;
+    return (await res.json()) as CaseDetail;
+  } catch {
+    return null;
+  }
+}
+
+export const fetchCase: (caseNo: string) => Promise<CaseDetail | null> = USE_MOCK
+  ? async (caseNo) => findCaseByNo(caseNo) ?? null
+  : realFetchCase;
 
 export const initiateConsultation = USE_MOCK ? mock.initiateConsultation : realInitiateConsultation;
 export const streamConsultationTokens = USE_MOCK ? mock.streamConsultationTokens : realStreamConsultationTokens;

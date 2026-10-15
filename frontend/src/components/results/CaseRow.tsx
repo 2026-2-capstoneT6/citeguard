@@ -19,7 +19,13 @@ export default function CaseRow({ citation, caseDetail, onClick }: CaseRowProps)
         </span>
         <span className={styles.title}>{caseDetail?.title ?? citation.raw}</span>
         <span className={styles.summary}>
-          {caseDetail?.summary ?? '공공 법률 데이터베이스에서 이 판례 정보를 찾을 수 없어요.'}
+          {caseDetail?.summary ||
+            caseDetail?.holding ||
+            (citation.verification === 'unverifiable'
+              ? '수집한 판례 범위 밖이라 내용을 확인하지 못했어요. 존재하지 않는다는 뜻은 아니에요.'
+              : citation.verification === 'not_found'
+                ? '공공 법률 데이터베이스에서 이 판례 정보를 찾을 수 없어요.'
+                : '판례 내용을 불러오는 중이에요...')}
         </span>
       </span>
       <VerifyLabel citation={citation} />

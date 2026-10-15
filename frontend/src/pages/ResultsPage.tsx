@@ -6,10 +6,8 @@ import CaseList from '../components/results/CaseList';
 import CaseDrawer from '../components/results/CaseDrawer';
 import Button from '../components/ui/Button';
 import { useWizard } from '../context/WizardContext';
-import { findCaseByNo } from '../data/cases';
-import { findStatuteByKey } from '../data/statutes';
-import { streamConsultationTokens, type ApiErrorBody } from '../lib/api';
-import type { Citation, ConsultationResponse } from '../types/api';
+import { fetchCase, streamConsultationTokens, type ApiErrorBody } from '../lib/api';
+import type { CaseDetail, Citation, ConsultationResponse } from '../types/api';
 import ErrorState from '../components/loading/ErrorState';
 import SiteFooter from '../components/layout/SiteFooter';
 import styles from './ResultsPage.module.css';
@@ -43,6 +41,8 @@ export default function ResultsPage() {
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
   const [stream, setStream] = useState<StreamState>(INITIAL_STREAM_STATE);
   const [error, setError] = useState<ApiErrorBody | null>(null);
+  // 판례 원문(판시사항·판결요지). 인용이 확인된 판례만 GET /api/cases 로 가져와 ref_no 로 보관한다.
+  const [caseDetails, setCaseDetails] = useState<Record<string, CaseDetail>>({});
 
   useEffect(() => {
     if (!isComplete) {
@@ -56,6 +56,7 @@ export default function ResultsPage() {
     }
 
     setStream(INITIAL_STREAM_STATE);
+    setCaseDetails({});
     setError(null);
 
     const request = asRequest();
@@ -69,6 +70,22 @@ export default function ResultsPage() {
     return cancel;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isComplete, consultationId]);
+
+  useEffect(() => {
+    if (!stream.citations) return;
+    let cancelled = false;
+    for (const c of stream.citations) {
+      if (c.ref_type !== 'court_case' || c.verification !== 'verified_exists') continue;
+      // 합쳐진 사건번호 판례는 ref_no 로 못 찾으므로 Gate 가 알려 준 DB 의 case_no 를 우선 쓴다.
+      const lookup = c.source && 'case_no' in c.source && c.source.case_no ? c.source.case_no : c.ref_no;
+      fetchCase(lookup).then((detail) => {
+        if (!cancelled && detail) setCaseDetails((prev) => ({ ...prev, [c.ref_no]: detail }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [stream.citations]);
 
   if (!isComplete || !consultationId) return null;
 
@@ -127,6 +144,7 @@ export default function ResultsPage() {
           <ChatPanel response={response} onCitationClick={setSelectedCitation} streaming={!stream.done} />
           <CaseList
             citations={response.citations}
+            caseDetails={caseDetails}
             onSelect={setSelectedCitation}
             loading={stream.citations === null}
           />
@@ -135,10 +153,7 @@ export default function ResultsPage() {
 
       <CaseDrawer
         citation={selectedCitation}
-        caseDetail={
-          selectedCitation?.ref_type === 'court_case' ? findCaseByNo(selectedCitation.ref_no) : undefined
-        }
-        statute={selectedCitation?.ref_type === 'statute' ? findStatuteByKey(selectedCitation.ref_no) : undefined}
+        caseDetail={selectedCitation?.ref_type === 'court_case' ? caseDetails[selectedCitation.ref_no] : undefined}
         checkedAt={response.created_at}
         onClose={() => setSelectedCitation(null)}
       />
