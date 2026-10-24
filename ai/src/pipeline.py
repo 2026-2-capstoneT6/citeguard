@@ -30,11 +30,12 @@ from dotenv import load_dotenv
 from .citation import extract_case_numbers, extract_citations, extract_statutes
 from .db import get_dsn
 from .llm import LLM
-from .prompt import INSUFFICIENT, SYSTEM, Doc, build_user_prompt
-from .query import build_query
+from .prompt import (INSUFFICIENT, INSUFFICIENT_FOLLOWUP, SYSTEM, SYSTEM_FOLLOWUP, Doc,
+                     build_followup_prompt, build_user_prompt)
+from .query import Query, _domain_terms, build_query
 from .retrieval import Hit, group_by_case, hybrid_search
 
-__all__ = ["PipelineResult", "run_pipeline", "stream_pipeline", "generate_answer", "warmup"]
+__all__ = ["PipelineResult", "run_pipeline", "run_followup", "stream_pipeline", "generate_answer", "warmup"]
 
 
 @dataclass
@@ -65,11 +66,11 @@ def _settings() -> dict:
                 top_k=int(env("ANSWER_TOP_K", "5")))
 
 
-def _retrieve(req: dict):
+def _retrieve(req: dict, q=None):
     """검색 + 리랭커. (질의, 답변에 쓸 근거, 검색된 판례 수, 단계별 시간)."""
     cfg, t = _settings(), {}
     t0 = time.time()
-    q = build_query(req)
+    q = q or build_query(req)
     hits = group_by_case(hybrid_search(q, case_types=cfg["types"]))
     t["search"] = time.time() - t0
     retrieved_count = len(hits)
@@ -139,6 +140,45 @@ def run_pipeline(req: dict, *, llm: LLM | None = None) -> PipelineResult:
     docs = _load_docs(hits)
     t1 = time.time()
     res = (llm or LLM()).generate(SYSTEM, build_user_prompt(req, docs))
+    t["llm"] = time.time() - t1
+    out = _assemble(res.text.strip(), hits, docs, q, retrieved_count, res.model, t)
+    t["total"] = time.time() - t0
+    return out
+
+
+def _prior_cases(prev_answer: str, have: set[int]) -> list[Hit]:
+    """이전 답변이 인용한 판례를 DB에서 다시 불러와 근거로 쓴다(후속 답변이 이전 답변과 모순되지 않고,
+    그 판례를 인용해도 근거 밖 인용이 되지 않게). 코퍼스에 없는 번호는 건너뛴다."""
+    refs = {re.sub(r"[^0-9가-힣]", "", c["ref_no"]) for c in extract_case_numbers(prev_answer)}
+    if not refs:
+        return []
+    with psycopg.connect(get_dsn()) as conn, conn.cursor() as cur:
+        cur.execute("""SELECT id, case_no, court, decided_at, case_type, coalesce(summary, holding, '')
+                       FROM cases
+                       WHERE case_no_norm = ANY(%(r)s)
+                          OR regexp_replace(split_part(case_no, ',', 1), '[^0-9가-힣]', '', 'g') = ANY(%(r)s)
+                       LIMIT 3""", {"r": list(refs)})
+        rows = cur.fetchall()
+    return [Hit(0, i, no, court, dt, ct, "summary", text, None, None, 0.0)
+            for i, no, court, dt, ct, text in rows if i not in have]
+
+
+def run_followup(req: dict, prev_answer: str, history: list[dict], question: str,
+                 *, llm: LLM | None = None) -> PipelineResult:
+    """후속 질문. 사고 정보 + 질문으로 다시 검색하고, 이전 답변이 인용한 판례도 근거에 포함해 답한다."""
+    t0 = time.time()
+    base = build_query(req)
+    terms = _domain_terms(question) or base.terms
+    q = Query(text=f"{question} (사고 상황: {base.text})", terms=terms)
+    q, hits, retrieved_count, t = _retrieve(req, q)
+    hits = hits + _prior_cases(prev_answer, {h.case_id for h in hits})
+    if not hits:
+        return PipelineResult(answer=INSUFFICIENT_FOLLOWUP, retrieved_count=0, raw_citations=[],
+                              query_text=q.text, insufficient=True, timings=t)
+    docs = _load_docs(hits)
+    t1 = time.time()
+    res = (llm or LLM()).generate(SYSTEM_FOLLOWUP,
+                                  build_followup_prompt(req, docs, prev_answer, history, question))
     t["llm"] = time.time() - t1
     out = _assemble(res.text.strip(), hits, docs, q, retrieved_count, res.model, t)
     t["total"] = time.time() - t0

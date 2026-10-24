@@ -6,7 +6,7 @@ import CaseList from '../components/results/CaseList';
 import CaseDrawer from '../components/results/CaseDrawer';
 import Button from '../components/ui/Button';
 import { useWizard } from '../context/WizardContext';
-import { fetchCase, streamConsultationTokens, type ApiErrorBody } from '../lib/api';
+import { fetchCase, streamConsultationTokens, type ApiErrorBody, type FollowUpResponse } from '../lib/api';
 import type { CaseDetail, Citation, ConsultationResponse } from '../types/api';
 import ErrorState from '../components/loading/ErrorState';
 import SiteFooter from '../components/layout/SiteFooter';
@@ -87,6 +87,15 @@ export default function ResultsPage() {
     };
   }, [stream.citations]);
 
+  // 후속 질문이 새로 인용한 판례를 '관련 판례' 목록에도 합친다(같은 사건번호는 한 번만).
+  const handleFollowUp = (reply: FollowUpResponse) => {
+    setStream((s) => {
+      const have = new Set((s.citations ?? []).map((c) => `${c.ref_type}:${c.ref_no}`));
+      const added = reply.citations.filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
+      return added.length ? { ...s, citations: [...(s.citations ?? []), ...added] } : s;
+    });
+  };
+
   if (!isComplete || !consultationId) return null;
 
   const response: ConsultationResponse = {
@@ -141,7 +150,12 @@ export default function ResultsPage() {
         </div>
 
         <div className={styles.grid}>
-          <ChatPanel response={response} onCitationClick={setSelectedCitation} streaming={!stream.done} />
+          <ChatPanel
+            response={response}
+            onCitationClick={setSelectedCitation}
+            onFollowUp={handleFollowUp}
+            streaming={!stream.done}
+          />
           <CaseList
             citations={response.citations}
             caseDetails={caseDetails}
