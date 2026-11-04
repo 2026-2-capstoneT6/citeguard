@@ -1,21 +1,19 @@
 .row {
   width: 100%;
   text-align: left;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--color-hairline);
-  padding: var(--space-md) var(--space-lg);
+  /* each case is a white card, matching the chat bubbles */
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
   display: flex;
   gap: var(--space-md);
   align-items: center;
+  flex: none;
 }
 
 .row:hover {
-  background: var(--color-canvas-soft);
-}
-
-.row:last-child {
-  border-bottom: none;
+  background: #eef3f8;
 }
 
 .main {

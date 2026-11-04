@@ -74,3 +74,14 @@ svg {
   flex-direction: column;
   min-height: 100svh;
 }
+
+/* in-chat search highlights (CSS Custom Highlight API) */
+::highlight(chat-search) {
+  background: #fff3a0;
+  color: inherit;
+}
+
+::highlight(chat-search-current) {
+  background: #ffb020;
+  color: inherit;
+}

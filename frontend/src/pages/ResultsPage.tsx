@@ -4,6 +4,7 @@ import AppShell from '../components/layout/AppShell';
 import ChatPanel from '../components/results/ChatPanel';
 import CaseList from '../components/results/CaseList';
 import CaseDrawer from '../components/results/CaseDrawer';
+import ReassuranceBanner from '../components/results/ReassuranceBanner';
 import Button from '../components/ui/Button';
 import { useWizard } from '../context/WizardContext';
 import { fetchCase, streamConsultationTokens, type ApiErrorBody, type FollowUpResponse } from '../lib/api';
@@ -136,15 +137,12 @@ export default function ResultsPage() {
   return (
     <AppShell variant="dark">
       <div className={styles.results}>
+        <ReassuranceBanner />
         <div className={styles.head}>
           <div>
-            <h1>입력하신 상황에 맞는 법률 · 판례예요</h1>
-            <p>
-              본 서비스는 법률 정보 제공을 위한 참고용이며 변호사의 법률 자문을 대체하지 않습니다. 소송·합의·보험
-              처리 등 중요한 결정 전에는 변호사 등 전문가와 상담하시기 바랍니다.
-            </p>
+            <h1>입력하신 상황에 맞는 답변이에요.</h1>
           </div>
-          <Button variant="outline" onClick={handleReset}>
+          <Button variant="outline" className={styles.resetBtn} onClick={handleReset}>
             처음부터 다시 입력하기
           </Button>
         </div>

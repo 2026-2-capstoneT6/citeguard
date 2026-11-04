@@ -1,5 +1,6 @@
 .label {
   flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.3);
   border-radius: var(--radius-full);
   padding: 2px var(--space-sm);
   white-space: nowrap;

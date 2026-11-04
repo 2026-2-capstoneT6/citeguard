@@ -28,6 +28,17 @@
   font-size: var(--fs-body-sm);
 }
 
+.head .resetBtn {
+  height: 38px;
+  padding: 0 var(--space-md);
+  font-size: var(--fs-caption);
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.head .resetBtn:hover {
+  transform: scale(1.06);
+}
+
 .grid {
   /* gray theme: tint the neutral tokens so panels, chips and inputs follow */
   --color-canvas: #f3f3f3;
