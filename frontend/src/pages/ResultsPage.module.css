@@ -6,36 +6,14 @@
   padding: var(--space-lg) var(--space-lg) var(--space-lg);
 }
 
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: var(--space-lg);
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  flex: none;
-}
-
-.head h1 {
-  font-size: var(--fs-h4);
-  font-weight: var(--fw-heading);
-  color: var(--color-on-primary);
-  margin: 0 0 var(--space-xs);
-}
-
-.head p {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: var(--fs-body-sm);
-}
-
-.head .resetBtn {
+button.resetBtn {
   height: 38px;
   padding: 0 var(--space-md);
   font-size: var(--fs-caption);
   transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.head .resetBtn:hover {
+button.resetBtn:hover {
   transform: scale(1.06);
 }
 
@@ -52,6 +30,16 @@
   gap: var(--space-lg);
   flex: 1;
   min-height: 0;
+}
+
+/* 판례 패널은 채팅이 길어져도 늘어나지 않고, 화면 높이 그대로 따라다닌다 */
+@media (min-width: 861px) {
+  .grid > :nth-child(2) {
+    position: sticky;
+    top: var(--space-lg);
+    align-self: start;
+    height: calc(100svh - 2 * var(--space-lg));
+  }
 }
 
 @media (max-width: 860px) {

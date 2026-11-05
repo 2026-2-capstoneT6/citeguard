@@ -135,18 +135,16 @@ export default function ResultsPage() {
   }
 
   return (
-    <AppShell variant="dark">
+    <AppShell
+      variant="dark"
+      actions={
+        <Button variant="outline" className={styles.resetBtn} onClick={handleReset}>
+          처음부터 다시 입력하기
+        </Button>
+      }
+    >
       <div className={styles.results}>
         <ReassuranceBanner />
-        <div className={styles.head}>
-          <div>
-            <h1>입력하신 상황에 맞는 답변이에요.</h1>
-          </div>
-          <Button variant="outline" className={styles.resetBtn} onClick={handleReset}>
-            처음부터 다시 입력하기
-          </Button>
-        </div>
-
         <div className={styles.grid}>
           <ChatPanel
             response={response}

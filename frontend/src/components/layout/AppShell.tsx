@@ -7,16 +7,18 @@ import styles from './AppShell.module.css';
 interface AppShellProps {
   children: ReactNode;
   variant?: 'light' | 'dark';
+  /** 상단 바 오른쪽(로고 줄)에 놓을 버튼 등 */
+  actions?: ReactNode;
 }
 
-export default function AppShell({ children, variant = 'light' }: AppShellProps) {
+export default function AppShell({ children, variant = 'light', actions }: AppShellProps) {
   const { answers } = useWizard();
   const chips = describeAnswers(answers);
   const dark = variant === 'dark';
 
   return (
     <div className={`${styles.app} ${dark ? styles.dark : ''}`}>
-      <header className={`${styles.topbar} ${dark ? styles.dark : ''}`}>
+      <header className={`${actions ? styles.hasActions : ''} ${styles.topbar} ${dark ? styles.dark : ''}`}>
         <Link to="/" className={styles.brand}>
           <img src="/favicon.png" alt="" className={styles.brandMark} />
           <span>
@@ -24,6 +26,7 @@ export default function AppShell({ children, variant = 'light' }: AppShellProps)
             <span className={styles.brandSub}>교통사고 상황 기반 법률·판례 안내</span>
           </span>
         </Link>
+        {actions && <div className={styles.actions}>{actions}</div>}
         <div className={styles.chipRow}>
           {chips.length === 0 ? (
             <span className={styles.chipEmpty}>질문에 답하면 여기에 입력한 상황이 표시돼요</span>

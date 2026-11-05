@@ -109,3 +109,13 @@
   display: flex;
   flex-direction: column;
 }
+
+/* 오른쪽 위 버튼이 있을 때: 로고 줄 오른쪽 끝에 버튼, 상황 칩은 아래 줄 */
+.actions {
+  margin-left: auto;
+  align-self: center;
+}
+
+.hasActions .chipRow {
+  flex-basis: 100%;
+}
