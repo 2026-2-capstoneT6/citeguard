@@ -13,6 +13,9 @@ import ErrorState from '../components/loading/ErrorState';
 import SiteFooter from '../components/layout/SiteFooter';
 import styles from './ResultsPage.module.css';
 
+// 공공 법률 DB 에서 확인되지 않는 판례(환각)는 사용자에게 보여주지 않는다.
+const isShowable = (c: Citation) => c.verification !== 'not_found';
+
 // Not sent over the stream by the backend (see streamConsultationTokens's doc
 // comment) — it's a fixed string there too, so it's safe to hardcode here.
 const STANDARD_DISCLAIMER =
@@ -92,7 +95,7 @@ export default function ResultsPage() {
   const handleFollowUp = (reply: FollowUpResponse) => {
     setStream((s) => {
       const have = new Set((s.citations ?? []).map((c) => `${c.ref_type}:${c.ref_no}`));
-      const added = reply.citations.filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
+      const added = reply.citations.filter(isShowable).filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
       return added.length ? { ...s, citations: [...(s.citations ?? []), ...added] } : s;
     });
   };
@@ -102,11 +105,11 @@ export default function ResultsPage() {
   const response: ConsultationResponse = {
     consultation_id: consultationId,
     answer: stream.answer,
-    citations: stream.citations ?? [],
+    citations: (stream.citations ?? []).filter(isShowable),
     trust_score: stream.trust_score,
     trust_band: stream.trust_band,
     flags: stream.flags,
-    retrieved_count: (stream.citations ?? []).length,
+    retrieved_count: (stream.citations ?? []).filter(isShowable).length,
     disclaimer: STANDARD_DISCLAIMER,
     created_at: new Date().toISOString(),
   };

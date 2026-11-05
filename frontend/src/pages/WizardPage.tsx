@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import SiteFooter from '../components/layout/SiteFooter';
@@ -28,8 +28,13 @@ export default function WizardPage() {
         ? currentValue === undefined
         : !currentValue || String(currentValue).trim() === '';
 
+  const autoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cancelAutoAdvance = () => clearTimeout(autoTimer.current);
+  useEffect(() => () => clearTimeout(autoTimer.current), []);
+
   const handleNext = () => {
     if (nextDisabled) return;
+    cancelAutoAdvance();
     if (isLast) {
       navigate('/loading');
       return;
@@ -38,8 +43,47 @@ export default function WizardPage() {
   };
 
   const handlePrev = () => {
+    cancelAutoAdvance();
     if (step > 0) setStep((s) => s - 1);
   };
+
+  // Auto-advance shortly after a preset option is picked (never on the last step).
+  const advanceAfterChoice = useCallback(() => {
+    if (isLast) return;
+    clearTimeout(autoTimer.current);
+    autoTimer.current = setTimeout(() => setStep((s) => s + 1), 200);
+  }, [isLast]);
+
+  const choose = (value: string | boolean) => {
+    setAnswer(config.key, value as never);
+    advanceAfterChoice();
+  };
+
+  // Keyboard: 1-9 picks an option, Enter goes next, ArrowLeft goes back.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) return;
+
+      if (/^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (config.type === 'choice') {
+          const opt = config.options?.[idx];
+          if (opt) choose(opt.value);
+        } else if (config.type === 'yesno' && idx < 2) {
+          choose(idx === 0);
+        }
+      } else if (e.key === 'Enter') {
+        if (target?.tagName === 'BUTTON') return; // the focused button handles it
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        handlePrev();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <AppShell variant="dark">
@@ -54,6 +98,7 @@ export default function WizardPage() {
               options={config.options ?? []}
               selected={currentValue as string | undefined}
               onSelect={(value) => setAnswer(config.key, value as never)}
+              onChoose={advanceAfterChoice}
               notePlaceholder={config.notePlaceholder}
             />
           )}
@@ -64,6 +109,7 @@ export default function WizardPage() {
               question={config.question}
               selected={currentValue as boolean | undefined}
               onSelect={(value) => setAnswer(config.key, value as never)}
+              onChoose={advanceAfterChoice}
             />
           )}
 

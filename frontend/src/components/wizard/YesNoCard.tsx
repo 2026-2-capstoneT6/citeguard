@@ -5,9 +5,10 @@ interface YesNoCardProps {
   question: string;
   selected: boolean | undefined;
   onSelect: (value: boolean) => void;
+  onChoose?: () => void;
 }
 
-export default function YesNoCard({ eyebrow, question, selected, onSelect }: YesNoCardProps) {
+export default function YesNoCard({ eyebrow, question, selected, onSelect, onChoose }: YesNoCardProps) {
   const options: { value: boolean; label: string }[] = [
     { value: true, label: '예' },
     { value: false, label: '아니오' },
@@ -23,7 +24,10 @@ export default function YesNoCard({ eyebrow, question, selected, onSelect }: Yes
             key={String(opt.value)}
             type="button"
             className={`${styles.opt} ${selected === opt.value ? styles.selected : ''}`}
-            onClick={() => onSelect(opt.value)}
+            onClick={() => {
+              onSelect(opt.value);
+              onChoose?.();
+            }}
           >
             <span className={styles.optLabel}>{opt.label}</span>
           </button>

@@ -175,7 +175,7 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
       const reply = await sendFollowUp(response.consultation_id, value, history);
       setFollowUps((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), role: 'ai', text: reply.answer, time: nowLabel(), citations: reply.citations, avatar },
+        { id: crypto.randomUUID(), role: 'ai', text: reply.answer, time: nowLabel(), citations: reply.citations.filter((c) => c.verification !== 'not_found'), avatar },
       ]);
       onFollowUp?.(reply);
     } catch (err) {
@@ -268,7 +268,9 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
         <div className={styles.aiMessage}>
           <div className={styles.aiHead}>
             <span className={styles.aiLabel}>AI 종합 분석</span>
-            {streaming && <span className={styles.streamingBadge}>답변 생성 중…</span>}
+            {streaming && (
+              <span className={styles.streamingBadge}>{sections.length === 0 ? '생각 중…' : '답변 확인 중…'}</span>
+            )}
           </div>
 
           {caseCount > 0 && (

@@ -293,7 +293,7 @@
 
 .citeLabel {
   font-size: var(--fs-caption);
-  color: var(--color-text-muted);
+  color: #000;
   margin-bottom: var(--space-sm);
 }
 
@@ -312,7 +312,7 @@
 .disclaimer {
   margin-top: var(--space-md);
   font-size: var(--fs-caption);
-  color: var(--color-text-faint);
+  color: #000;
 }
 
 .userMessage {

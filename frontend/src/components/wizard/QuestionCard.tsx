@@ -7,6 +7,8 @@ interface QuestionCardProps {
   options: WizardOption<string>[];
   selected: string | undefined;
   onSelect: (value: string) => void;
+  /** Called only when a preset option is clicked (not when typing a custom note). */
+  onChoose?: () => void;
   notePlaceholder?: string;
 }
 
@@ -16,6 +18,7 @@ export default function QuestionCard({
   options,
   selected,
   onSelect,
+  onChoose,
   notePlaceholder,
 }: QuestionCardProps) {
   const isCustom = selected !== undefined && !options.some((o) => o.value === selected);
@@ -30,7 +33,10 @@ export default function QuestionCard({
             key={opt.value}
             type="button"
             className={`${styles.opt} ${selected === opt.value ? styles.selected : ''}`}
-            onClick={() => onSelect(opt.value)}
+            onClick={() => {
+              onSelect(opt.value);
+              onChoose?.();
+            }}
           >
             <span className={styles.optNum}>{String(i + 1).padStart(2, '0')}</span>
             <span className={styles.optLabel}>{opt.label}</span>

@@ -15,7 +15,7 @@
 
 .neutral {
   background: var(--status-neutral-soft);
-  color: var(--status-neutral);
+  color: #000;
 }
 
 .warn {
