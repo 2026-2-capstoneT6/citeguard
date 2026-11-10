@@ -1,19 +1,30 @@
-.banner {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
-  flex: none;
+.root {
+  position: relative;
+  display: inline-flex;
 }
 
-.tile {
+/* 오른쪽 위 버튼 아래로 펼쳐지는 도움말 */
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: min(460px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-sm);
+  background: #121c2e;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+  text-align: left;
+}
+
+.item {
   display: flex;
   gap: var(--space-sm);
   align-items: flex-start;
-  padding: var(--space-md);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-sm);
 }
 
 .num {
@@ -38,14 +49,8 @@
 }
 
 .text {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: var(--fs-body-sm);
-  line-height: var(--lh-body);
   margin: 0;
-}
-
-@media (max-width: 860px) {
-  .banner {
-    grid-template-columns: 1fr;
-  }
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
 }

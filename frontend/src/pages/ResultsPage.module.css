@@ -6,15 +6,31 @@
   padding: var(--space-lg) var(--space-lg) var(--space-lg);
 }
 
+/* 랜딩 페이지의 '활용사례' 버튼과 같은 모양 (위저드 선택지 카드 톤) */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 button.resetBtn {
-  height: 38px;
-  padding: 0 var(--space-md);
-  font-size: var(--fs-caption);
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--fs-link);
+  font-weight: var(--fw-heading);
+  color: #f5f5f5;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 button.resetBtn:hover {
-  transform: scale(1.06);
+  border-color: #f5f5f5;
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .grid {

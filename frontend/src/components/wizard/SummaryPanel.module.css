@@ -1,0 +1,312 @@
+/* 위저드 오른쪽 '입력하신 사고 정보' 패널 — 왼쪽 질문 카드(WizardPage .card)와 같은 다크 카드 스타일. */
+.panel {
+  /* 왼쪽 카드와 같은 토큰 재정의: 하위 요소가 같은 색을 따라가도록 */
+  --color-ink: #f5f5f5;
+  --color-ink-soft: #e0e0e0;
+  --color-on-primary: #141414;
+  --color-text-muted: #a8a8b0;
+  --color-text-faint: #7d7d86;
+  --color-canvas: rgba(255, 255, 255, 0.04);
+  --color-canvas-soft: rgba(255, 255, 255, 0.1);
+  --color-field: rgba(255, 255, 255, 0.06);
+  --color-hairline: rgba(255, 255, 255, 0.16);
+  --color-accent: #6ea0ff;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  height: var(--wizard-card-h, 640px);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-ink);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+}
+
+.title {
+  flex: none;
+  margin: 0;
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading-sm);
+}
+
+/* 섹션을 2열로: 1~3은 왼쪽, 4~6은 오른쪽 */
+.timeline {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-md);
+  align-content: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: var(--space-xs);
+  row-gap: var(--space-xs);
+  align-items: center;
+}
+
+.section > :not(.num):not(.sectionTitle) {
+  grid-column: 1 / -1;
+}
+
+.num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-heading);
+  color: var(--color-text-muted);
+  border: 1.5px solid var(--color-hairline);
+}
+
+.numOn {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-on-primary);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-heading);
+}
+
+/* 항목 박스: 왼쪽 선택지 카드(.opt)와 같은 모양 */
+.empty,
+.rows,
+.party,
+.tile,
+.descBox {
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.empty {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--color-text-faint);
+  font-size: var(--fs-caption);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-md);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+  padding: var(--space-xs) 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--color-hairline);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowLabel {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.rowValue {
+  text-align: right;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-heading);
+  color: var(--color-ink);
+}
+
+.row:hover .rowLabel {
+  color: var(--color-ink);
+}
+
+/* 당사자 카드 */
+.parties {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.party,
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-xs) var(--space-md);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.party:hover,
+.tile:hover,
+.descBox:hover {
+  border-color: var(--color-ink);
+}
+
+.partyTag {
+  font-size: 11px;
+  font-weight: var(--fw-heading);
+  color: var(--color-text-muted);
+}
+
+.partyMain {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-heading);
+}
+
+.partySub {
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.crash {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  justify-content: center;
+  font-size: 11px;
+}
+
+.crash::before,
+.crash::after {
+  content: '';
+  flex: 0 0 18px;
+  height: 1px;
+  background: var(--color-hairline);
+}
+
+.crash span {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-weight: var(--fw-heading);
+}
+
+/* 환경: 두 칸 */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.tileValue {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-heading);
+}
+
+.descBox {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: pointer;
+}
+
+/* 왼쪽 '다음' 버튼(primary)과 같은 모양 */
+.submit {
+  flex: none;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-primary, var(--color-ink));
+  color: var(--color-on-primary);
+  font-family: inherit;
+  font-size: var(--fs-link);
+  font-weight: var(--fw-link);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.submit:not(:disabled):hover {
+  opacity: 0.88;
+}
+
+.submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1000px) {
+  .panel {
+    height: auto;
+  }
+
+  .timeline {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 560px) {
+  .timeline {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-md);
+  }
+}
+
+/* 결과 화면 팝업: 보기만 한다. 답변 창(흰 말풍선·검정 글씨·검정 테두리)과 같은 라이트 톤 */
+.readOnly {
+  --color-ink: #000;
+  --color-ink-soft: #222;
+  --color-on-primary: #fff;
+  --color-text-muted: #555;
+  --color-text-faint: #777;
+  --color-canvas: #f3f3f3;
+  --color-canvas-soft: #e8e8e8;
+  --color-hairline: rgba(0, 0, 0, 0.18);
+
+  height: auto;
+  background: #fff;
+  border: 1.5px solid #000;
+  color: #000;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.readOnly .timeline {
+  overflow: visible;
+}
+
+.readOnly button {
+  pointer-events: none;
+  cursor: default;
+}

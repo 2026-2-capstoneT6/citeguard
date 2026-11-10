@@ -495,3 +495,20 @@
   opacity: 0.35;
   cursor: default;
 }
+
+/* 내가 입력한 정보 팝업 */
+.inputWrap {
+  display: inline-flex;
+}
+
+.inputMenu {
+  position: absolute;
+  top: 70px; /* below the header */
+  right: var(--space-md);
+  z-index: 6;
+  width: min(560px, calc(100% - 2 * var(--space-md)));
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5);
+}

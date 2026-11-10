@@ -1,23 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import SiteFooter from '../components/layout/SiteFooter';
 import ProgressBar from '../components/wizard/ProgressBar';
 import QuestionCard from '../components/wizard/QuestionCard';
 import YesNoCard from '../components/wizard/YesNoCard';
+import MultiSelectCard from '../components/wizard/MultiSelectCard';
+import SummaryPanel from '../components/wizard/SummaryPanel';
 import DescriptionStep from '../components/wizard/DescriptionStep';
 import WizardNav from '../components/wizard/WizardNav';
 import { useWizard } from '../context/WizardContext';
-import { wizardSteps } from '../data/wizardSteps';
+import { resolveStep, visibleSteps } from '../data/wizardSteps';
 import styles from './WizardPage.module.css';
 
 export default function WizardPage() {
   const navigate = useNavigate();
   const { answers, setAnswer } = useWizard();
-  const [step, setStep] = useState(0);
+  const location = useLocation();
+  // 현재 답변 기준으로 실제 보이는 단계들 (번외 질문은 조건이 맞을 때만 포함된다).
+  const wizardSteps = visibleSteps(answers);
+  // 상단 '입력한 상황' 칩을 눌러 들어오면 해당 질문부터 시작한다.
+  const requestedKey = (location.state as { stepKey?: string } | null)?.stepKey;
+  const indexOfKey = (key: string | undefined) => {
+    const i = wizardSteps.findIndex((st) => st.key === key);
+    return i >= 0 ? i : 0;
+  };
+  const [step, setStep] = useState(() => indexOfKey(requestedKey));
 
-  const config = wizardSteps[step];
-  const isLast = step === wizardSteps.length - 1;
+  // 이미 위저드 화면에 있을 때 칩을 눌러도 이동하도록 location 변화를 따라간다.
+  useEffect(() => {
+    if (requestedKey) {
+      clearTimeout(autoTimer.current);
+      setStep(indexOfKey(requestedKey));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  const config = wizardSteps[Math.min(step, wizardSteps.length - 1)];
+  const isLast = step >= wizardSteps.length - 1;
+  const { options: stepOptions, question: stepQuestion } = resolveStep(config, answers);
   const currentValue = answers[config.key];
 
   // The free-text step is optional, so "next" is always enabled there.
@@ -26,7 +47,9 @@ export default function WizardPage() {
       ? false
       : config.type === 'yesno'
         ? currentValue === undefined
-        : !currentValue || String(currentValue).trim() === '';
+        : config.type === 'multi'
+          ? !Array.isArray(currentValue) || currentValue.length === 0
+          : !currentValue || String(currentValue).trim() === '';
 
   const autoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const cancelAutoAdvance = () => clearTimeout(autoTimer.current);
@@ -54,6 +77,19 @@ export default function WizardPage() {
     autoTimer.current = setTimeout(() => setStep((s) => s + 1), 200);
   }, [isLast]);
 
+  // 복수 선택: '해당 없음/모름'(none)은 다른 항목과 함께 고를 수 없다.
+  const toggleMulti = (value: string) => {
+    const prev = Array.isArray(currentValue) ? (currentValue as string[]) : [];
+    let next: string[];
+    if (value === 'none') {
+      next = prev.includes('none') ? [] : ['none'];
+    } else {
+      const without = prev.filter((v) => v !== 'none');
+      next = without.includes(value) ? without.filter((v) => v !== value) : [...without, value];
+    }
+    setAnswer(config.key, next as never);
+  };
+
   const choose = (value: string | boolean) => {
     setAnswer(config.key, value as never);
     advanceAfterChoice();
@@ -69,8 +105,11 @@ export default function WizardPage() {
       if (/^[1-9]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
         if (config.type === 'choice') {
-          const opt = config.options?.[idx];
+          const opt = stepOptions[idx];
           if (opt) choose(opt.value);
+        } else if (config.type === 'multi') {
+          const opt = stepOptions[idx];
+          if (opt) toggleMulti(opt.value);
         } else if (config.type === 'yesno' && idx < 2) {
           choose(idx === 0);
         }
@@ -86,16 +125,18 @@ export default function WizardPage() {
   });
 
   return (
-    <AppShell variant="dark">
+    <AppShell variant="dark" hideSituation>
       <div className={styles.wizard}>
+        <div className={styles.layout}>
         <div className={styles.card}>
           <ProgressBar total={wizardSteps.length} current={step} />
 
           {config.type === 'choice' && (
             <QuestionCard
+              key={config.key}
               eyebrow={config.eyebrow}
-              question={config.question}
-              options={config.options ?? []}
+              question={stepQuestion}
+              options={stepOptions}
               selected={currentValue as string | undefined}
               onSelect={(value) => setAnswer(config.key, value as never)}
               onChoose={advanceAfterChoice}
@@ -106,17 +147,28 @@ export default function WizardPage() {
           {config.type === 'yesno' && (
             <YesNoCard
               eyebrow={config.eyebrow}
-              question={config.question}
+              question={stepQuestion}
               selected={currentValue as boolean | undefined}
               onSelect={(value) => setAnswer(config.key, value as never)}
               onChoose={advanceAfterChoice}
             />
           )}
 
+          {config.type === 'multi' && (
+            <MultiSelectCard
+              eyebrow={config.eyebrow}
+              question={stepQuestion}
+              hint={config.hint}
+              options={stepOptions}
+              selected={Array.isArray(currentValue) ? (currentValue as string[]) : []}
+              onToggle={toggleMulti}
+            />
+          )}
+
           {config.type === 'text' && (
             <DescriptionStep
               eyebrow={config.eyebrow}
-              question={config.question}
+              question={stepQuestion}
               value={(currentValue as string | undefined) ?? ''}
               onChange={(value) => setAnswer(config.key, value as never)}
             />
@@ -127,8 +179,19 @@ export default function WizardPage() {
             onNext={handleNext}
             prevDisabled={step === 0}
             nextDisabled={nextDisabled}
-            nextLabel={isLast ? '결과 보기' : '다음'}
+            nextLabel="다음"
+            hideNext={isLast}
           />
+        </div>
+
+        <SummaryPanel
+          onJump={(key) => {
+            cancelAutoAdvance();
+            const i = wizardSteps.findIndex((st) => st.key === key);
+            if (i >= 0) setStep(i);
+          }}
+          onSubmit={() => navigate('/loading')}
+        />
         </div>
       </div>
 

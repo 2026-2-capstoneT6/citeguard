@@ -4,8 +4,7 @@ import AppShell from '../components/layout/AppShell';
 import ChatPanel from '../components/results/ChatPanel';
 import CaseList from '../components/results/CaseList';
 import CaseDrawer from '../components/results/CaseDrawer';
-import ReassuranceBanner from '../components/results/ReassuranceBanner';
-import Button from '../components/ui/Button';
+import HelpButton from '../components/results/HelpButton';
 import { useWizard } from '../context/WizardContext';
 import { fetchCase, streamConsultationTokens, type ApiErrorBody, type FollowUpResponse } from '../lib/api';
 import type { CaseDetail, Citation, ConsultationResponse } from '../types/api';
@@ -121,7 +120,7 @@ export default function ResultsPage() {
 
   if (error) {
     return (
-      <AppShell variant="dark">
+      <AppShell variant="dark" hideSituation>
         <ErrorState
           code={error.code}
           message={error.message}
@@ -140,14 +139,17 @@ export default function ResultsPage() {
   return (
     <AppShell
       variant="dark"
+      hideSituation
       actions={
-        <Button variant="outline" className={styles.resetBtn} onClick={handleReset}>
-          처음부터 다시 입력하기
-        </Button>
+        <div className={styles.headerActions}>
+          <HelpButton className={styles.resetBtn} />
+          <button type="button" className={styles.resetBtn} onClick={handleReset}>
+            처음부터 다시 입력하기
+          </button>
+        </div>
       }
     >
       <div className={styles.results}>
-        <ReassuranceBanner />
         <div className={styles.grid}>
           <ChatPanel
             response={response}

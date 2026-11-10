@@ -44,4 +44,24 @@
   width: auto;
   display: block;
 }
+/* 위저드 선택지 카드와 같은 톤: 어두운 반투명 배경 + 둥근 사각형 + 얇은 테두리 */
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-link);
+  font-weight: var(--fw-heading);
+  color: #f5f5f5;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.navLink:hover {
+  border-color: #f5f5f5;
+  background: rgba(255, 255, 255, 0.1);
+}
+
 

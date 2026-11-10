@@ -36,6 +36,9 @@
 }
 
 .topbar.dark .chip {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.85);
 }
@@ -91,6 +94,10 @@
   padding: var(--space-xxs) var(--space-sm);
   font-size: var(--fs-caption);
   color: var(--color-ink-soft);
+  /* 버튼 기본 스타일만 제거 (색은 그대로) */
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .chip b {

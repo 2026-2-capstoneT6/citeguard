@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { splitAnswer } from '../../lib/splitAnswer';
+import SummaryPanel from '../wizard/SummaryPanel';
 import { makeCitationComponents } from './linkifyCitations';
 import ReactMarkdown from 'react-markdown';
 import type { Citation, ConsultationResponse } from '../../types/api';
@@ -74,6 +75,8 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
   const [startedAt] = useState(nowLabel);
   const [mainAvatar] = useState(randomAvatar);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [inputOpen, setInputOpen] = useState(false);
+  const inputWrapRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -91,12 +94,34 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
 
   const userQuestions = followUps.filter((m) => m.role === 'user');
 
+  // 입력 정보 팝업: 바깥을 누르거나 Esc 를 누르면 닫는다.
+  useEffect(() => {
+    if (!inputOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Element;
+      if (!inputWrapRef.current?.contains(t) && !t.closest('[data-input-menu]')) setInputOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInputOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [inputOpen]);
+
   /** 히스토리 항목을 누르면 해당 질문 위치로 스크롤한다. id 없이 호출하면 맨 위(AI 종합 분석)로 이동. */
   const scrollToQuestion = (id?: string) => {
     const log = logRef.current;
     if (!log) return;
     const target = id ? log.querySelector<HTMLElement>('[data-msg-id="' + id + '"]') : null;
-    log.scrollTo({ top: target ? target.offsetTop - log.offsetTop - 8 : 0, behavior: 'smooth' });
+    // offsetTop 은 offsetParent 에 따라 어긋나므로, 화면 좌표 차이로 스크롤 위치를 계산한다.
+    const top = target
+      ? log.scrollTop + target.getBoundingClientRect().top - log.getBoundingClientRect().top - 8
+      : 0;
+    log.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     setHistoryOpen(false);
   };
 
@@ -199,13 +224,32 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
           className={styles.historyBtn}
           aria-label="대화 검색"
           aria-expanded={searchOpen}
-          onClick={() => (searchOpen ? closeSearch() : (setSearchOpen(true), setHistoryOpen(false)))}
+          onClick={() => (searchOpen ? closeSearch() : (setSearchOpen(true), setHistoryOpen(false), setInputOpen(false)))}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="M15.5 15.5L21 21" />
           </svg>
         </button>
+        <div ref={inputWrapRef} className={styles.inputWrap}>
+          <button
+            type="button"
+            className={styles.historyBtn}
+            aria-label="내가 입력한 정보 보기"
+            aria-expanded={inputOpen}
+            onClick={() => {
+              setInputOpen((v) => !v);
+              setSearchOpen(false);
+              setHistoryOpen(false);
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="4" width="14" height="17" rx="2" />
+              <path d="M9 4V3h6v1" />
+              <path d="M9 10h6M9 14h6M9 18h3" />
+            </svg>
+          </button>
+        </div>
         <button
           type="button"
           className={styles.historyBtn}
@@ -214,6 +258,7 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
           onClick={() => {
             setHistoryOpen((v) => !v);
             setSearchOpen(false);
+            setInputOpen(false);
           }}
         >
           <span />
@@ -246,6 +291,12 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
           <button type="button" aria-label="검색 닫기" onClick={closeSearch}>
             ✕
           </button>
+        </div>
+      )}
+
+      {inputOpen && (
+        <div className={styles.inputMenu} data-input-menu>
+          <SummaryPanel readOnly />
         </div>
       )}
 

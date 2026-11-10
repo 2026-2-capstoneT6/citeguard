@@ -1,19 +1,24 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { ConsultationRequest } from '../types/api';
+import { visibleSteps } from '../data/wizardSteps';
 
 export const WIZARD_STEP_ORDER = [
   'signal',
   'road_type',
   'accident_type',
   'weather',
+  'is_night',
   'my_vehicle',
   'my_movement',
   'other_vehicle',
   'other_movement',
-  'has_injury',
-  'has_dashcam',
+  'injury_party',
+  'my_violations',
+  'other_violations',
   'description',
 ] as const satisfies readonly (keyof ConsultationRequest)[];
+
+const BONUS_KEYS: (keyof ConsultationRequest)[] = ['road_width', 'first_entry', 'centerline'];
 
 export type WizardAnswers = Partial<ConsultationRequest>;
 
@@ -35,7 +40,13 @@ export function WizardProvider({ children }: { children: ReactNode }) {
   const [consultationId, setConsultationId] = useState<string | null>(null);
 
   const setAnswer = useCallback<WizardContextValue['setAnswer']>((key, value) => {
-    setAnswers((prev) => ({ ...prev, [key]: value }));
+    setAnswers((prev) => {
+      const next = { ...prev, [key]: value };
+      // 보행자 ↔ 차량이 바뀌면 보기가 달라지므로 이전 진행 방향 답은 지운다.
+      const movementKey = key === 'my_vehicle' ? 'my_movement' : key === 'other_vehicle' ? 'other_movement' : null;
+      if (movementKey && (prev[key] === 'pedestrian') !== (value === 'pedestrian')) delete next[movementKey];
+      return next;
+    });
   }, []);
 
   const reset = useCallback(() => {
@@ -54,7 +65,16 @@ export function WizardProvider({ children }: { children: ReactNode }) {
 
   const asRequest = useCallback((): ConsultationRequest | null => {
     if (!isComplete) return null;
-    return { ...answers, description: answers.description ?? '' } as ConsultationRequest;
+    // 지금 조건에서 보이지 않는 번외 질문의 옛 답변은 보내지 않는다.
+    const shown = new Set(visibleSteps(answers).map((st) => st.key));
+    const cleaned = Object.fromEntries(
+      Object.entries(answers).filter(([k]) => !BONUS_KEYS.includes(k as never) || shown.has(k as never)),
+    );
+    return {
+      ...cleaned,
+      has_injury: answers.injury_party !== 'none',
+      description: answers.description ?? '',
+    } as ConsultationRequest;
   }, [answers, isComplete]);
 
   const value = useMemo(

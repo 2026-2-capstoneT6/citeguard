@@ -15,7 +15,7 @@ export default function YesNoCard({ eyebrow, question, selected, onSelect, onCho
   ];
 
   return (
-    <div>
+    <div className={styles.root}>
       <div className={styles.eyebrow}>{eyebrow}</div>
       <h2 className={styles.question}>{question}</h2>
       <div className={styles.options}>

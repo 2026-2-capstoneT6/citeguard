@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useWizard } from '../../context/WizardContext';
 import { describeAnswers } from '../../lib/describeAnswer';
 import styles from './AppShell.module.css';
@@ -9,10 +9,13 @@ interface AppShellProps {
   variant?: 'light' | 'dark';
   /** 상단 바 오른쪽(로고 줄)에 놓을 버튼 등 */
   actions?: ReactNode;
+  /** true 면 상단의 '입력한 상황' 칩 줄을 그리지 않는다(위저드는 오른쪽 요약 패널을 쓴다). */
+  hideSituation?: boolean;
 }
 
-export default function AppShell({ children, variant = 'light', actions }: AppShellProps) {
+export default function AppShell({ children, variant = 'light', actions, hideSituation = false }: AppShellProps) {
   const { answers } = useWizard();
+  const navigate = useNavigate();
   const chips = describeAnswers(answers);
   const dark = variant === 'dark';
 
@@ -27,17 +30,27 @@ export default function AppShell({ children, variant = 'light', actions }: AppSh
           </span>
         </Link>
         {actions && <div className={styles.actions}>{actions}</div>}
+        {!hideSituation && (
         <div className={styles.chipRow}>
           {chips.length === 0 ? (
             <span className={styles.chipEmpty}>질문에 답하면 여기에 입력한 상황이 표시돼요</span>
           ) : (
             chips.map((chip) => (
-              <span key={chip.key} className={styles.chip}>
+              <button
+                key={chip.key}
+                type="button"
+                className={styles.chip}
+                title="이 질문으로 이동"
+                onClick={() =>
+                  navigate('/wizard', { state: { stepKey: chip.key } })
+                }
+              >
                 {chip.eyebrow}: <b>{chip.text}</b>
-              </span>
+              </button>
             ))
           )}
         </div>
+        )}
       </header>
       <main className={styles.main}>{children}</main>
     </div>
