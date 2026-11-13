@@ -5,7 +5,7 @@ import {
   type ApiErrorBody,
   type ConsultationStreamHandlers,
 } from './consultationError';
-import type { ApiErrorCode, CaseDetail, Citation, ConsultationFlag, ConsultationRequest, TrustBand } from '../types/api';
+import type { ApiErrorCode, CaseDetail, Citation, ConsultationFlag, ConsultationRequest, FeedbackRequest, TrustBand } from '../types/api';
 
 export { ConsultationError } from './consultationError';
 export type {
@@ -180,6 +180,26 @@ export async function sendFollowUp(
   }
   if (!res.ok) throw new ConsultationError(await toApiError(res));
   return (await res.json()) as FollowUpResponse;
+}
+
+// POST /api/consultations/{id}/feedback: 답변 별점(1~5)·의견·환각 제보. 성공하면 204 (본문 없음).
+export async function sendFeedback(consultationId: string, feedback: FeedbackRequest): Promise<void> {
+  if (USE_MOCK) return;
+  let res: Response;
+  try {
+    res = await fetch(`/api/consultations/${consultationId}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(feedback),
+    });
+  } catch {
+    throw new ConsultationError({
+      code: 'INTERNAL_ERROR',
+      message: '서버에 연결하지 못했어요. 잠시 후 다시 시도해주세요.',
+      detail: null,
+    });
+  }
+  if (!res.ok) throw new ConsultationError(await toApiError(res));
 }
 
 // GET /api/cases/{case_no}: 판례 원문. 없으면(404) 또는 실패하면 null.

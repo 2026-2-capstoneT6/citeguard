@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { splitAnswer } from '../../lib/splitAnswer';
 import SummaryPanel from '../wizard/SummaryPanel';
+import RatingBar from './RatingBar';
 import { makeCitationComponents } from './linkifyCitations';
 import ReactMarkdown from 'react-markdown';
 import type { Citation, ConsultationResponse } from '../../types/api';
@@ -116,12 +117,11 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
   const scrollToQuestion = (id?: string) => {
     const log = logRef.current;
     if (!log) return;
-    const target = id ? log.querySelector<HTMLElement>('[data-msg-id="' + id + '"]') : null;
-    // offsetTop 은 offsetParent 에 따라 어긋나므로, 화면 좌표 차이로 스크롤 위치를 계산한다.
-    const top = target
-      ? log.scrollTop + target.getBoundingClientRect().top - log.getBoundingClientRect().top - 8
-      : 0;
-    log.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    const target = id
+      ? log.querySelector<HTMLElement>('[data-msg-id="' + id + '"]')
+      : (log.firstElementChild as HTMLElement | null);
+    // 채팅 영역이 따로 스크롤되든, 페이지 전체가 스크롤되든 알아서 해당 위치로 이동한다.
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setHistoryOpen(false);
   };
 
@@ -371,6 +371,8 @@ export default function ChatPanel({ response, onCitationClick, onFollowUp, strea
                   </div>
                 </div>
               )}
+
+              <RatingBar key={response.consultation_id} consultationId={response.consultation_id} />
 
               <p className={styles.disclaimer}>{response.disclaimer}</p>
             </>

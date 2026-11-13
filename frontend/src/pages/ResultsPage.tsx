@@ -113,6 +113,11 @@ export default function ResultsPage() {
     created_at: new Date().toISOString(),
   };
 
+  // 판례 상세 창 왼쪽 목록: 같은 사건번호는 한 번만
+  const uniqueCases = response.citations.filter(
+    (c, i, arr) => c.ref_type === 'court_case' && arr.findIndex((x) => x.ref_type === 'court_case' && x.ref_no === c.ref_no) === i,
+  );
+
   const handleReset = () => {
     reset();
     navigate('/');
@@ -171,6 +176,9 @@ export default function ResultsPage() {
         caseDetail={selectedCitation?.ref_type === 'court_case' ? caseDetails[selectedCitation.ref_no] : undefined}
         checkedAt={response.created_at}
         onClose={() => setSelectedCitation(null)}
+        cases={uniqueCases}
+        caseDetails={caseDetails}
+        onSelect={setSelectedCitation}
       />
     </AppShell>
   );

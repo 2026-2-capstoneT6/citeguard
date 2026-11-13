@@ -7,17 +7,24 @@ import type { ConsultationResponse } from '../types/api';
 export const mockConsultationResponse: ConsultationResponse = {
   consultation_id: '0f9c2b7e-3a41-4c8d-9e21-77b0d5a1c3f4',
   answer:
-    // 백엔드 프롬프트(ai/src/prompt.py)가 지정한 구성: 한눈에 보기 / 근거 판례 / 확인해 볼 점
-    '**한눈에 보기**\n' +
-    '입력하신 내용을 종합하면, **신호가 있는 교차로**에서 직진 중이던 귀하의 차량과 좌회전하던 상대 차량이 충돌한 사고로 보여요. 제공된 판례에서는 이런 유형의 사고에서 신호 및 진행방향에 따라 **과실비율이 크게 달라지는** 경향이 있어요.\n\n' +
-    '**근거 판례**\n' +
-    '- 대법원 2021다12345 판결은 신호를 위반한 차량에 **90% 이상**의 과실이 인정된 사례가 많다고 판단했어요.\n' +
-    '- 인천지법 2022나3344 판결은 좌회전 차량의 과실이 크게 인정되는 경향을 보여요.\n' +
-    '- 서울중앙지법 2020가단56789 판결, 대법원 2017다31245 판결은 주차장·회전교차로 등에서 양쪽 모두에 과실이 분산되기도 해요.\n\n' +
+    // 답변 구성: 당신의 경우 → 판례와 법령을 종합하면 → 근거(판례·법령) → 확인해 볼 점
+    // 사용자의 상황에 해당하는 표현은 **굵게**, 판례·법령은 종합과 근거 부분에서 다룬다.
+    '**당신의 경우**\n' +
+    '말씀하신 상황은 **신호가 있는 교차로에서 직진하던 내 차량이 좌회전하던 상대 차량과 충돌한 사고**예요. 신호와 진행 방향에 따라 **과실비율이 크게 달라질 수 있고**, 내 쪽 신호가 정상이었다면 **상대 차량의 책임이 더 무겁게 평가되는 경우가 많아요.**\n\n' +
+    '**판례와 법령을 종합하면**\n' +
+    '- **신호를 위반한 쪽**에 90% 이상의 과실이 인정되는 경향이 있어요. 신호 위반 여부가 가장 큰 변수예요.\n' +
+    '- **좌회전 차량**은 직진 차량의 진행을 방해하지 않을 의무가 있어, 방해했다면 과실이 크게 인정돼요.\n' +
+    '- 다만 **내 차량도 안전거리 확보 의무**(도로교통법 제19조)를 지켰는지에 따라 일부 과실이 더해질 수 있어요.\n' +
+    '- 주차장·회전교차로 같은 장소에서는 **양쪽에 과실이 나뉘기도** 해요.\n\n' +
+    '**근거 판례와 법령**\n' +
+    '- 신호 위반 차량의 과실이 크게 인정된 사례: 대법원 2021다12345 판결\n' +
+    '- 좌회전 차량의 과실이 크게 인정된 사례: 인천지법 2022나3344 판결\n' +
+    '- 양쪽에 과실이 나뉜 사례: 서울중앙지법 2020가단56789 판결, 대법원 2017다31245 판결\n' +
+    '- 안전거리 확보 의무: 도로교통법 제19조\n\n' +
     '**확인해 볼 점**\n' +
-    '- 사고 현장, 차량 파손 부위, 신호 상태를 사진·영상으로 남기고 블랙박스 원본을 따로 보관하세요.\n' +
-    '- 상대 차량의 진행 방향과 신호 변경 시점을 기억나는 대로 적어두세요.\n' +
-    '- 정확한 비율은 **블랙박스 등 증거**에 따라 달라질 수 있고, 관련 조문인 도로교통법 제19조도 안전거리 확보 의무를 별도로 규정하고 있으니 함께 참고해보세요.',
+    '- 사고 현장, 차량 파손 부위, 신호 상태를 사진·영상으로 남기고 **블랙박스 원본**을 따로 보관하세요.\n' +
+    '- **상대 차량의 진행 방향과 신호 변경 시점**을 기억나는 대로 적어두세요.\n' +
+    '- 정확한 비율은 **블랙박스 등 증거**에 따라 달라질 수 있으니, 보험사나 전문가 상담도 함께 고려해 보세요.',
   citations: [
     {
       raw: '대법원 2021. 11. 25. 선고 2021다12345 판결',
@@ -27,7 +34,7 @@ export const mockConsultationResponse: ConsultationResponse = {
       verification: 'verified_exists',
       consistency: 'entailment',
       consistency_score: 0.93,
-      claim_text: '신호를 위반한 차량에 90% 이상의 과실이 인정된 사례가 많고',
+      claim_text: '신호를 위반한 쪽에 90% 이상의 과실이 인정되는 경향이 있어요',
       char_offset: 96,
       source: { case_no: '2021다12345', court: '대법원', decided_at: '2021-11-25', url: 'https://glaw.scourt.go.kr/wsjo/panre/sjo060.do?case_no=2021%EB%8B%A412345' },
     },
@@ -39,7 +46,7 @@ export const mockConsultationResponse: ConsultationResponse = {
       verification: 'verified_exists',
       consistency: 'not_checked',
       consistency_score: null,
-      claim_text: '좌회전 차량의 과실이 크게 인정되는 경향을 보여요',
+      claim_text: '좌회전 차량은 직진 차량의 진행을 방해하지 않을 의무가 있어, 방해했다면 과실이 크게 인정돼요',
       char_offset: 168,
       source: { case_no: '2022나3344', court: '인천지방법원', decided_at: '2022-05-03', url: 'https://glaw.scourt.go.kr/wsjo/panre/sjo060.do?case_no=2022%EB%82%983344' },
     },
@@ -51,7 +58,7 @@ export const mockConsultationResponse: ConsultationResponse = {
       verification: 'verified_exists',
       consistency: 'not_checked',
       consistency_score: null,
-      claim_text: '양쪽 모두에 과실이 분산되기도 해요',
+      claim_text: '주차장·회전교차로 같은 장소에서는 양쪽에 과실이 나뉘기도 해요',
       char_offset: 231,
       source: { case_no: '2020가단56789', court: '서울중앙지방법원', decided_at: '2020-08-19', url: 'https://glaw.scourt.go.kr/wsjo/panre/sjo060.do?case_no=2020%EA%B0%80%EB%8B%A856789' },
     },
@@ -63,7 +70,7 @@ export const mockConsultationResponse: ConsultationResponse = {
       verification: 'verified_exists',
       consistency: 'not_checked',
       consistency_score: null,
-      claim_text: '양쪽 모두에 과실이 분산되기도 해요',
+      claim_text: '주차장·회전교차로 같은 장소에서는 양쪽에 과실이 나뉘기도 해요',
       char_offset: 231,
       source: { case_no: '2017다31245', court: '대법원', decided_at: '2017-06-08', url: 'https://glaw.scourt.go.kr/wsjo/panre/sjo060.do?case_no=2017%EB%8B%A431245' },
     },
@@ -99,7 +106,7 @@ export const mockConsultationResponse: ConsultationResponse = {
       verification: 'verified_exists',
       consistency: 'not_checked',
       consistency_score: null,
-      claim_text: '안전거리 확보 의무를 별도로 규정하고 있으니 함께 참고해보세요',
+      claim_text: '내 차량도 안전거리 확보 의무를 지켰는지에 따라 일부 과실이 더해질 수 있어요',
       char_offset: 350,
       source: { law_name: '도로교통법', article_no: '제19조', url: 'https://www.law.go.kr/법령/도로교통법/제19조' },
     },

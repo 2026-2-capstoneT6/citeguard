@@ -1,0 +1,123 @@
+/* 답변 별점: 채팅 말풍선(흰 바탕·검정 글씨·검정 테두리)과 같은 톤 */
+.rating {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.title {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-link);
+  color: #000;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.star {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-size: 26px;
+  line-height: 1;
+  color: #c4c4c4;
+  cursor: pointer;
+  transition: transform 0.1s ease, color 0.1s ease;
+}
+
+.star.on {
+  color: #f5b400;
+}
+
+.star:hover:not(:disabled) {
+  transform: scale(1.15);
+}
+
+.star:disabled {
+  cursor: default;
+}
+
+.caption {
+  font-size: var(--fs-caption);
+  color: #555;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.reason {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  resize: vertical;
+}
+
+.reason:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #000;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--fs-caption);
+  color: #000;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+.error {
+  font-size: var(--fs-caption);
+  color: #b3261e;
+}
+
+.send {
+  height: 36px;
+  padding: 0 var(--space-lg);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  background: #000;
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-link);
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.thanks {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--fs-caption);
+  color: #000;
+}

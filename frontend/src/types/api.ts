@@ -185,8 +185,11 @@ export interface Statute {
   source_url: string;
 }
 
+/** 답변 별점 1~5. (서버가 아직 1/-1 만 받으면 백엔드 수정 필요) */
+export type FeedbackRating = 1 | 2 | 3 | 4 | 5;
+
 export interface FeedbackRequest {
-  rating: 1 | -1;
+  rating: FeedbackRating;
   reason: string;
   is_hallucination: boolean;
 }

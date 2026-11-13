@@ -11,9 +11,22 @@ interface CaseDrawerProps {
   statute?: Statute;
   checkedAt: string;
   onClose: () => void;
+  /** 왼쪽 목록에 보여줄 판례들. 하나를 누르면 이 창이 그 판례로 바뀐다. */
+  cases?: Citation[];
+  caseDetails?: Record<string, CaseDetail>;
+  onSelect?: (citation: Citation) => void;
 }
 
-export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, onClose }: CaseDrawerProps) {
+export default function CaseDrawer({
+  citation,
+  caseDetail,
+  statute,
+  checkedAt,
+  onClose,
+  cases = [],
+  caseDetails = {},
+  onSelect,
+}: CaseDrawerProps) {
   const open = citation !== null;
   const title = caseDetail?.title ?? (statute ? `${statute.law_name} ${statute.article_no}` : citation?.raw);
 
@@ -34,6 +47,28 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                 ✕
               </button>
             </div>
+
+            <div className={styles.content}>
+            {cases.length > 0 && (
+              <aside className={styles.sidebar} aria-label="다른 판례 보기">
+                <div className={styles.sidebarTitle}>관련 판례</div>
+                {cases.map((c) => {
+                  const active = c.ref_type === citation.ref_type && c.ref_no === citation.ref_no;
+                  return (
+                    <button
+                      key={c.ref_no}
+                      type="button"
+                      className={`${styles.caseItem} ${active ? styles.caseItemActive : ''}`}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={() => onSelect?.(c)}
+                    >
+                      <span className={styles.caseItemNo}>{c.ref_no}</span>
+                      <span className={styles.caseItemTitle}>{caseDetails[c.ref_no]?.title ?? c.raw}</span>
+                    </button>
+                  );
+                })}
+              </aside>
+            )}
 
             <div className={styles.body}>
               <section className={styles.section}>
@@ -150,6 +185,7 @@ export default function CaseDrawer({ citation, caseDetail, statute, checkedAt, o
                   )}
                 </section>
               )}
+            </div>
             </div>
           </>
         )}

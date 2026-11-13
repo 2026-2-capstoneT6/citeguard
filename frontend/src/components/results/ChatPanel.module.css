@@ -51,6 +51,7 @@
 }
 
 .aiMessage {
+  scroll-margin-top: var(--space-md);
   width: 100%;
   font-size: var(--fs-body-sm);
   line-height: var(--lh-body);
@@ -116,6 +117,7 @@
 }
 
 .userRow {
+  scroll-margin-top: var(--space-md);
   align-self: flex-end;
   max-width: 78%;
   display: flex;
