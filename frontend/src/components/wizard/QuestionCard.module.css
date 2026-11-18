@@ -9,7 +9,7 @@
   font-size: var(--fs-h4);
   font-weight: var(--fw-heading);
   line-height: var(--lh-heading-sm);
-  margin: 0 0 var(--space-xl);
+  margin: 0 0 var(--space-lg);
 }
 
 .options {
@@ -63,7 +63,8 @@
 }
 
 .note {
-  margin-top: var(--space-lg);
+  flex: none;
+  margin-top: var(--space-md);
 }
 
 .noteLabel {
@@ -96,4 +97,35 @@
 .noteTextareaActive {
   border-color: var(--color-ink);
   background: var(--color-canvas-soft);
+}
+
+/* 카드 높이가 고정이라, 질문 본문을 세로로 늘려 버튼을 맨 아래에 두고 보기 영역만 스크롤한다 */
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 calc(-1 * var(--space-xs));
+  padding: 2px var(--space-xs);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+/* 보기가 많은 질문: 번호를 글자 옆으로 붙여 한 칸 높이를 줄인다 */
+.dense .opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.dense .optNum {
+  margin-bottom: 0;
+  flex: none;
 }

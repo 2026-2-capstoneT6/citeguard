@@ -73,7 +73,7 @@ export default function LoadingPage() {
 
   if (error) {
     return (
-      <AppShell variant="dark">
+      <AppShell variant="dark" hideSituation>
         <ErrorState
           code={error.code}
           message={error.message}
@@ -86,7 +86,7 @@ export default function LoadingPage() {
   }
 
   return (
-    <AppShell variant="dark">
+    <AppShell variant="dark" hideSituation>
       <div className={styles.loading}>
         <div className={styles.title}>입력하신 상황을 분석하고 있어요</div>
         <div className={styles.sub}>보통 몇 초 정도 걸려요. 잠시만 기다려주세요.</div>

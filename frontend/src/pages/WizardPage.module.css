@@ -1,11 +1,39 @@
 .wizard {
   width: 100%;
-  max-width: 640px;
-  margin: var(--space-xxl) auto 0;
-  padding: 0 var(--space-lg) var(--space-xxl);
+  max-width: 1240px;
+  margin: 0 auto;
+  /* 상단 바를 뺀 화면 높이를 채우고, 안의 내용은 세로·가로 가운데 */
+  min-height: calc(100svh - 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-lg);
+}
+
+/* 왼쪽: 질문 카드 / 오른쪽: 지금까지 입력한 사고 정보 */
+.layout {
+  /* 두 카드의 높이는 질문과 상관없이 항상 같다 */
+  --wizard-card-h: clamp(560px, calc(100svh - 150px), 740px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 580px));
+  gap: var(--space-lg);
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 580px);
+  }
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
+  height: var(--wizard-card-h);
+  box-sizing: border-box;
   /* dark theme for the card: remap tokens so child components follow */
   --color-ink: #f5f5f5;
   --color-ink-soft: #e0e0e0;
@@ -31,4 +59,10 @@
   .card {
     padding: var(--space-lg);
   }
+}
+
+/* 다음/이전 버튼은 카드 맨 아래에 */
+.card > :last-child {
+  margin-top: auto;
+  padding-top: var(--space-xl);
 }

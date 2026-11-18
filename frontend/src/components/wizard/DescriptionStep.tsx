@@ -10,7 +10,7 @@ interface DescriptionStepProps {
 
 export default function DescriptionStep({ eyebrow, question, value, onChange }: DescriptionStepProps) {
   return (
-    <div>
+    <div className={styles.root}>
       <div className={styles.eyebrow}>{eyebrow}</div>
       <h2 className={styles.question}>{question}</h2>
       <textarea

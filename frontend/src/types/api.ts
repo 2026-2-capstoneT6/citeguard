@@ -5,7 +5,7 @@
 // below) because the wizard lets a user type their own words when none of the
 // preset options fit their situation — the literals stay for autocomplete/docs,
 // but the backend must accept any string here, not just the listed values.
-export type SignalState = 'none' | 'green' | 'yellow' | 'red' | 'unknown' | (string & {});
+export type SignalState = 'none' | 'green' | 'yellow' | 'red' | 'green_arrow' | 'flashing' | 'unknown' | (string & {});
 
 export type RoadType =
   | 'intersection_signal'
@@ -16,6 +16,7 @@ export type RoadType =
   | 'parking_lot'
   | 'highway'
   | 'intersection_unprotected'
+  | 'roundabout'
   | (string & {});
 
 export type AccidentType =
@@ -29,9 +30,10 @@ export type AccidentType =
   | 'reversing'
   | 'pedestrian'
   | 'door_open'
+  | 'sideswipe'
   | (string & {});
 
-export type WeatherType = 'clear' | 'rain' | 'snow' | 'fog' | 'night' | (string & {});
+export type WeatherType = 'clear' | 'rain' | 'snow' | 'fog' | 'icy' | (string & {});
 
 export type MovementType =
   | 'straight'
@@ -42,21 +44,66 @@ export type MovementType =
   | 'reversing'
   | 'lane_change'
   | 'parked'
+  | 'starting'
+  // 보행자용
+  | 'crossing_crosswalk'
+  | 'jaywalking'
+  | 'on_sidewalk'
+  | 'on_roadway'
   | (string & {});
 
-export type VehicleType = 'car' | 'truck' | 'motorcycle' | 'bicycle' | 'pedestrian' | (string & {});
+// 번외 질문(조건부)에 쓰는 값. 해당 도로를 고른 경우에만 채워진다.
+export type RoadWidth = 'mine_wider' | 'other_wider' | 'similar' | 'unknown' | (string & {});
+export type FirstEntry = 'me' | 'other' | 'simultaneous' | 'unknown' | (string & {});
+export type Centerline = 'yes' | 'no' | 'unknown' | (string & {});
+
+export type InjuryParty = 'none' | 'me' | 'other' | 'both';
+export type Violation =
+  | 'drunk'
+  | 'speeding'
+  | 'centerline_violation'
+  | 'signal_violation'
+  | 'phone_use'
+  | 'unlicensed'
+  | 'none';
+
+export type VehicleType =
+  | 'car'
+  | 'van_bus'
+  | 'truck'
+  | 'motorcycle'
+  | 'bicycle'
+  | 'pm'
+  | 'pedestrian'
+  | (string & {});
 
 export interface ConsultationRequest {
   signal: SignalState;
   road_type: RoadType;
   accident_type: AccidentType;
   weather: WeatherType;
+  /** 야간(어두운 시간) 여부. 날씨와 별개로 동시에 해당될 수 있어 따로 묻는다. */
+  is_night?: boolean;
   my_vehicle: VehicleType;
   my_movement: MovementType;
   other_vehicle: VehicleType;
   other_movement: MovementType;
+  /** 번외 2-1: 신호 없는 교차로에서만. 어느 쪽 도로가 더 넓었는지. */
+  road_width?: RoadWidth;
+  /** 번외 2-2: 신호 없는 교차로에서만. 누가 먼저 진입했는지. */
+  first_entry?: FirstEntry;
+  /** 번외 2-1: 직선 도로에서만. 중앙선 유무. */
+  centerline?: Centerline;
+  /** 누가 다쳤는지. 교특법 쟁점이 상대방 피해 기준이라 '있음/없음'이 아니라 당사자를 묻는다. */
+  injury_party?: InjuryParty;
+  /** injury_party 에서 계산한 값(없음이면 false). 기존 서버 계약과의 호환용. */
   has_injury: boolean;
-  has_dashcam: boolean;
+  /** 나에게 해당하는 위반·특이 사항(복수 선택). 'none' 은 해당 없음/모름. */
+  my_violations?: Violation[];
+  /** 상대에게 해당하는 위반·특이 사항(복수 선택). 'none' 은 해당 없음/모름. */
+  other_violations?: Violation[];
+  /** 위저드에서 더 이상 묻지 않는다(블랙박스 질문 제거). */
+  has_dashcam?: boolean;
   description: string;
   /** true면 202로 id만 받고 GET /api/consultations/{id}/stream을 구독한다. 기본값 false. */
   stream?: boolean;
@@ -138,8 +185,11 @@ export interface Statute {
   source_url: string;
 }
 
+/** 답변 별점 1~5. (서버가 아직 1/-1 만 받으면 백엔드 수정 필요) */
+export type FeedbackRating = 1 | 2 | 3 | 4 | 5;
+
 export interface FeedbackRequest {
-  rating: 1 | -1;
+  rating: FeedbackRating;
   reason: string;
   is_hallucination: boolean;
 }

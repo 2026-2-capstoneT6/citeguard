@@ -7,6 +7,8 @@ interface QuestionCardProps {
   options: WizardOption<string>[];
   selected: string | undefined;
   onSelect: (value: string) => void;
+  /** Called only when a preset option is clicked (not when typing a custom note). */
+  onChoose?: () => void;
   notePlaceholder?: string;
 }
 
@@ -16,26 +18,35 @@ export default function QuestionCard({
   options,
   selected,
   onSelect,
+  onChoose,
   notePlaceholder,
 }: QuestionCardProps) {
   const isCustom = selected !== undefined && !options.some((o) => o.value === selected);
+  const dense = options.length > 6;
 
   return (
-    <div>
+    <div className={styles.root}>
       <div className={styles.eyebrow}>{eyebrow}</div>
       <h2 className={styles.question}>{question}</h2>
-      <div className={styles.options}>
+      <div className={styles.scroll}>
+      <div className={`${styles.options} ${dense ? styles.dense : ''}`}>
         {options.map((opt, i) => (
           <button
             key={opt.value}
             type="button"
             className={`${styles.opt} ${selected === opt.value ? styles.selected : ''}`}
-            onClick={() => onSelect(opt.value)}
+            onClick={() => {
+              onSelect(opt.value);
+              onChoose?.();
+            }}
           >
             <span className={styles.optNum}>{String(i + 1).padStart(2, '0')}</span>
-            <span className={styles.optLabel}>{opt.label}</span>
+            <span className={styles.optLabel}>
+              {opt.label}
+            </span>
           </button>
         ))}
+      </div>
       </div>
       <div className={styles.note}>
         <label className={styles.noteLabel} htmlFor={`note-${eyebrow}`}>

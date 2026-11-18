@@ -4,13 +4,16 @@ import AppShell from '../components/layout/AppShell';
 import ChatPanel from '../components/results/ChatPanel';
 import CaseList from '../components/results/CaseList';
 import CaseDrawer from '../components/results/CaseDrawer';
-import Button from '../components/ui/Button';
+import HelpButton from '../components/results/HelpButton';
 import { useWizard } from '../context/WizardContext';
 import { fetchCase, streamConsultationTokens, type ApiErrorBody, type FollowUpResponse } from '../lib/api';
 import type { CaseDetail, Citation, ConsultationResponse } from '../types/api';
 import ErrorState from '../components/loading/ErrorState';
 import SiteFooter from '../components/layout/SiteFooter';
 import styles from './ResultsPage.module.css';
+
+// 공공 법률 DB 에서 확인되지 않는 판례(환각)는 사용자에게 보여주지 않는다.
+const isShowable = (c: Citation) => c.verification !== 'not_found';
 
 // Not sent over the stream by the backend (see streamConsultationTokens's doc
 // comment) — it's a fixed string there too, so it's safe to hardcode here.
@@ -91,7 +94,7 @@ export default function ResultsPage() {
   const handleFollowUp = (reply: FollowUpResponse) => {
     setStream((s) => {
       const have = new Set((s.citations ?? []).map((c) => `${c.ref_type}:${c.ref_no}`));
-      const added = reply.citations.filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
+      const added = reply.citations.filter(isShowable).filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
       return added.length ? { ...s, citations: [...(s.citations ?? []), ...added] } : s;
     });
   };
@@ -101,14 +104,19 @@ export default function ResultsPage() {
   const response: ConsultationResponse = {
     consultation_id: consultationId,
     answer: stream.answer,
-    citations: stream.citations ?? [],
+    citations: (stream.citations ?? []).filter(isShowable),
     trust_score: stream.trust_score,
     trust_band: stream.trust_band,
     flags: stream.flags,
-    retrieved_count: (stream.citations ?? []).length,
+    retrieved_count: (stream.citations ?? []).filter(isShowable).length,
     disclaimer: STANDARD_DISCLAIMER,
     created_at: new Date().toISOString(),
   };
+
+  // 판례 상세 창 왼쪽 목록: 같은 사건번호는 한 번만
+  const uniqueCases = response.citations.filter(
+    (c, i, arr) => c.ref_type === 'court_case' && arr.findIndex((x) => x.ref_type === 'court_case' && x.ref_no === c.ref_no) === i,
+  );
 
   const handleReset = () => {
     reset();
@@ -117,7 +125,7 @@ export default function ResultsPage() {
 
   if (error) {
     return (
-      <AppShell variant="dark">
+      <AppShell variant="dark" hideSituation>
         <ErrorState
           code={error.code}
           message={error.message}
@@ -134,21 +142,19 @@ export default function ResultsPage() {
   }
 
   return (
-    <AppShell variant="dark">
-      <div className={styles.results}>
-        <div className={styles.head}>
-          <div>
-            <h1>입력하신 상황에 맞는 법률 · 판례예요</h1>
-            <p>
-              본 서비스는 법률 정보 제공을 위한 참고용이며 변호사의 법률 자문을 대체하지 않습니다. 소송·합의·보험
-              처리 등 중요한 결정 전에는 변호사 등 전문가와 상담하시기 바랍니다.
-            </p>
-          </div>
-          <Button variant="outline" onClick={handleReset}>
+    <AppShell
+      variant="dark"
+      hideSituation
+      actions={
+        <div className={styles.headerActions}>
+          <HelpButton className={styles.resetBtn} />
+          <button type="button" className={styles.resetBtn} onClick={handleReset}>
             처음부터 다시 입력하기
-          </Button>
+          </button>
         </div>
-
+      }
+    >
+      <div className={styles.results}>
         <div className={styles.grid}>
           <ChatPanel
             response={response}
@@ -170,6 +176,9 @@ export default function ResultsPage() {
         caseDetail={selectedCitation?.ref_type === 'court_case' ? caseDetails[selectedCitation.ref_no] : undefined}
         checkedAt={response.created_at}
         onClose={() => setSelectedCitation(null)}
+        cases={uniqueCases}
+        caseDetails={caseDetails}
+        onSelect={setSelectedCitation}
       />
     </AppShell>
   );

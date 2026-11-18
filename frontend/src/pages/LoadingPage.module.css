@@ -5,7 +5,7 @@
   justify-content: flex-start;
   max-width: 800px;
   margin: 0 auto;
-  padding: clamp(48px, 22vh, 220px) var(--space-lg) var(--space-lg);
+  padding: clamp(32px, 10vh, 100px) var(--space-lg) var(--space-lg);
   text-align: left;
 }
 
