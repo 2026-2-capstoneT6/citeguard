@@ -82,7 +82,14 @@ class ConsultationRequest(BaseModel):
     my_movement: str
     other_vehicle: str
     other_movement: str
+    is_night: bool = False
+    road_width: str | None = None
+    first_entry: str | None = None
+    centerline: str | None = None
+    injury_party: str | None = None
     has_injury: bool = False
+    my_violations: list[str] = []
+    other_violations: list[str] = []
     has_dashcam: bool = False
     description: str = ""
     stream: bool = False
@@ -90,7 +97,7 @@ class ConsultationRequest(BaseModel):
 pending_requests: dict[str, ConsultationRequest] = {}
 
 class FeedbackRequest(BaseModel):
-    rating: Literal[1, -1]
+    rating: Literal[1, 2, 3, 4, 5]
     reason: str = ""
     is_hallucination: bool = False
 
