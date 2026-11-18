@@ -78,7 +78,14 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
   "my_movement": "straight",
   "other_vehicle": "car",
   "other_movement": "left_turn",
+  "is_night": false,
+  "road_width": null,
+  "first_entry": null,
+  "centerline": null,
+  "injury_party": "none",
   "has_injury": false,
+  "my_violations": [],
+  "other_violations": [],
   "has_dashcam": true,
   "description": "직진 신호에 교차로를 지나는데 맞은편에서 좌회전하던 차와 부딪혔습니다.",
   "stream": false
@@ -93,8 +100,14 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | `weather` | enum | | 기본값 `clear` |
 | `my_vehicle` / `other_vehicle` | enum | ✅ | 차종 |
 | `my_movement` / `other_movement` | enum | ✅ | 진행 방향 |
-| `has_injury` | bool | | 인적 피해 |
-| `has_dashcam` | bool | | 블랙박스 유무 |
+| `is_night` | bool | | 야간(어두운 시간) 여부. 기본값 `false` |
+| `road_width` | string \| null | | 번외 질문. 신호 없는 교차로에서만: 어느 쪽 도로가 더 넓었는지 |
+| `first_entry` | string \| null | | 번외 질문. 신호 없는 교차로에서만: 누가 먼저 진입했는지 |
+| `centerline` | string \| null | | 번외 질문. 직선 도로에서만: 중앙선 유무 |
+| `injury_party` | string \| null | | 누가 다쳤는지(`none`/`me`/`other`/`both`). 교특법 쟁점이 상대방 피해 기준이라 당사자를 따로 물음 |
+| `has_injury` | bool | | `injury_party`로부터 계산되는 값(없음이면 `false`). 기존 계약과의 호환용 |
+| `my_violations` / `other_violations` | string[] | | 나/상대의 위반·특이 사항 복수 선택(음주·과속·신호위반 등). 기본값 `[]` |
+| `has_dashcam` | bool | | 블랙박스 유무. 위저드에서는 더 이상 묻지 않으나 계약은 유지 |
 | `description` | string | | 자유 서술 (0~1000자) |
 | `stream` | bool | | `true`면 `202`로 id만 반환 (아래 참조). 기본값 `false` |
 
@@ -345,13 +358,13 @@ data: {"consultation_id": "0f9c2b7e-..."}
 
 ```json
 {
-  "rating": -1,
+  "rating": 2,
   "reason": "인용된 판례가 상황과 맞지 않음",
   "is_hallucination": true
 }
 ```
 
-`rating`: `1` 추천 / `-1` 비추천. 응답 `204 No Content`.
+`rating`: `1`(많이 아쉬워요) ~ `5`(아주 도움이 됐어요) 별점(D-8). 응답 `204 No Content`.
 
 ---
 
@@ -374,3 +387,4 @@ data: {"consultation_id": "0f9c2b7e-..."}
 | D-5 | Citation Gate는 **2단계**. `verification`(실존) + `consistency`(정합성) 두 필드로 분리 | 실존만으로는 판시 왜곡 인용을 못 잡는다. 등급은 두 필드의 조합으로 파생시켜, 기준이 바뀌어도 과거 기록을 같은 규칙으로 재계산할 수 있게 한다 |
 | D-6 | `consistency`는 v1에서 항상 `not_checked` | Gate v1(Phase 2)은 실존까지만. FE는 v1 시점부터 `not_checked` 분기를 갖춰 둔다 |
 | D-7 | 위저드 선택지 필드(`signal`~`other_movement`)는 **엄격한 열거형 대신 `string`** | FE 실제 연동 중 "선택지에 없는 상황" 자유 입력 요구 확인(2026-10-02). 엄격한 검증보다 입력 유연성이 우선. AI 파트의 질의 생성 로직은 목록 외 값 처리를 고려해야 함 |
+| D-8 | 피드백 `rating`을 추천/비추천(`1`/`-1`)에서 **`1`~`5` 별점**으로 변경 | FE가 결과 화면 개편(3차 멘토링, 2026-11-05)에서 별점 UI(`RatingBar`)로 교체. 2단계 평가(추천/비추천)보다 세분화된 신호가 모델 개선에 더 유용함. DB `feedback.rating`의 `CHECK` 제약도 함께 변경(`BETWEEN 1 AND 5`) |

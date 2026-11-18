@@ -170,7 +170,7 @@ CREATE TABLE IF NOT EXISTS consultation_citations (
 CREATE TABLE IF NOT EXISTS feedback (
     id              BIGSERIAL   PRIMARY KEY,
     consultation_id UUID        NOT NULL REFERENCES consultations(id) ON DELETE CASCADE,
-    rating          SMALLINT    CHECK (rating IN (-1, 1)),
+    rating          SMALLINT    CHECK (rating BETWEEN 1 AND 5),
     reason          TEXT,
     is_hallucination BOOLEAN    NOT NULL DEFAULT FALSE,   -- 환각 제보 여부
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
