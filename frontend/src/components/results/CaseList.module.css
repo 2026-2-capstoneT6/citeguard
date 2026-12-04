@@ -15,7 +15,41 @@
 
 @media (max-width: 860px) {
   .panel {
-    height: 560px;
+    height: max(560px, 82svh);
+  }
+}
+
+/* 모바일: 상세 머리글은 닫기 버튼을 위에, 제목을 아래에 두고 글자를 줄인다 */
+@media (max-width: 640px) {
+  .detailHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .detailTitle {
+    font-size: var(--fs-body-sm);
+    word-break: keep-all;
+  }
+
+  .back {
+    align-self: flex-start;
+    margin: 0;
+  }
+
+  .detailTitleBox {
+    width: 100%;
+    text-align: left;
+  }
+
+  .tabs {
+    padding: var(--space-xs) var(--space-sm);
+    gap: 2px;
+  }
+
+  .tab {
+    width: 30px;
+    height: 30px;
   }
 }
 
@@ -33,7 +67,7 @@
 
 .count {
   font-size: var(--fs-caption);
-  color: var(--color-text-muted);
+  color: #000;
   margin-top: 3px;
 }
 
@@ -67,4 +101,330 @@
 .empty .emptySub {
   font-weight: var(--fw-text);
   color: var(--color-text-muted);
+}
+
+/* 질문별 판례 메뉴: AI 법률 상담의 세 줄 버튼과 같은 모양 */
+.panelHead:has(.menuWrap) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.headText {
+  min-width: 0;
+}
+
+.headText .count {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuWrap {
+  position: relative;
+  flex: none;
+}
+
+.menuBtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.menuBtn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: #000;
+}
+
+.menuBtn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 5;
+  width: min(320px, calc(100vw - 2 * var(--space-md)));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-sm);
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.4);
+}
+
+.menuTitle {
+  padding: var(--space-xxs) var(--space-sm) var(--space-xs);
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.menuItem:hover {
+  background: #eef3f8;
+}
+
+.menuItemOn {
+  background: #e7f3ff;
+  font-weight: 700;
+}
+
+.menuLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuCount {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+}
+
+.menuEmpty {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: var(--fs-caption);
+  color: var(--color-text-faint);
+}
+
+/* 판례 상세 모드: [← 목록] + 제목 */
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.back {
+  flex: none;
+  padding: 6px var(--space-sm);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-link);
+  color: #000;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: #eef3f8;
+}
+
+.detailTitleBox {
+  min-width: 0;
+}
+
+.detailTitleBox .count {
+  margin-top: 0;
+}
+
+.detailTitle {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-body);
+}
+
+/* 상세 모드: 번호 탭 (본문 번호 칩과 같은 번호) */
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  background: #c3d0de;
+  border-bottom: 1px solid #000;
+}
+
+.tabList {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding: 4px 3px;
+}
+
+.tab {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: 700;
+  color: #000;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tabHover {
+  box-shadow: 0 0 0 3px var(--color-accent);
+}
+
+.tabSel,
+.tabSel:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.3);
+}
+
+.tabArrow {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  font-size: 11px;
+  color: #000;
+  cursor: pointer;
+}
+
+.tabArrow:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.tabArrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tabCount {
+  flex: none;
+  font-size: var(--fs-caption);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* ───────── 메신저 스타일 (.messenger) ───────── */
+.panel.messenger {
+  background: #fff;
+  border: 1px solid #d9dce1;
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.45);
+}
+
+.messenger .panelHead {
+  background: #e9ebee;
+  border-bottom: 1px solid #d6d9de;
+}
+
+.messenger .count {
+  color: #000;
+}
+
+.messenger .list {
+  background: #fff;
+  gap: 8px;
+}
+
+.messenger .back {
+  border: none;
+  background: #efeff1;
+  color: #050505;
+}
+
+.messenger .back:hover {
+  background: #e4e6eb;
+}
+
+.messenger .tabs {
+  background: #fff;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.messenger .tab {
+  border: none;
+  background: #efeff1;
+  color: #050505;
+}
+
+.messenger .tab:hover,
+.messenger .tabHover {
+  box-shadow: 0 0 0 2px #0084ff;
+}
+
+.messenger .tabSel,
+.messenger .tabSel:hover {
+  background: #0084ff;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 132, 255, 0.25);
+}
+
+.messenger .tabArrow {
+  color: #65676b;
+}
+
+
+/* 목록 ↔ 상세 전환, 다른 판례로 바꿀 때 부드럽게 나타난다 */
+.panel > * {
+  animation: panelIn 0.28s ease-out both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel > * {
+    animation: none;
+  }
+}
+
+/* 질문별 판례 메뉴가 아래 목록에 가려지지 않게 머리글을 위로 올린다 */
+.panelHead {
+  position: relative;
+  z-index: 3;
+}
+
+/* 질문을 바꾸면 머리글 문구도 목록과 함께 부드럽게 바뀐다 */
+.headText {
+  animation: panelIn 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headText {
+    animation: none;
+  }
 }

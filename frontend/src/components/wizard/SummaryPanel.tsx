@@ -142,7 +142,7 @@ export default function SummaryPanel({ onJump, onSubmit, readOnly = false }: Sum
 
       {!readOnly && (
         <button type="button" className={styles.submit} disabled={!isComplete} onClick={() => onSubmit?.()}>
-          이 정보로 판례 찾기
+          판례 결과 보러 가기
         </button>
       )}
     </aside>

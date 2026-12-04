@@ -18,8 +18,8 @@ export default function YesNoCard({ eyebrow, question, selected, onSelect, onCho
     <div className={styles.root}>
       <div className={styles.eyebrow}>{eyebrow}</div>
       <h2 className={styles.question}>{question}</h2>
-      <div className={styles.options}>
-        {options.map((opt) => (
+      <div className={`${styles.options} ${styles.dense}`}>
+        {options.map((opt, i) => (
           <button
             key={String(opt.value)}
             type="button"
@@ -29,6 +29,7 @@ export default function YesNoCard({ eyebrow, question, selected, onSelect, onCho
               onChoose?.();
             }}
           >
+            <span className={styles.optNum}>{String(i + 1).padStart(2, '0')}</span>
             <span className={styles.optLabel}>{opt.label}</span>
           </button>
         ))}

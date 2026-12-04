@@ -48,7 +48,7 @@ export function citationGrade(citation: Pick<Citation, 'verification' | 'consist
       key: 'verified',
       icon: '✓',
       label: '검증 완료',
-      description: '진위여부 확인 후, 판시 내용과 답변이 일치합니다.',
+      description: '실존 여부: 확인됨 · 내용 일치 여부: 확인됨 (판시 내용과 답변이 일치합니다)',
     };
   }
 
@@ -57,7 +57,7 @@ export function citationGrade(citation: Pick<Citation, 'verification' | 'consist
       key: 'partial',
       icon: '–',
       label: '부분 검증',
-      description: '현재 보유한 판례 데이터베이스 범위 밖의 판례로, 실재 여부를 확인할 수 없습니다.',
+      description: '실존 여부: 확인 불가 (수집한 판례 범위 밖) · 내용 일치 여부: 미확인',
     };
   }
 
@@ -65,6 +65,6 @@ export function citationGrade(citation: Pick<Citation, 'verification' | 'consist
     key: 'partial',
     icon: '–',
     label: '부분 검증',
-    description: '실존은 확인됐지만, 내용 일치 여부는 아직 검증되지 않았습니다.',
+    description: '실존 여부: 확인됨 · 내용 일치 여부: 미확인 (답변이 실제 판시 내용과 맞는지는 아직 확인하지 못했습니다)',
   };
 }

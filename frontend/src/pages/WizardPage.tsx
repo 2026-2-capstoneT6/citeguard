@@ -9,6 +9,7 @@ import MultiSelectCard from '../components/wizard/MultiSelectCard';
 import SummaryPanel from '../components/wizard/SummaryPanel';
 import DescriptionStep from '../components/wizard/DescriptionStep';
 import WizardNav from '../components/wizard/WizardNav';
+import NoticeCard from '../components/wizard/NoticeCard';
 import { useWizard } from '../context/WizardContext';
 import { resolveStep, visibleSteps } from '../data/wizardSteps';
 import styles from './WizardPage.module.css';
@@ -21,15 +22,24 @@ export default function WizardPage() {
   const wizardSteps = visibleSteps(answers);
   // 상단 '입력한 상황' 칩을 눌러 들어오면 해당 질문부터 시작한다.
   const requestedKey = (location.state as { stepKey?: string } | null)?.stepKey;
-  const indexOfKey = (key: string | undefined) => {
+  // 교차로가 아니면 '교차로 종류' 단계가 숨겨지므로, 도로 형태 칩은 큰 분류 질문으로 이동한다.
+  const stepIndex = (key: string | undefined) => {
     const i = wizardSteps.findIndex((st) => st.key === key);
-    return i >= 0 ? i : 0;
+    if (i >= 0) return i;
+    return key === 'road_type' ? wizardSteps.findIndex((st) => st.key === 'road_group') : -1;
   };
+  const indexOfKey = (key: string | undefined) => Math.max(0, stepIndex(key));
   const [step, setStep] = useState(() => indexOfKey(requestedKey));
+  // 처음 들어오면 면책 안내를 먼저 확인받는다. 이미 입력한 답이 있거나 칩으로 특정 질문에 들어온 경우는 건너뛴다.
+  const alreadyAcknowledged = (location.state as { acknowledged?: boolean } | null)?.acknowledged === true;
+  const [acknowledged, setAcknowledged] = useState(
+    () => alreadyAcknowledged || requestedKey != null || Object.keys(answers).length > 0,
+  );
 
   // 이미 위저드 화면에 있을 때 칩을 눌러도 이동하도록 location 변화를 따라간다.
   useEffect(() => {
     if (requestedKey) {
+      setAcknowledged(true);
       clearTimeout(autoTimer.current);
       setStep(indexOfKey(requestedKey));
     }
@@ -55,11 +65,26 @@ export default function WizardPage() {
   const cancelAutoAdvance = () => clearTimeout(autoTimer.current);
   useEffect(() => () => clearTimeout(autoTimer.current), []);
 
+  // 모바일: 요약 패널이 카드 아래로 쌓이므로, 마지막 단계의 '다음'은 그쪽으로 스크롤한다.
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia('(max-width: 1000px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1000px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const scrollToSummary = () =>
+    summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   const handleNext = () => {
     if (nextDisabled) return;
     cancelAutoAdvance();
     if (isLast) {
-      navigate('/loading');
+      if (isMobile) scrollToSummary();
+      else navigate('/loading');
       return;
     }
     setStep((s) => s + 1);
@@ -101,6 +126,12 @@ export default function WizardPage() {
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) return;
+
+      // 안내 확인 전에는 Enter 로 확인만 받고, 숫자·방향키는 아직 보이지 않는 질문에 닿지 않게 막는다.
+      if (!acknowledged) {
+        if (e.key === 'Enter' && target?.tagName !== 'BUTTON') setAcknowledged(true);
+        return;
+      }
 
       if (/^[1-9]$/.test(e.key)) {
         const idx = Number(e.key) - 1;
@@ -180,20 +211,27 @@ export default function WizardPage() {
             prevDisabled={step === 0}
             nextDisabled={nextDisabled}
             nextLabel="다음"
-            hideNext={isLast}
+            hideNext={isLast && !isMobile}
           />
         </div>
 
-        <SummaryPanel
-          onJump={(key) => {
-            cancelAutoAdvance();
-            const i = wizardSteps.findIndex((st) => st.key === key);
-            if (i >= 0) setStep(i);
-          }}
-          onSubmit={() => navigate('/loading')}
-        />
+        <div ref={summaryRef}>
+          <SummaryPanel
+            onJump={(key) => {
+              cancelAutoAdvance();
+              const i = stepIndex(key);
+              if (i >= 0) {
+                setStep(i);
+                if (isMobile) window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            onSubmit={() => navigate('/loading')}
+          />
+        </div>
         </div>
       </div>
+
+      {!acknowledged && <NoticeCard onConfirm={() => setAcknowledged(true)} />}
 
       <SiteFooter />
     </AppShell>

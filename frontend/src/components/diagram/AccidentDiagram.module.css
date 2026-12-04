@@ -1,0 +1,199 @@
+.figure {
+  --d-me: #0066ff;
+  --d-other: #e8780c;
+  --d-ground: #dfe6dc;
+  --d-road: #6c7683;
+  --d-building: #b4bcc6;
+  margin: 0 0 var(--space-sm);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  border: 1.5px solid #000;
+  border-radius: 12px;
+  background: var(--d-ground);
+}
+
+/* ---- 배경 ---- */
+.ground {
+  fill: var(--d-ground);
+}
+
+.road {
+  fill: var(--d-road);
+}
+
+.island {
+  fill: #b9d3b0;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.building {
+  fill: var(--d-building);
+}
+
+.strip {
+  fill: #9aa3ad;
+}
+
+.yellow {
+  stroke: #f2c230;
+  stroke-width: 1.8;
+}
+
+.dash {
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 10 8;
+}
+
+.edge {
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.zebra {
+  fill: rgba(255, 255, 255, 0.88);
+}
+
+.bay {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.2;
+}
+
+.parkedCar {
+  fill: #98a1ac;
+  stroke: #5b6470;
+  stroke-width: 1;
+}
+
+/* ---- 경로 ---- */
+.route {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.routeMe {
+  stroke: var(--d-me);
+}
+
+.routeOther {
+  stroke: var(--d-other);
+}
+
+.door {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* ---- 차량 ---- */
+.me {
+  --c: var(--d-me);
+}
+
+.other {
+  --c: var(--d-other);
+}
+
+.body {
+  fill: var(--c);
+  stroke: #10151c;
+  stroke-width: 1.2;
+}
+
+.cargo {
+  fill: color-mix(in srgb, var(--c) 55%, #fff);
+  stroke: #10151c;
+  stroke-width: 1.2;
+}
+
+.glass {
+  fill: rgba(255, 255, 255, 0.82);
+}
+
+.rider {
+  fill: #fff;
+  stroke: #10151c;
+  stroke-width: 1.2;
+}
+
+.heading {
+  fill: #fff;
+  stroke: #10151c;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.tag {
+  fill: #fff;
+  stroke: var(--c);
+  stroke-width: 1.4;
+}
+
+.tagText {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #10151c;
+  font-family: inherit;
+}
+
+.impact {
+  fill: #ffd23f;
+  stroke: #d93025;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* ---- 범례 ---- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-sm);
+  margin-top: var(--space-xs);
+  font-size: var(--fs-caption);
+  color: var(--color-ink-soft);
+}
+
+.place {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: var(--fw-link);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #10151c;
+}
+
+.dotMe {
+  background: var(--d-me);
+}
+
+.dotOther {
+  background: var(--d-other);
+}
+
+.note {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+}

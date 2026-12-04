@@ -23,7 +23,7 @@
 }
 
 .step.done:not(:last-child)::after {
-  background: #2fa866;
+  background: #0084ff;
 }
 
 .dot {
@@ -41,13 +41,13 @@
 }
 
 .step.active .dot {
-  border-color: #2fa866;
+  border-color: #0084ff;
   box-shadow: 0 0 0 5px rgba(47, 168, 102, 0.18);
 }
 
 .step.done .dot {
   border-color: transparent;
-  background: #2fa866;
+  background: #0084ff;
 }
 
 .spinner {
@@ -55,7 +55,7 @@
   height: 13px;
   border-radius: var(--radius-full);
   border: 2px solid rgba(255, 255, 255, 0.22);
-  border-top-color: #2fa866;
+  border-top-color: #0084ff;
   animation: spin 0.7s linear infinite;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .text {
-  font-size: var(--fs-title);
+  font-size: var(--fs-body-sm);
   color: rgba(255, 255, 255, 0.5);
   transition: color 0.2s ease, font-size 0.2s ease;
 }
@@ -74,7 +74,7 @@
 .step.active .text {
   color: var(--color-on-primary);
   font-weight: var(--fw-heading);
-  font-size: var(--fs-h4);
+  font-size: var(--fs-body);
 }
 
 .step.done .text {

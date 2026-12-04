@@ -23,20 +23,29 @@ export const signalOptions: WizardOption<SignalState>[] = [
   { value: 'yellow', label: '노란불이었어요' },
   { value: 'red', label: '빨간불이었어요' },
   { value: 'flashing', label: '점멸 신호(황색·적색 점멸)였어요' },
+  { value: 'none', label: '신호가 없었어요' },
   { value: 'unknown', label: '모르겠어요 / 기억나지 않아요' },
 ];
 
-export const roadTypeOptions: WizardOption<RoadType>[] = [
-  { value: 'intersection_signal', label: '신호가 있는 교차로' },
-  { value: 'intersection_no_signal', label: '신호가 없는 교차로' },
-  { value: 'intersection_unprotected', label: '비보호 교차로' },
-  { value: 'roundabout', label: '회전교차로' },
+/** 1단계: 도로 큰 분류. '교차로'를 고르면 다음에 세부 교차로를 묻는다 (화면 전용 값, 서버로는 보내지 않음). */
+export const roadGroupOptions: WizardOption<string>[] = [
+  { value: 'intersection', label: '교차로' },
   { value: 'straight_road', label: '직선 도로' },
   { value: 'crosswalk', label: '횡단보도 부근' },
   { value: 'alley', label: '골목길' },
   { value: 'parking_lot', label: '주차장' },
   { value: 'highway', label: '고속도로' },
 ];
+
+/** 2단계(추가 질문): 어떤 교차로였는지. 이 값이 그대로 road_type 이 된다. */
+export const intersectionKindOptions: WizardOption<RoadType>[] = [
+  { value: 'intersection_signal', label: '신호가 있는 교차로' },
+  { value: 'intersection_no_signal', label: '신호가 없는 교차로' },
+  { value: 'intersection_unprotected', label: '비보호 교차로' },
+  { value: 'roundabout', label: '회전교차로' },
+];
+
+export const INTERSECTION_TYPES = intersectionKindOptions.map((o) => o.value as string);
 
 export const accidentTypeOptions: WizardOption<AccidentType>[] = [
   { value: 'rear_end', label: '추돌 (앞뒤 차량 간 충돌)' },
@@ -124,12 +133,13 @@ export const injuryPartyOptions: WizardOption<InjuryParty>[] = [
   { value: 'both', label: '저도 상대방도 다쳤어요' },
 ];
 
+// 해당 없는 경우가 대부분이라 '해당 없음 / 모름'을 맨 위(1번)에 둔다.
 export const violationOptions: WizardOption<Violation>[] = [
+  { value: 'none', label: '해당 없음 / 모름' },
   { value: 'drunk', label: '음주' },
   { value: 'speeding', label: '과속' },
   { value: 'centerline_violation', label: '중앙선 침범' },
   { value: 'signal_violation', label: '신호 위반' },
   { value: 'phone_use', label: '휴대폰 사용' },
   { value: 'unlicensed', label: '무면허' },
-  { value: 'none', label: '해당 없음 / 모름' },
 ];

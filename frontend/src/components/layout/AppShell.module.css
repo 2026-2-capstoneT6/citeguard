@@ -18,8 +18,7 @@
 }
 
 .app.dark {
-  background: radial-gradient(circle at 18% 12%, rgba(31, 58, 99, 0.55), transparent 55%),
-    radial-gradient(circle at 82% 0%, rgba(201, 162, 39, 0.16), transparent 50%), #0a0a0e;
+  background: var(--dark-bg);
 }
 
 .topbar.dark {

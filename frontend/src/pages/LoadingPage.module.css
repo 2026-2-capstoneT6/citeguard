@@ -10,15 +10,15 @@
 }
 
 .title {
-  font-size: var(--fs-h2);
+  font-size: clamp(20px, 5.5vw, 28px);
   font-weight: var(--fw-heading);
   color: var(--color-on-primary);
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-xs);
   word-break: keep-all;
 }
 
 .sub {
-  font-size: var(--fs-body);
+  font-size: var(--fs-body-sm);
   color: rgba(255, 255, 255, 0.6);
   margin-bottom: var(--space-xxl);
 }

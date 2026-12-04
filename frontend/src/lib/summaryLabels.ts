@@ -45,6 +45,7 @@ export const shortLabels: Partial<Record<keyof ConsultationRequest, Record<strin
     yellow: '노란불',
     red: '빨간불',
     flashing: '점멸 신호',
+    none: '신호 없음',
     unknown: '모름',
   },
   road_type: {
