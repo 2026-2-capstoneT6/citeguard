@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { ConsultationRequest } from '../types/api';
 import { visibleSteps } from '../data/wizardSteps';
+import { INTERSECTION_TYPES } from '../data/wizardOptions';
 
 export const WIZARD_STEP_ORDER = [
   'signal',
@@ -20,11 +21,12 @@ export const WIZARD_STEP_ORDER = [
 
 const BONUS_KEYS: (keyof ConsultationRequest)[] = ['road_width', 'first_entry', 'centerline'];
 
-export type WizardAnswers = Partial<ConsultationRequest>;
+/** 화면 전용 값 road_group('교차로' 같은 큰 분류)을 함께 담는다. 서버 요청에는 들어가지 않는다. */
+export type WizardAnswers = Partial<ConsultationRequest> & { road_group?: string };
 
 interface WizardContextValue {
   answers: WizardAnswers;
-  setAnswer: <K extends keyof ConsultationRequest>(key: K, value: ConsultationRequest[K]) => void;
+  setAnswer: <K extends keyof WizardAnswers>(key: K, value: WizardAnswers[K]) => void;
   isComplete: boolean;
   asRequest: () => ConsultationRequest | null;
   /** Set once the POST /api/consultations (stream:true) handshake returns its 202 id. */
@@ -45,6 +47,11 @@ export function WizardProvider({ children }: { children: ReactNode }) {
       // 보행자 ↔ 차량이 바뀌면 보기가 달라지므로 이전 진행 방향 답은 지운다.
       const movementKey = key === 'my_vehicle' ? 'my_movement' : key === 'other_vehicle' ? 'other_movement' : null;
       if (movementKey && (prev[key] === 'pedestrian') !== (value === 'pedestrian')) delete next[movementKey];
+      // 도로 큰 분류: 교차로가 아니면 그 값이 곧 road_type. 교차로면 세부 교차로를 다시 고르게 한다.
+      if (key === 'road_group') {
+        if (value !== 'intersection') next.road_type = value as string;
+        else if (!INTERSECTION_TYPES.includes(prev.road_type as string)) delete next.road_type;
+      }
       return next;
     });
   }, []);
@@ -68,7 +75,9 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     // 지금 조건에서 보이지 않는 번외 질문의 옛 답변은 보내지 않는다.
     const shown = new Set(visibleSteps(answers).map((st) => st.key));
     const cleaned = Object.fromEntries(
-      Object.entries(answers).filter(([k]) => !BONUS_KEYS.includes(k as never) || shown.has(k as never)),
+      Object.entries(answers).filter(
+        ([k]) => k !== 'road_group' && (!BONUS_KEYS.includes(k as never) || shown.has(k as never)),
+      ),
     );
     return {
       ...cleaned,

@@ -1,4 +1,3 @@
-import type { ConsultationRequest } from '../types/api';
 import type { WizardAnswers } from '../context/WizardContext';
 import {
   accidentTypeOptions,
@@ -10,7 +9,8 @@ import {
   movementOptions,
   pedestrianMovementOptions,
   myStateOptions,
-  roadTypeOptions,
+  roadGroupOptions,
+  intersectionKindOptions,
   signalOptions,
   vehicleTypeOptions,
   weatherOptions,
@@ -20,7 +20,7 @@ import {
 export type WizardStepType = 'choice' | 'yesno' | 'text' | 'multi';
 
 export interface WizardStepConfig {
-  key: keyof ConsultationRequest;
+  key: keyof WizardAnswers;
   type: WizardStepType;
   eyebrow: string;
   question: string;
@@ -55,17 +55,26 @@ export const wizardSteps: WizardStepConfig[] = [
     notePlaceholder: '예) 점멸 신호였어요',
   },
   {
-    key: 'road_type',
+    key: 'road_group',
     type: 'choice',
     eyebrow: '질문 2 · 도로 형태',
     question: '사고는 어떤 도로에서 발생했나요?',
-    options: roadTypeOptions,
+    options: roadGroupOptions,
     notePlaceholder: '예) 철길 건널목이었어요',
+  },
+  {
+    // 교차로를 고른 경우에만: 어떤 교차로였는지 (고르면 road_type 이 된다)
+    key: 'road_type',
+    type: 'choice',
+    eyebrow: '추가 질문 2-1 · 교차로 종류',
+    question: '어떤 교차로였나요?',
+    options: intersectionKindOptions,
+    showIf: (a) => a.road_group === 'intersection',
   },
   {
     key: 'road_width',
     type: 'choice',
-    eyebrow: '번외 2-1 · 도로 폭',
+    eyebrow: '추가 질문 2-2 · 도로 폭',
     question: '신호 없는 교차로에서, 어느 쪽 도로가 더 넓었나요?',
     options: roadWidthOptions,
     notePlaceholder: '예) 내 쪽은 골목, 상대 쪽은 큰길이었어요',
@@ -74,7 +83,7 @@ export const wizardSteps: WizardStepConfig[] = [
   {
     key: 'first_entry',
     type: 'choice',
-    eyebrow: '번외 2-2 · 먼저 진입',
+    eyebrow: '추가 질문 2-3 · 먼저 진입',
     question: '교차로에는 누가 먼저 진입했나요?',
     options: firstEntryOptions,
     notePlaceholder: '예) 상대가 속도를 줄이지 않고 들어왔어요',
@@ -83,7 +92,7 @@ export const wizardSteps: WizardStepConfig[] = [
   {
     key: 'centerline',
     type: 'choice',
-    eyebrow: '번외 2-1 · 중앙선',
+    eyebrow: '추가 질문 2-1 · 중앙선',
     question: '직선 도로에 중앙선이 있었나요?',
     options: centerlineOptions,
     notePlaceholder: '예) 점선 중앙선이었어요',

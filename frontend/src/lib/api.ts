@@ -1,5 +1,6 @@
 import * as mock from './mockApi';
 import { findCaseByNo } from '../data/cases';
+import { mockFollowUp } from '../data/mockFollowUps';
 import {
   ConsultationError,
   type ApiErrorBody,
@@ -152,6 +153,8 @@ export interface FollowUpResponse {
   trust_band: TrustBand;
   flags: ConsultationFlag[];
   retrieved_count: number;
+  /** 이어서 물어볼 만한 질문 (서버가 주면 답변 아래 칩으로 보여준다) */
+  suggestions?: string[];
 }
 
 // POST /api/consultations/{id}/messages: 후속 질문. 첫 답변과 같은 Citation Gate 를 거쳐 인용이 검증돼 온다.
@@ -162,7 +165,8 @@ export async function sendFollowUp(
   history: FollowUpTurn[],
 ): Promise<FollowUpResponse> {
   if (USE_MOCK) {
-    return { answer: '(목 응답) 후속 질문을 받았어요.', citations: [], trust_score: 0, trust_band: 'unverified', flags: [], retrieved_count: 0 };
+    await new Promise((r) => setTimeout(r, 900));
+    return mockFollowUp(message);
   }
   let res: Response;
   try {

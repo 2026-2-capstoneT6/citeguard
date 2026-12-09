@@ -1,9 +1,8 @@
-import type { ConsultationRequest } from '../types/api';
 import { resolveStep, visibleSteps } from '../data/wizardSteps';
 import type { WizardAnswers } from '../context/WizardContext';
 
 export interface AnswerChip {
-  key: keyof ConsultationRequest;
+  key: keyof WizardAnswers;
   eyebrow: string;
   text: string;
 }

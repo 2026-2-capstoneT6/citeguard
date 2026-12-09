@@ -10,7 +10,6 @@ export default function LandingPage() {
     <div className={styles.page}>
       <div className={styles.heroDark}>
         <nav className={styles.nav}>
-          <img src="/favicon.png" alt="CiteGuard" className={styles.logoMark} />
           <a href="#how-it-works" className={styles.navLink}>
             활용사례
           </a>

@@ -16,7 +16,7 @@
 
 @media (max-width: 860px) {
   .panel {
-    height: 560px;
+    height: max(560px, 82svh);
   }
 }
 
@@ -37,7 +37,7 @@
 
 .count {
   font-size: var(--fs-caption);
-  color: var(--color-text-muted);
+  color: #000;
   margin-top: 3px;
 }
 
@@ -153,6 +153,35 @@
 
 .msgTitleAction {
   color: #8a6d12;
+}
+
+/* 모바일: 폭이 좁으니 아바타 아래에 메시지를 둔다(가로 배치 → 세로 배치) */
+@media (max-width: 640px) {
+  .msg {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-xxs);
+  }
+
+  .avatarCol {
+    width: auto;
+  }
+
+  .avatarCol:empty {
+    display: none;
+  }
+
+  .msgBody {
+    max-width: 100%;
+  }
+
+  .log {
+    padding: var(--space-md);
+  }
+
+  .panelHead {
+    padding: var(--space-md);
+  }
 }
 
 @keyframes msgIn {
@@ -513,4 +542,258 @@
   overflow-y: auto;
   border-radius: var(--radius-md);
   box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* 본문 판례 인용의 번호 칩: 오른쪽 '관련 판례' 카드의 번호와 같다 */
+.citeNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: 1px;
+}
+
+/* 오른쪽 카드와 연결되어 강조될 때 / 카드의 '위치 보기'로 이동했을 때 */
+.inlineCite[data-active='true'] {
+  background: rgba(0, 102, 255, 0.28);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.inlineCite[data-flash='true'] {
+  animation: citeFlash 0.5s ease 3;
+}
+
+@keyframes citeFlash {
+  50% {
+    background: rgba(255, 190, 0, 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inlineCite[data-flash='true'] {
+    animation: none;
+    background: rgba(255, 190, 0, 0.7);
+  }
+}
+
+/* 도움말 '?' : 헤더 아이콘 줄의 맨 오른쪽 */
+.helpBtn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-left: var(--space-xs);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: 700;
+  color: #000;
+  cursor: pointer;
+}
+
+.helpBtn:hover {
+  background: #eef3f8;
+}
+
+/* ───────── 메신저(말풍선) 스타일: .messenger 가 붙었을 때만 적용 ───────── */
+.panel.messenger {
+  --chat-bg: #ffffff;
+  --chat-bubble: #efeff1;
+  background: #fff;
+  border: 1px solid #d9dce1;
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.45);
+}
+
+/* 제목 줄은 회색으로 본문과 살짝 구분 */
+.messenger .panelHead {
+  background: #e9ebee;
+  border-bottom: 1px solid #d6d9de;
+}
+
+.messenger .count {
+  color: #000;
+}
+
+.messenger .log {
+  background: #fff;
+  gap: var(--space-md);
+}
+
+.messenger .sections {
+  gap: 6px;
+}
+
+/* 아바타는 항상 답변 맨 위(첫 말풍선 옆) */
+.messenger .msg {
+  align-items: flex-start;
+}
+
+.messenger .avatarCol {
+  width: 32px;
+}
+
+.messenger .aiIcon {
+  width: 32px;
+  height: 32px;
+}
+
+/* 받은 말풍선: 연회색, 테두리 없음, 둥글게 */
+.messenger .msgBody {
+  background: #efeff1;
+  border: 1px solid #e4e6eb; /* 아래에 붙는 흰 버튼 부분도 윤곽이 보이게 */
+  border-radius: 18px;
+  padding: 10px 14px;
+  color: #050505;
+  overflow: hidden;
+}
+
+.messenger .msgTitle {
+  color: #65676b;
+}
+
+.messenger .markdown,
+.messenger .markdown strong {
+  color: #050505;
+}
+
+.messenger .time {
+  color: #8a8d91;
+}
+
+/* 보낸 말풍선: 파란색 */
+.messenger .userMessage {
+  background: #0084ff;
+  border: none;
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 18px;
+}
+
+/* 말풍선 아래에 붙는 버튼 (메신저의 'Let's go!' 처럼) */
+.bubbleAction {
+  display: block;
+  width: calc(100% + 28px);
+  margin: 10px -14px -10px;
+  padding: 11px 14px;
+  border: none;
+  border-top: 1px solid #d3d5d9;
+  background: #fff;
+  color: #0084ff;
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-link);
+  text-align: center;
+  cursor: pointer;
+}
+
+.bubbleAction:hover {
+  background: #f5f6f7;
+}
+
+.messenger .inlineCite {
+  background: rgba(0, 132, 255, 0.12);
+  color: #0a66c2;
+}
+
+.messenger .citations {
+  border-top-color: #d3d5d9;
+}
+
+.messenger .citeLabel,
+.messenger .disclaimer {
+  color: #65676b;
+}
+
+/* 입력창: 흰 바탕 + 회색 알약 + 파란 전송 버튼 */
+.messenger .inputRow {
+  background: #fff;
+  border-top: 1px solid #e4e6eb;
+}
+
+.messenger .inputRow input {
+  background: #f0f2f5;
+  border: none;
+}
+
+.messenger .inputRow input:focus {
+  outline: 2px solid rgba(0, 132, 255, 0.4);
+}
+
+.messenger .inputRow button {
+  background: #0084ff;
+  color: #fff;
+}
+
+.ratingWrap {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* 답변 아래 '이어서 물어볼 질문' 칩 */
+.suggest {
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px dashed #c9ccd1;
+}
+
+.suggestLabel {
+  font-size: var(--fs-caption);
+  color: #4d5560;
+  margin-bottom: var(--space-xs);
+}
+
+.suggestRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestChip {
+  padding: 6px 12px;
+  border: 1px solid #0084ff;
+  border-radius: var(--radius-full);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  color: #0084ff;
+  text-align: left;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.suggestChip:hover {
+  background: #e7f3ff;
+}
+
+/* 추가 답변 안의 문단·목록: 한 덩어리로 보이지 않게 간격을 준다 */
+.markdown p + p,
+.markdown p + ul,
+.markdown p + ol,
+.markdown ul + p,
+.markdown ol + p {
+  margin-top: var(--space-sm);
+}
+
+/* 추가 답변: 소제목 다음 줄바꿈을 그대로 보여준다 */
+.followMd p {
+  white-space: pre-line;
+}
+
+/* 추가 답변도 처음 상담 답변과 같은 글자 크기·줄 간격 */
+.followMd {
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink);
 }

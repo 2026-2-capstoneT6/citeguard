@@ -1,0 +1,69 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: rgba(20, 20, 20, 0.45);
+}
+
+.dialog {
+  width: min(380px, 100%);
+  padding: var(--space-lg);
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+}
+
+.title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-heading);
+  color: #000;
+  line-height: var(--lh-title);
+}
+
+.desc {
+  white-space: pre-line; /* 설명 글 안의 줄바꿈을 그대로 보여준다 */
+  margin-top: var(--space-xs);
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+.actions button {
+  padding: var(--space-xs) var(--space-md);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  font-family: inherit;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-link);
+  cursor: pointer;
+}
+
+.cancel {
+  background: #fff;
+  color: #000;
+}
+
+.cancel:hover {
+  background: #eef3f8;
+}
+
+.confirm {
+  background: #000;
+  color: #fff;
+}
+
+.confirm:hover {
+  background: #262626;
+}

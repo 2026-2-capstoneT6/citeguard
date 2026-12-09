@@ -7,12 +7,6 @@
 }
 
 /* 랜딩 페이지의 '활용사례' 버튼과 같은 모양 (위저드 선택지 카드 톤) */
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
 button.resetBtn {
   display: inline-flex;
   align-items: center;
@@ -42,7 +36,8 @@ button.resetBtn:hover {
   --color-hairline-soft: #dcdcdc;
 
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  /* 채팅을 넓게, 판례 패널은 작게 느껴지지 않을 만큼만 */
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
   gap: var(--space-lg);
   flex: 1;
   min-height: 0;
@@ -50,11 +45,29 @@ button.resetBtn:hover {
 
 /* 판례 패널은 채팅이 길어져도 늘어나지 않고, 화면 높이 그대로 따라다닌다 */
 @media (min-width: 861px) {
-  .grid > :nth-child(2) {
+  .grid > :nth-child(n + 2) {
     position: sticky;
     top: var(--space-lg);
     align-self: start;
     height: calc(100svh - 2 * var(--space-lg));
+  }
+}
+
+/* 모바일: 양옆 여백 없이 화면 폭을 꽉 채운다 */
+@media (max-width: 640px) {
+  .results {
+    padding: 0 0 var(--space-lg);
+  }
+
+  .results .grid {
+    gap: var(--space-md);
+  }
+
+  .results .grid > * {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 

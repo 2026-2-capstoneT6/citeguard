@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
 import ChatPanel from '../components/results/ChatPanel';
-import CaseList from '../components/results/CaseList';
-import CaseDrawer from '../components/results/CaseDrawer';
+import CaseList, { type CaseGroup, type CiteHover } from '../components/results/CaseList';
 import HelpButton from '../components/results/HelpButton';
+import Coachmark from '../components/coachmark/Coachmark';
+import { COACH_SEEN_KEY, COACH_STEPS } from '../data/coachSteps';
+import { buildCaseNumbers, countMentions, jumpToCitation, uniqueCourtCases } from '../lib/citationIndex';
 import { useWizard } from '../context/WizardContext';
 import { fetchCase, streamConsultationTokens, type ApiErrorBody, type FollowUpResponse } from '../lib/api';
 import type { CaseDetail, Citation, ConsultationResponse } from '../types/api';
@@ -42,8 +44,13 @@ export default function ResultsPage() {
   const navigate = useNavigate();
   const { isComplete, asRequest, consultationId, setConsultationId, reset } = useWizard();
   const [selectedCitation, setSelectedCitation] = useState<Citation | null>(null);
+  const [hover, setHover] = useState<CiteHover | null>(null);
+  const [coachOpen, setCoachOpen] = useState(false);
   const [stream, setStream] = useState<StreamState>(INITIAL_STREAM_STATE);
   const [error, setError] = useState<ApiErrorBody | null>(null);
+  // 후속 질문별로 그 답변이 인용한 판례 (질문 순서대로)
+  const [baseCitations, setBaseCitations] = useState<Citation[]>([]);
+  const [followSets, setFollowSets] = useState<{ question: string; answer: string; citations: Citation[] }[]>([]);
   // 판례 원문(판시사항·판결요지). 인용이 확인된 판례만 GET /api/cases 로 가져와 ref_no 로 보관한다.
   const [caseDetails, setCaseDetails] = useState<Record<string, CaseDetail>>({});
 
@@ -60,12 +67,17 @@ export default function ResultsPage() {
 
     setStream(INITIAL_STREAM_STATE);
     setCaseDetails({});
+    setFollowSets([]);
+    setBaseCitations([]);
     setError(null);
 
     const request = asRequest();
     const cancel = streamConsultationTokens(consultationId, request!, {
       onToken: (text) => setStream((s) => ({ ...s, answer: s.answer + text })),
-      onCitations: (payload) => setStream((s) => ({ ...s, ...payload })),
+      onCitations: (payload) => {
+        setBaseCitations(payload.citations);
+        setStream((s) => ({ ...s, ...payload }));
+      },
       onDone: () => setStream((s) => ({ ...s, done: true })),
       onError: setError,
     });
@@ -91,7 +103,9 @@ export default function ResultsPage() {
   }, [stream.citations]);
 
   // 후속 질문이 새로 인용한 판례를 '관련 판례' 목록에도 합친다(같은 사건번호는 한 번만).
-  const handleFollowUp = (reply: FollowUpResponse) => {
+  // 질문별 목록에는 이전에 나왔던 판례라도 이번 답변이 인용했으면 그대로 포함한다.
+  const handleFollowUp = (reply: FollowUpResponse, question: string) => {
+    setFollowSets((prev) => [...prev, { question, answer: reply.answer, citations: reply.citations.filter(isShowable) }]);
     setStream((s) => {
       const have = new Set((s.citations ?? []).map((c) => `${c.ref_type}:${c.ref_no}`));
       const added = reply.citations.filter(isShowable).filter((c) => !have.has(`${c.ref_type}:${c.ref_no}`));
@@ -99,6 +113,39 @@ export default function ResultsPage() {
     });
   };
 
+  // 첫 방문이면 답변이 다 나온 뒤 코치마크를 한 번 보여준다. (저장소를 못 쓰는 환경에서는 건너뜀)
+  useEffect(() => {
+    if (!stream.done) return;
+    try {
+      if (localStorage.getItem(COACH_SEEN_KEY)) return;
+    } catch {
+      return;
+    }
+    setCoachOpen(true);
+  }, [stream.done]);
+
+  const closeCoach = () => {
+    setCoachOpen(false);
+    try {
+      localStorage.setItem(COACH_SEEN_KEY, '1');
+    } catch {
+      /* 저장 못 해도 도움말 동작에는 영향 없음 */
+    }
+  };
+
+  // 판례를 열면 목록 대신 오른쪽 패널 안에서 상세를 보여주고, 강조는 끈다.
+  const openCitation = (citation: Citation) => {
+    setSelectedCitation(citation);
+    setHover(null);
+  };
+  const hoverFromChat = useCallback(
+    (ref: string | null) => setHover(ref ? { ref, from: 'chat' } : null),
+    [],
+  );
+  const hoverFromList = useCallback(
+    (ref: string | null) => setHover(ref ? { ref, from: 'list' } : null),
+    [],
+  );
   if (!isComplete || !consultationId) return null;
 
   const response: ConsultationResponse = {
@@ -113,14 +160,27 @@ export default function ResultsPage() {
     created_at: new Date().toISOString(),
   };
 
-  // 판례 상세 창 왼쪽 목록: 같은 사건번호는 한 번만
-  const uniqueCases = response.citations.filter(
-    (c, i, arr) => c.ref_type === 'court_case' && arr.findIndex((x) => x.ref_type === 'court_case' && x.ref_no === c.ref_no) === i,
+  // 본문 칩과 오른쪽 카드가 같은 번호를 쓰도록 한 곳에서 만든다.
+  const numbers = buildCaseNumbers(response.citations);
+  const mentions = Object.fromEntries(
+    uniqueCourtCases(response.citations).map((c) => [c.ref_no, countMentions(response.answer, c.ref_no)]),
   );
 
+  // 오른쪽 '관련 판례'를 질문별로 묶는다: 처음 상담 → 추가 질문 1, 2, …
+  const groups: CaseGroup[] = [
+    { label: '처음 상담', answerNo: 0, mentions, citations: baseCitations.filter(isShowable) },
+    ...followSets.map((f, i) => ({
+      label: f.question,
+      answerNo: i + 1,
+      mentions: Object.fromEntries(uniqueCourtCases(f.citations).map((c) => [c.ref_no, countMentions(f.answer, c.ref_no)])),
+      citations: f.citations,
+    })),
+  ];
+
+  // 처음부터 다시 입력: 답을 비우고 위저드 첫 질문으로 간다. 면책 안내는 이미 확인했으니 다시 띄우지 않는다.
   const handleReset = () => {
     reset();
-    navigate('/');
+    navigate('/wizard', { state: { acknowledged: true } });
   };
 
   if (error) {
@@ -145,41 +205,39 @@ export default function ResultsPage() {
     <AppShell
       variant="dark"
       hideSituation
-      actions={
-        <div className={styles.headerActions}>
-          <HelpButton className={styles.resetBtn} />
-          <button type="button" className={styles.resetBtn} onClick={handleReset}>
-            처음부터 다시 입력하기
-          </button>
-        </div>
-      }
+      actions={<HelpButton className={styles.resetBtn} onClick={() => setCoachOpen(true)} />}
     >
       <div className={styles.results}>
         <div className={styles.grid}>
           <ChatPanel
             response={response}
-            onCitationClick={setSelectedCitation}
+            onCitationClick={openCitation}
             onFollowUp={handleFollowUp}
             streaming={!stream.done}
+            numbers={numbers}
+            activeRef={hover?.ref ?? null}
+            onHoverRef={hoverFromChat}
+            onReset={handleReset}
           />
           <CaseList
             citations={response.citations}
+            groups={groups}
             caseDetails={caseDetails}
-            onSelect={setSelectedCitation}
+            numbers={numbers}
+            mentions={mentions}
+            selected={selectedCitation}
+            hover={hover}
+            onHover={hoverFromList}
+            onSelect={openCitation}
+            onBack={() => setSelectedCitation(null)}
+            onJump={jumpToCitation}
+
             loading={stream.citations === null}
           />
         </div>
       </div>
 
-      <CaseDrawer
-        citation={selectedCitation}
-        caseDetail={selectedCitation?.ref_type === 'court_case' ? caseDetails[selectedCitation.ref_no] : undefined}
-        checkedAt={response.created_at}
-        onClose={() => setSelectedCitation(null)}
-        cases={uniqueCases}
-        caseDetails={caseDetails}
-        onSelect={setSelectedCitation}
-      />
+      <Coachmark steps={COACH_STEPS} open={coachOpen} onClose={closeCoach} />
     </AppShell>
   );
 }

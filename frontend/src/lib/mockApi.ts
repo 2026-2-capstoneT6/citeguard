@@ -1,6 +1,7 @@
 import { mockConsultationResponse } from '../data/consultationResponse';
 import type { ConsultationRequest } from '../types/api';
 import { ConsultationError, type ConsultationStreamHandlers } from './consultationError';
+import { newId } from './newId';
 
 // Mirrors the real backend's two-step streaming flow (see its FastAPI source):
 // POST /api/consultations with stream:true returns 202 + a bare consultation_id
@@ -27,7 +28,7 @@ export function initiateConsultation(request: ConsultationRequest): Promise<{ co
         );
         return;
       }
-      resolve({ consultationId: crypto.randomUUID() });
+      resolve({ consultationId: newId() });
     }, 500);
   });
 }

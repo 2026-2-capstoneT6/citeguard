@@ -1,0 +1,232 @@
+/* 한 줄로 쭉 스크롤 */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* 각 항목은 채팅 말풍선처럼 흰 카드 */
+.section {
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  flex: none;
+}
+
+.section h4 {
+  font-size: 13px;
+  color: #000;
+  font-weight: 700;
+  margin: 0 0 var(--space-sm);
+}
+
+.section p {
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+}
+
+.section p:not(:last-child) {
+  margin-bottom: var(--space-sm);
+}
+
+.section strong {
+  font-weight: var(--fw-link);
+  color: var(--color-ink);
+}
+
+.section ul,
+.section ol {
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body);
+  color: var(--color-ink-soft);
+  margin: 0 0 var(--space-sm);
+  padding-left: 1.3em;
+}
+
+.section ul {
+  list-style: disc;
+}
+
+.section ol {
+  list-style: decimal;
+}
+
+.section li {
+  margin-bottom: var(--space-xxs);
+}
+
+.section a {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.rows {
+  margin-top: var(--space-sm);
+}
+
+.row {
+  font-size: var(--fs-caption);
+  color: var(--color-ink-soft);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.row b {
+  flex: none;
+  color: var(--color-ink);
+  font-weight: var(--fw-link);
+}
+
+.raw {
+  font-size: var(--fs-caption) !important;
+  color: #000 !important;
+  margin-bottom: var(--space-xs);
+}
+
+.claim {
+  font-style: italic;
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-link);
+  color: var(--color-ink);
+  text-decoration: underline;
+}
+
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 6px var(--space-sm);
+  border: 1.5px solid #000;
+  border-radius: var(--radius-full);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-link);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.jump:hover {
+  background: #eef3f8;
+}
+
+/* ───────── 메신저 스타일 (.messenger): 각 항목이 회색 말풍선 ───────── */
+.body.messenger {
+  background: #fff;
+}
+
+.messenger .section {
+  background: #efeff1;
+  border: 1px solid #e4e6eb;
+  border-radius: 18px;
+  padding: 12px 16px;
+}
+
+.messenger .section h4 {
+  color: #000;
+  font-weight: 700;
+}
+
+.messenger .section p,
+.messenger .section li {
+  color: #050505;
+}
+
+.messenger .jump {
+  border: none;
+  background: #e7f3ff;
+  color: #0084ff;
+}
+
+.messenger .jump:hover {
+  background: #d8ebff;
+}
+
+.messenger .sourceLink {
+  color: #0084ff;
+}
+
+
+/* 인용 구절 카드: 연한 파란 바탕 + 큰 따옴표 장식 + 왼쪽 아래 '답변에서 보기 ›' — 누르면 답변 속 인용 위치로 이동 */
+.quoteBtn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: var(--space-xs);
+  padding: 12px 16px 12px 12px;
+  border: 1px solid #bcd9ff;
+  border-radius: 14px;
+  background: #f1f7ff;
+  font-family: 'Noto Sans KR', var(--font-family);
+  font-style: normal;
+  text-align: left;
+  color: #000;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.quoteBtn:hover,
+.quoteBtn:focus-visible {
+  background: #e1efff;
+  border-color: #0084ff;
+  outline: none;
+}
+
+.quoteBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+}
+
+.quoteText {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: left;
+  word-break: keep-all;
+}
+
+/* 모바일: 카드 여백·글자 크기를 줄이고 터치하기 쉽게 */
+@media (max-width: 860px) {
+  .quoteBtn {
+    padding: 12px 14px;
+    min-height: 44px;
+  }
+
+  .quoteText {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .quoteGo {
+    font-size: 12px;
+  }
+}
+
+.quoteGo {
+  align-self: flex-start;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: #0084ff;
+}
+

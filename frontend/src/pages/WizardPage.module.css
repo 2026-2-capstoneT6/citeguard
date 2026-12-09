@@ -46,13 +46,13 @@
   --color-hairline: rgba(255, 255, 255, 0.16);
   --color-accent: #6ea0ff;
 
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--glass-bg);
+  border: var(--glass-border);
   color: var(--color-ink);
   border-radius: var(--radius-md);
   padding: var(--space-xl);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--glass-blur);
 }
 
 @media (max-width: 640px) {

@@ -23,7 +23,6 @@ export default function AppShell({ children, variant = 'light', actions, hideSit
     <div className={`${styles.app} ${dark ? styles.dark : ''}`}>
       <header className={`${actions ? styles.hasActions : ''} ${styles.topbar} ${dark ? styles.dark : ''}`}>
         <Link to="/" className={styles.brand}>
-          <img src="/favicon.png" alt="" className={styles.brandMark} />
           <span>
             <span className={styles.brandName}>CiteGuard</span>
             <span className={styles.brandSub}>교통사고 상황 기반 법률·판례 안내</span>

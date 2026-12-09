@@ -1,12 +1,16 @@
 import { Children, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import type { Citation } from '../../types/api';
+import { flexPattern } from '../../lib/citationIndex';
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// Allow optional whitespace between every character so "도로교통법제19조" also matches
-// "도로교통법 제19조" in the answer text.
-const flexPattern = (ref: string) => [...ref].map(escapeRe).join('\\s*');
+interface CitationLinkOptions {
+  /** ref_no → 번호. 있으면 판례 인용에 번호 칩을 붙여 오른쪽 '관련 판례' 카드와 연결한다. */
+  numbers?: { get: (refNo: string) => number | undefined };
+  /** 칩에 마우스/포커스가 올라가면(null 이면 벗어나면) 알린다. */
+  onHover?: (refNo: string | null) => void;
+  /** 번호 칩 모양 클래스 */
+  badgeClassName?: string;
+}
 
 /**
  * Builds react-markdown `components` that turn case numbers and statute references
@@ -16,6 +20,7 @@ export function makeCitationComponents(
   citations: Citation[],
   onClick: (citation: Citation) => void,
   className: string,
+  { numbers, onHover, badgeClassName }: CitationLinkOptions = {},
 ): Components {
   // first citation wins for a given ref_no; longest patterns first so they win in the alternation
   const unique = [...new Map(citations.map((c) => [`${c.ref_type}:${c.ref_no}`, c])).values()]
@@ -33,8 +38,24 @@ export function makeCitationComponents(
         if (i % 2 === 0) return part;
         const entry = entries.find((e) => e.exact.test(part));
         if (!entry) return part;
+        const { citation } = entry;
+        const isCase = citation.ref_type === 'court_case';
+        const num = isCase ? numbers?.get(citation.ref_no) : undefined;
         return (
-          <button key={i} type="button" className={className} onClick={() => onClick(entry.citation)}>
+          <button
+            key={i}
+            type="button"
+            className={className}
+            data-cite-ref={isCase ? citation.ref_no : undefined}
+            data-coach={isCase ? 'chip' : undefined}
+            aria-label={num ? `${part} (관련 판례 ${num}번)` : undefined}
+            onClick={() => onClick(citation)}
+            onMouseEnter={isCase ? () => onHover?.(citation.ref_no) : undefined}
+            onMouseLeave={isCase ? () => onHover?.(null) : undefined}
+            onFocus={isCase ? () => onHover?.(citation.ref_no) : undefined}
+            onBlur={isCase ? () => onHover?.(null) : undefined}
+          >
+            {num && <span className={badgeClassName}>{num}</span>}
             {part}
           </button>
         );

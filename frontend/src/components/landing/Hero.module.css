@@ -26,10 +26,7 @@
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
   margin-bottom: var(--space-lg);
-  background: linear-gradient(120deg, #a9c3e8 0%, #e7dab4 55%, var(--color-gold-soft) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-gold-soft);
 }
 
 @media (max-width: 640px) {
@@ -39,6 +36,8 @@
 }
 
 .sub {
+  word-break: keep-all;
+  text-wrap: balance;
   max-width: 640px;
   font-size: var(--fs-body-lg);
   font-weight: var(--fw-light);
@@ -53,27 +52,15 @@
   font-size: var(--fs-title);
   font-weight: var(--fw-heading);
   color: #ffffff;
-  background: linear-gradient(120deg, var(--color-navy) 0%, var(--color-navy-soft) 55%, var(--color-gold) 100%);
-  border: none;
-  box-shadow: 0 14px 40px -10px rgba(201, 162, 39, 0.5);
+  background: var(--color-navy);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   margin-bottom: var(--space-section);
-  animation: ctaPulse 2.4s ease-in-out infinite;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.15s ease;
 }
 
-.cta:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 20px 50px -8px rgba(201, 162, 39, 0.65);
-}
-
-@keyframes ctaPulse {
-  0%,
-  100% {
-    box-shadow: 0 14px 40px -10px rgba(201, 162, 39, 0.5);
-  }
-  50% {
-    box-shadow: 0 14px 50px -6px rgba(201, 162, 39, 0.7);
-  }
+/* 누르는 순간 살짝 커졌다가, 떼면 원래 크기로 돌아온다 */
+.cta:active {
+  transform: scale(1.07);
 }
 
 .demo {
