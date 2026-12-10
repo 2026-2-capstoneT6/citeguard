@@ -6,7 +6,7 @@ import {
   type ApiErrorBody,
   type ConsultationStreamHandlers,
 } from './consultationError';
-import type { ApiErrorCode, CaseDetail, Citation, ConsultationFlag, ConsultationRequest, FeedbackRequest, TrustBand } from '../types/api';
+import type { ApiErrorCode, CaseDetail, Citation, ConsultationFlag, ConsultationRequest, FeedbackRequest, Statute, TrustBand } from '../types/api';
 
 export { ConsultationError } from './consultationError';
 export type {
@@ -221,6 +221,17 @@ async function realFetchCase(caseNo: string): Promise<CaseDetail | null> {
 export const fetchCase: (caseNo: string) => Promise<CaseDetail | null> = USE_MOCK
   ? async (caseNo) => findCaseByNo(caseNo) ?? null
   : realFetchCase;
+
+// GET /api/statutes/{ref_key}: 법령 조문 원문. 적재하지 않은 조문(404)이거나 실패하면 null.
+export async function fetchStatute(refKey: string): Promise<Statute | null> {
+  try {
+    const res = await fetch(`/api/statutes/${encodeURIComponent(refKey)}`);
+    if (!res.ok) return null;
+    return (await res.json()) as Statute;
+  } catch {
+    return null;
+  }
+}
 
 export const initiateConsultation = USE_MOCK ? mock.initiateConsultation : realInitiateConsultation;
 export const streamConsultationTokens = USE_MOCK ? mock.streamConsultationTokens : realStreamConsultationTokens;

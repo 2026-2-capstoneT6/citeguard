@@ -39,8 +39,10 @@ export function VerifyChip({ citation, label, full }: { citation: GradeInput; la
 }
 
 /** children 이 있으면 설명 문장 대신 그 내용을 박스 안에 보여준다. */
-export function VerifyBox({ citation, full, children }: { citation: GradeInput; full?: boolean; children?: ReactNode }) {
-  const grade = displayGrade(citation, full);
+/** heading 을 주면 등급 대신 그 제목과 초록 상자를 쓴다(조문처럼 실존만 확인하는 인용용). */
+export function VerifyBox({ citation, full, children, heading }: { citation: GradeInput; full?: boolean; children?: ReactNode; heading?: string }) {
+  const base = displayGrade(citation, full);
+  const grade = heading ? { ...base, key: 'verified' as GradeKey, icon: '✓', label: heading } : base;
   return (
     <div className={`${styles.box} ${statusClass[grade.key]}`}>
       <div className={styles.boxHead}>
