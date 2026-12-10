@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { CaseDetail as CaseDetailData, Citation } from '../../types/api';
 import { formatStatuteRef } from '../../lib/formatRefNo';
 import { uniqueCourtCases } from '../../lib/citationIndex';
@@ -26,7 +26,7 @@ export interface CaseGroup {
 
 interface CaseListProps {
   citations: Citation[];
-  /** 질문별 묶음. 오른쪽 위 세 줄 버튼에서 하나씩 골라 본다. */
+  /** 질문별 묶음. 각 판례의 '인용된 위치 보기'가 어느 답변으로 갈지 찾는 데 쓴다. */
   groups?: CaseGroup[];
   /** ref_no 별 판례 원문. 아직 못 가져온 판례는 없다. */
   caseDetails?: Record<string, CaseDetailData>;
@@ -61,26 +61,15 @@ export default function CaseList({
 }: CaseListProps) {
   const courtCitations = uniqueCourtCases(citations);
   const listRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  // 지금 보고 있는 질문. 새 질문이 생기면 그 질문의 판례로 자동으로 넘어간다.
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [prevLen, setPrevLen] = useState(groups.length);
-  if (prevLen !== groups.length) {
-    setPrevLen(groups.length);
-    setActiveIdx(Math.max(0, groups.length - 1));
-  }
-  const group: CaseGroup = groups[activeIdx] ?? { label: '처음 상담', answerNo: 0, mentions, citations: courtCitations };
-
-  // 메뉴 바깥을 누르면 닫는다.
+  // 추가 질문에서 새 판례가 붙으면 목록 맨 아래(새 판례)로 내려 보여준다.
+  const caseCount = courtCitations.length;
+  const prevCount = useRef(caseCount);
   useEffect(() => {
-    if (!menuOpen) return;
-    const close = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [menuOpen]);
+    if (caseCount > prevCount.current && prevCount.current > 0) {
+      listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+    }
+    prevCount.current = caseCount;
+  }, [caseCount]);
 
   // 본문 칩에 올리면 해당 카드를 목록에서 보이는 곳으로 가져온다.
   useEffect(() => {
@@ -102,8 +91,10 @@ export default function CaseList({
     return (
       <div key="detail" className={`${styles.panel} ${MESSENGER_STYLE ? styles.messenger : ''}`} data-coach="cases">
         <div className={`${styles.panelHead} ${styles.detailHead}`}>
-          <button type="button" className={styles.back} onClick={onBack} aria-label="판례 상세 닫기">
-            ✕ 닫기
+          <button type="button" className={styles.back} onClick={onBack} aria-label="판례 목록으로" title="판례 목록으로">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </button>
           <div className={styles.detailTitleBox}>
             <div className={styles.count}>{selectedNo}</div>
@@ -168,89 +159,56 @@ export default function CaseList({
     );
   }
 
-  const rows = uniqueCourtCases(group.citations);
-  const isFollowUp = activeIdx > 0 && groups.length > 1;
+  // 처음 상담부터 추가 질문까지, 나온 판례를 번호 순서대로 한 목록에 이어 붙인다.
+  const rows = courtCitations;
+  // 판례가 인용된 답변(가장 먼저 나온 것)을 찾아 '인용된 위치 보기'가 그 답변으로 가게 한다.
+  const homeOf = (refNo: string) => groups.find((g) => (g.mentions[refNo] ?? 0) > 0);
 
   return (
     <div key="list" className={`${styles.panel} ${MESSENGER_STYLE ? styles.messenger : ''}`} data-coach="cases">
       <div className={styles.panelHead}>
-        <div key={activeIdx} className={styles.headText}>
+        <div className={styles.headText}>
           <h2>관련 판례</h2>
           <div className={styles.count}>
             {loading
               ? '검색 중...'
-              : isFollowUp
-                ? `${group.label} · 판례 ${rows.length}건`
-                : rows.length > 0
-                  ? `입력하신 상황과 유사한 판례 ${rows.length}건을 찾았어요.`
-                  : '입력하신 상황과 유사한 판례를 찾지 못했어요.'}
+              : rows.length > 0
+                ? groups.length > 1
+                  ? `추가 질문까지 판례 ${rows.length}건을 찾았어요.`
+                  : `입력하신 상황과 유사한 판례 ${rows.length}건을 찾았어요.`
+                : '입력하신 상황과 유사한 판례를 찾지 못했어요.'}
           </div>
         </div>
-        {/* 질문별 판례: AI 법률 상담의 세 줄 버튼과 같은 모양 */}
-        <div ref={menuRef} className={styles.menuWrap}>
-          <button
-            type="button"
-            className={styles.menuBtn}
-            aria-label="질문별 관련 판례 보기"
-            title="질문별 판례"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-          {menuOpen && (
-            <div className={styles.menu}>
-              <div className={styles.menuTitle}>질문별 관련 판례</div>
-              {groups.map((g, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`${styles.menuItem} ${i === activeIdx ? styles.menuItemOn : ''}`}
-                  onClick={() => {
-                    setActiveIdx(i);
-                    setMenuOpen(false);
-                    listRef.current?.scrollTo({ top: 0 });
-                  }}
-                >
-                  <span className={styles.menuLabel}>{i === 0 ? '처음 상담' : `${i}. ${g.label}`}</span>
-                  <span className={styles.menuCount}>{uniqueCourtCases(g.citations).length}건</span>
-                </button>
-              ))}
-              {groups.length <= 1 && <div className={styles.menuEmpty}>추가로 질문하면 질문별 판례가 여기에 쌓여요</div>}
-            </div>
-          )}
-        </div>
       </div>
-      <div key={activeIdx} className={styles.list} ref={listRef}>
+      <div className={styles.list} ref={listRef}>
         {loading ? (
           <div className={styles.empty}>
             <p>관련 판례를 찾는 중이에요...</p>
           </div>
         ) : rows.length === 0 ? (
           <div className={styles.empty}>
-            <p>{isFollowUp ? '이 질문에서 인용된 판례는 없어요.' : '관련 판례를 찾지 못했어요.'}</p>
-            {!isFollowUp && (
-              <p className={styles.emptySub}>
-                입력하신 상황을 조금 더 구체적으로 설명해주시면 더 정확한 판례를 찾는 데 도움이 돼요.
-              </p>
-            )}
+            <p>관련 판례를 찾지 못했어요.</p>
+            <p className={styles.emptySub}>
+              입력하신 상황을 조금 더 구체적으로 설명해주시면 더 정확한 판례를 찾는 데 도움이 돼요.
+            </p>
           </div>
         ) : (
-          rows.map((citation) => (
-            <CaseRow
-              key={`${activeIdx}:${citation.ref_no}`}
-              citation={citation}
-              caseDetail={caseDetails[citation.ref_no]}
-              number={numbers.get(citation.ref_no)}
-              active={hover?.ref === citation.ref_no}
-              mentions={group.mentions[citation.ref_no] ?? 0}
-              onClick={() => onSelect(citation)}
-              onHover={onHover}
-              onJump={() => onJump(citation.ref_no, group.answerNo)}
-            />
-          ))
+          rows.map((citation) => {
+            const home = homeOf(citation.ref_no);
+            return (
+              <CaseRow
+                key={citation.ref_no}
+                citation={citation}
+                caseDetail={caseDetails[citation.ref_no]}
+                number={numbers.get(citation.ref_no)}
+                active={hover?.ref === citation.ref_no}
+                mentions={home ? home.mentions[citation.ref_no] : (mentions[citation.ref_no] ?? 0)}
+                onClick={() => onSelect(citation)}
+                onHover={onHover}
+                onJump={() => onJump(citation.ref_no, home?.answerNo)}
+              />
+            );
+          })
         )}
       </div>
     </div>

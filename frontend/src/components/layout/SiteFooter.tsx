@@ -8,7 +8,7 @@ export default function SiteFooter({ hideDisclaimer = false }: { hideDisclaimer?
     <footer ref={ref} className={`${styles.footer} ${visible ? styles.visible : ''}`}>
       <div className={styles.inner}>
         <div className={styles.brand}>
-          <img src="/favicon.png" alt="" className={styles.logo} />
+          <img src="/logo.png" alt="" className={styles.logo} />
           <span>CiteGuard</span>
         </div>
         <p className={styles.tagline}>교통사고 상황 기반 법률·판례 안내 서비스</p>

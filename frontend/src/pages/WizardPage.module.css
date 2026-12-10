@@ -66,3 +66,311 @@
   margin-top: auto;
   padding-top: var(--space-xl);
 }
+
+/* ───────── 밝은 위저드 (디자인 다듬기): 결과 화면과 같은 밝은 면 + 흰 카드 ───────── */
+.wizard {
+  max-width: none;
+  min-height: calc(100svh - 78px);
+  background: var(--dg-bg);
+}
+
+.card {
+  /* 밝은 카드용 토큰: 하위 컴포넌트가 따라온다 */
+  --color-ink: var(--dg-fg);
+  --color-ink-soft: #2a3342;
+  --color-on-primary: #ffffff;
+  --color-text-muted: var(--dg-muted);
+  --color-text-faint: var(--dg-faint);
+  --color-canvas: var(--dg-surface);
+  --color-canvas-soft: var(--dg-raised);
+  --color-field: var(--dg-surface);
+  --color-hairline: var(--dg-line);
+  --color-accent: var(--color-navy);
+  --color-primary: var(--color-navy);
+
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -18px rgba(19, 26, 38, 0.35);
+  backdrop-filter: none;
+}
+
+/* ───────── 시작 화면: 왼쪽 사이드바 + 가운데 위저드 + 아래 '채팅으로 바로 시작하기' ───────── */
+.start {
+  display: flex;
+  min-height: 100svh;
+  background: var(--dg-bg);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.column {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+}
+
+.greeting {
+  text-align: center;
+  margin-bottom: var(--space-md);
+}
+
+.greetingTitle {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--dg-fg);
+}
+
+.greetingSub {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--dg-muted);
+}
+
+.column .card {
+  height: clamp(440px, calc(100svh - 262px), 660px);
+  padding: var(--space-lg) var(--space-xl);
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--space-md);
+  padding: 10px 10px 10px 20px;
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px -10px rgba(19, 26, 38, 0.3);
+}
+
+.composer:focus-within {
+  border-color: var(--dg-faint);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--dg-fg);
+}
+
+.composer input::placeholder {
+  color: var(--dg-faint);
+}
+
+.composer input:focus {
+  outline: none;
+}
+
+.composer button {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--dg-accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.composer button:disabled {
+  background: var(--dg-raised);
+  color: var(--dg-faint);
+  cursor: default;
+}
+
+.composerNote,
+.composerError {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--dg-faint);
+}
+
+.composerError {
+  color: var(--status-danger);
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: var(--space-md);
+    align-items: flex-start;
+  }
+
+  .column .card {
+    height: auto;
+    min-height: 420px;
+    padding: var(--space-lg);
+  }
+}
+
+/* ───────── 채팅 화면으로 넘어갈 때: 본문이 살짝 위로 올라가며 사라진다 ───────── */
+.column {
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), filter 0.38s ease;
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateY(-18px) scale(0.985);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* 처음 들어올 때는 아래에서 살짝 올라오며 나타난다 */
+.greeting,
+.column .card,
+.composer,
+.composerNote {
+  animation: startIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.column .card {
+  animation-delay: 0.08s;
+}
+
+.composer,
+.composerNote {
+  animation-delay: 0.16s;
+}
+
+@keyframes startIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column,
+  .greeting,
+  .column .card,
+  .composer,
+  .composerNote {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ───────── 화면 높이에 맞추기: 시작 화면은 항상 한 화면 안에 들어오고 페이지 스크롤이 생기지 않는다 ─────────
+   화면이 낮으면 위저드 카드가 줄어들고(보기 목록만 안에서 스크롤), 아래 채팅 입력칸은 항상 보인다. */
+.start {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main {
+  min-height: 0;
+  align-items: stretch;
+}
+
+.column {
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+}
+
+.greeting,
+.composer,
+.composerNote,
+.composerError {
+  flex: none;
+}
+
+.column .card {
+  flex: 0 1 660px;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 카드가 많이 줄어도 질문·버튼이 눌리지 않게, 줄어드는 건 가운데 내용뿐이다 */
+.column .card > * {
+  flex-shrink: 0;
+}
+
+.column .card > :nth-child(2) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.column .card > :last-child {
+  padding-top: var(--space-md);
+}
+
+/* 세로가 낮은 화면: 인사말과 여백을 줄여 위저드에 자리를 준다 */
+@media (max-height: 760px) {
+  .greetingSub {
+    display: none;
+  }
+
+  .greeting {
+    margin-bottom: var(--space-sm);
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 12px 12px 8px;
+    align-items: stretch;
+  }
+
+  .greeting {
+    margin-bottom: var(--space-sm);
+  }
+
+  .greetingTitle {
+    font-size: 22px;
+  }
+
+  .greetingSub {
+    font-size: 13px;
+  }
+
+  .column .card {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 18px 16px 14px;
+    border-radius: 14px;
+  }
+
+  .composer {
+    margin-top: 10px;
+    padding: 8px 8px 8px 16px;
+  }
+
+  .composer input {
+    font-size: 16px; /* 16px 미만이면 아이폰이 입력할 때 화면을 확대한다 */
+  }
+
+  .composerNote,
+  .composerError {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+}
+
+/* 세로가 낮은 넓은 화면: '직접 적기' 칸을 한 줄 높이로 줄여 보기 목록에 자리를 준다 (마지막 '상황 설명' 단계는 제외) */
+@media (max-height: 760px) and (min-width: 641px) {
+  .column .card[data-step-type='choice'] textarea {
+    min-height: 0;
+    height: 52px;
+  }
+}

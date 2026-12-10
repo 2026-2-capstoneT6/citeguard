@@ -24,3 +24,9 @@
   background: var(--color-ink);
   opacity: 0.4;
 }
+
+/* 디자인 다듬기: 진행 막대는 강조색으로 */
+.done,
+.current::after {
+  background: var(--color-accent);
+}

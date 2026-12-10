@@ -22,7 +22,11 @@ export const WIZARD_STEP_ORDER = [
 const BONUS_KEYS: (keyof ConsultationRequest)[] = ['road_width', 'first_entry', 'centerline'];
 
 /** 화면 전용 값 road_group('교차로' 같은 큰 분류)을 함께 담는다. 서버 요청에는 들어가지 않는다. */
-export type WizardAnswers = Partial<ConsultationRequest> & { road_group?: string };
+export type WizardAnswers = Partial<ConsultationRequest> & {
+  road_group?: string;
+  /** 위저드 없이 채팅으로 바로 시작한 상담. 이때는 description 만 채워져 있다. 서버 요청에는 들어가지 않는다. */
+  direct?: boolean;
+};
 
 interface WizardContextValue {
   answers: WizardAnswers;
@@ -33,6 +37,8 @@ interface WizardContextValue {
   consultationId: string | null;
   setConsultationId: (id: string | null) => void;
   reset: () => void;
+  /** 저장해 둔 지난 상담을 다시 열 때: 입력값과 상담 번호를 한 번에 되돌린다. */
+  restore: (answers: WizardAnswers, consultationId: string) => void;
 }
 
 const WizardContext = createContext<WizardContextValue | null>(null);
@@ -61,6 +67,11 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     setConsultationId(null);
   }, []);
 
+  const restore = useCallback((saved: WizardAnswers, id: string) => {
+    setAnswers(saved);
+    setConsultationId(id);
+  }, []);
+
   // `description` is the optional free-text step — everything else must be answered.
   const isComplete = useMemo(
     () =>
@@ -87,8 +98,8 @@ export function WizardProvider({ children }: { children: ReactNode }) {
   }, [answers, isComplete]);
 
   const value = useMemo(
-    () => ({ answers, setAnswer, isComplete, asRequest, consultationId, setConsultationId, reset }),
-    [answers, setAnswer, isComplete, asRequest, consultationId, reset],
+    () => ({ answers, setAnswer, isComplete, asRequest, consultationId, setConsultationId, reset, restore }),
+    [answers, setAnswer, isComplete, asRequest, consultationId, reset, restore],
   );
 
   return <WizardContext.Provider value={value}>{children}</WizardContext.Provider>;

@@ -11,9 +11,11 @@ interface AppShellProps {
   actions?: ReactNode;
   /** true 면 상단의 '입력한 상황' 칩 줄을 그리지 않는다(위저드는 오른쪽 요약 패널을 쓴다). */
   hideSituation?: boolean;
+  /** true 면 상단 바를 그리지 않는다(결과 화면은 왼쪽 사이드바를 쓴다). */
+  hideTopbar?: boolean;
 }
 
-export default function AppShell({ children, variant = 'light', actions, hideSituation = false }: AppShellProps) {
+export default function AppShell({ children, variant = 'light', actions, hideSituation = false, hideTopbar = false }: AppShellProps) {
   const { answers } = useWizard();
   const navigate = useNavigate();
   const chips = describeAnswers(answers);
@@ -21,36 +23,38 @@ export default function AppShell({ children, variant = 'light', actions, hideSit
 
   return (
     <div className={`${styles.app} ${dark ? styles.dark : ''}`}>
-      <header className={`${actions ? styles.hasActions : ''} ${styles.topbar} ${dark ? styles.dark : ''}`}>
-        <Link to="/" className={styles.brand}>
-          <span>
-            <span className={styles.brandName}>CiteGuard</span>
-            <span className={styles.brandSub}>교통사고 상황 기반 법률·판례 안내</span>
-          </span>
-        </Link>
-        {actions && <div className={styles.actions}>{actions}</div>}
-        {!hideSituation && (
-        <div className={styles.chipRow}>
-          {chips.length === 0 ? (
-            <span className={styles.chipEmpty}>질문에 답하면 여기에 입력한 상황이 표시돼요</span>
-          ) : (
-            chips.map((chip) => (
-              <button
-                key={chip.key}
-                type="button"
-                className={styles.chip}
-                title="이 질문으로 이동"
-                onClick={() =>
-                  navigate('/wizard', { state: { stepKey: chip.key } })
-                }
-              >
-                {chip.eyebrow}: <b>{chip.text}</b>
-              </button>
-            ))
+      {!hideTopbar && (
+        <header className={`${actions ? styles.hasActions : ''} ${styles.topbar} ${dark ? styles.dark : ''}`}>
+          <Link to="/" className={styles.brand}>
+            <span>
+              <span className={styles.brandName}>CiteGuard</span>
+              <span className={styles.brandSub}>교통사고 상황 기반 법률·판례 안내</span>
+            </span>
+          </Link>
+          {actions && <div className={styles.actions}>{actions}</div>}
+          {!hideSituation && (
+          <div className={styles.chipRow}>
+            {chips.length === 0 ? (
+              <span className={styles.chipEmpty}>질문에 답하면 여기에 입력한 상황이 표시돼요</span>
+            ) : (
+              chips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className={styles.chip}
+                  title="이 질문으로 이동"
+                  onClick={() =>
+                    navigate('/wizard', { state: { stepKey: chip.key } })
+                  }
+                >
+                  {chip.eyebrow}: <b>{chip.text}</b>
+                </button>
+              ))
+            )}
+          </div>
           )}
-        </div>
-        )}
-      </header>
+        </header>
+      )}
       <main className={styles.main}>{children}</main>
     </div>
   );

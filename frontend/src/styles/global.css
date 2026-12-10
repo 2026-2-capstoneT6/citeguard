@@ -85,3 +85,24 @@ svg {
   background: #ffb020;
   color: inherit;
 }
+
+/* ───────── 한글 줄바꿈: 단어(어절) 중간에서 끊지 않고 띄어쓰기에서만 줄을 바꾼다 ─────────
+   - 사건번호·URL처럼 띄어쓰기 없는 긴 글자는 칸을 넘치지 않게 필요할 때만 끊는다.
+   - 제목은 줄 길이를 고르게, 본문은 마지막 줄에 한 단어만 남지 않게 한다(지원하는 브라우저에서만). */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}

@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AppShell from '../components/layout/AppShell';
-import SiteFooter from '../components/layout/SiteFooter';
+import SideNav from '../components/layout/SideNav';
 import ProgressBar from '../components/wizard/ProgressBar';
 import QuestionCard from '../components/wizard/QuestionCard';
 import YesNoCard from '../components/wizard/YesNoCard';
 import MultiSelectCard from '../components/wizard/MultiSelectCard';
-import SummaryPanel from '../components/wizard/SummaryPanel';
 import DescriptionStep from '../components/wizard/DescriptionStep';
 import WizardNav from '../components/wizard/WizardNav';
 import NoticeCard from '../components/wizard/NoticeCard';
 import { useWizard } from '../context/WizardContext';
+import { ConsultationError, initiateConsultation } from '../lib/api';
+import { directRequest } from '../lib/directChat';
+import type { ConsultationRequest } from '../types/api';
 import { resolveStep, visibleSteps } from '../data/wizardSteps';
 import styles from './WizardPage.module.css';
 
 export default function WizardPage() {
   const navigate = useNavigate();
-  const { answers, setAnswer } = useWizard();
+  const { answers, setAnswer, isComplete, asRequest, setConsultationId, reset, restore } = useWizard();
   const location = useLocation();
   // 현재 답변 기준으로 실제 보이는 단계들 (번외 질문은 조건이 맞을 때만 포함된다).
   const wizardSteps = visibleSteps(answers);
@@ -65,29 +67,70 @@ export default function WizardPage() {
   const cancelAutoAdvance = () => clearTimeout(autoTimer.current);
   useEffect(() => () => clearTimeout(autoTimer.current), []);
 
-  // 모바일: 요약 패널이 카드 아래로 쌓이므로, 마지막 단계의 '다음'은 그쪽으로 스크롤한다.
-  const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia('(max-width: 1000px)').matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1000px)');
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  const summaryRef = useRef<HTMLDivElement>(null);
-  const scrollToSummary = () =>
-    summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
   const handleNext = () => {
     if (nextDisabled) return;
     cancelAutoAdvance();
     if (isLast) {
-      if (isMobile) scrollToSummary();
-      else navigate('/loading');
+      // 입력 요약 패널을 없앴으므로 마지막 단계의 버튼이 곧 제출이다. 빠진 답이 있으면 그 질문으로 돌아간다.
+      if (isComplete) void submitWizard();
+      else {
+        const missing = wizardSteps.findIndex((st) => {
+          const v = answers[st.key];
+          return st.type !== 'text' && (v === undefined || v === '' || (Array.isArray(v) && v.length === 0));
+        });
+        if (missing >= 0) setStep(missing);
+      }
       return;
     }
     setStep((s) => s + 1);
+  };
+
+  // 위저드 없이 채팅으로 바로 시작: 적은 문장만으로 상담을 만들고 곧장 결과(채팅) 화면으로 간다.
+  const [chatText, setChatText] = useState('');
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
+  // 화면이 위로 사라지는 동안(LEAVE_MS) 상담을 만들고, 둘 다 끝나면 채팅 화면으로 넘어간다. 로딩 화면은 거치지 않는다.
+  const [leaving, setLeaving] = useState(false);
+  const LEAVE_MS = 380;
+  const begin = async (request: ConsultationRequest, onReady: (id: string) => void) => {
+    if (chatBusy) return;
+    setChatBusy(true);
+    setChatError(null);
+    setLeaving(true);
+    try {
+      const [{ consultationId }] = await Promise.all([
+        initiateConsultation(request),
+        new Promise((r) => setTimeout(r, LEAVE_MS)),
+      ]);
+      onReady(consultationId);
+      navigate('/results');
+    } catch (err) {
+      setChatError(err instanceof ConsultationError ? err.apiError.message : '상담을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      setChatBusy(false);
+      setLeaving(false);
+    }
+  };
+
+  // 위저드 마지막 단계의 '판례 결과 보기'
+  const submitWizard = () => {
+    const request = asRequest();
+    if (!request) return;
+    return begin(request, setConsultationId);
+  };
+
+  const startChat = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = chatText.trim();
+    if (!text) return;
+    void begin(directRequest(text), (id) => restore({ description: text, direct: true }, id));
+  };
+
+  const startNew = () => {
+    cancelAutoAdvance();
+    reset();
+    setStep(0);
+    setChatText('');
+    setChatError(null);
   };
 
   const handlePrev = () => {
@@ -156,84 +199,97 @@ export default function WizardPage() {
   });
 
   return (
-    <AppShell variant="dark" hideSituation>
-      <div className={styles.wizard}>
-        <div className={styles.layout}>
-        <div className={styles.card}>
-          <ProgressBar total={wizardSteps.length} current={step} />
+    <AppShell variant="dark" hideSituation hideTopbar>
+      <div className={styles.start}>
+        <SideNav onNew={startNew} />
+        <main className={styles.main}>
+          <div className={`${styles.column} ${leaving ? styles.leaving : ''}`}>
+            <header className={styles.greeting}>
+              <h1 className={styles.greetingTitle}>어떤 사고를 겪으셨나요?</h1>
+              <p className={styles.greetingSub}>몇 가지만 고르면 상황에 맞는 판례를 찾아 검증해서 보여드려요.</p>
+            </header>
 
-          {config.type === 'choice' && (
-            <QuestionCard
-              key={config.key}
-              eyebrow={config.eyebrow}
-              question={stepQuestion}
-              options={stepOptions}
-              selected={currentValue as string | undefined}
-              onSelect={(value) => setAnswer(config.key, value as never)}
-              onChoose={advanceAfterChoice}
-              notePlaceholder={config.notePlaceholder}
-            />
-          )}
+            <div className={styles.card} data-step-type={config.type}>
+              <ProgressBar total={wizardSteps.length} current={step} />
 
-          {config.type === 'yesno' && (
-            <YesNoCard
-              eyebrow={config.eyebrow}
-              question={stepQuestion}
-              selected={currentValue as boolean | undefined}
-              onSelect={(value) => setAnswer(config.key, value as never)}
-              onChoose={advanceAfterChoice}
-            />
-          )}
+              {config.type === 'choice' && (
+                <QuestionCard
+                  key={config.key}
+                  eyebrow={config.eyebrow}
+                  question={stepQuestion}
+                  options={stepOptions}
+                  selected={currentValue as string | undefined}
+                  onSelect={(value) => setAnswer(config.key, value as never)}
+                  onChoose={advanceAfterChoice}
+                  notePlaceholder={config.notePlaceholder}
+                />
+              )}
 
-          {config.type === 'multi' && (
-            <MultiSelectCard
-              eyebrow={config.eyebrow}
-              question={stepQuestion}
-              hint={config.hint}
-              options={stepOptions}
-              selected={Array.isArray(currentValue) ? (currentValue as string[]) : []}
-              onToggle={toggleMulti}
-            />
-          )}
+              {config.type === 'yesno' && (
+                <YesNoCard
+                  eyebrow={config.eyebrow}
+                  question={stepQuestion}
+                  selected={currentValue as boolean | undefined}
+                  onSelect={(value) => setAnswer(config.key, value as never)}
+                  onChoose={advanceAfterChoice}
+                />
+              )}
 
-          {config.type === 'text' && (
-            <DescriptionStep
-              eyebrow={config.eyebrow}
-              question={stepQuestion}
-              value={(currentValue as string | undefined) ?? ''}
-              onChange={(value) => setAnswer(config.key, value as never)}
-            />
-          )}
+              {config.type === 'multi' && (
+                <MultiSelectCard
+                  eyebrow={config.eyebrow}
+                  question={stepQuestion}
+                  hint={config.hint}
+                  options={stepOptions}
+                  selected={Array.isArray(currentValue) ? (currentValue as string[]) : []}
+                  onToggle={toggleMulti}
+                />
+              )}
 
-          <WizardNav
-            onPrev={handlePrev}
-            onNext={handleNext}
-            prevDisabled={step === 0}
-            nextDisabled={nextDisabled}
-            nextLabel="다음"
-            hideNext={isLast && !isMobile}
-          />
-        </div>
+              {config.type === 'text' && (
+                <DescriptionStep
+                  eyebrow={config.eyebrow}
+                  question={stepQuestion}
+                  value={(currentValue as string | undefined) ?? ''}
+                  onChange={(value) => setAnswer(config.key, value as never)}
+                />
+              )}
 
-        <div ref={summaryRef}>
-          <SummaryPanel
-            onJump={(key) => {
-              cancelAutoAdvance();
-              const i = stepIndex(key);
-              if (i >= 0) {
-                setStep(i);
-                if (isMobile) window.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }}
-            onSubmit={() => navigate('/loading')}
-          />
-        </div>
-        </div>
+              <WizardNav
+                onPrev={handlePrev}
+                onNext={handleNext}
+                prevDisabled={step === 0}
+                nextDisabled={nextDisabled || chatBusy}
+                nextLabel={isLast ? '판례 결과 보기' : '다음'}
+              />
+            </div>
+
+            <form className={styles.composer} onSubmit={startChat}>
+              <input
+                type="text"
+                value={chatText}
+                onChange={(e) => setChatText(e.target.value)}
+                placeholder="채팅으로 바로 시작하기 · 사고 상황을 그대로 적어 주세요"
+                aria-label="채팅으로 바로 시작하기"
+                maxLength={1000}
+                disabled={chatBusy}
+              />
+              <button type="submit" aria-label="전송" disabled={chatBusy || chatText.trim() === ''}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </form>
+            {chatError ? (
+              <p className={styles.composerError} role="alert">{chatError}</p>
+            ) : (
+              <p className={styles.composerNote}>질문에 답하지 않아도 돼요. 다만 위 질문에 답하면 더 맞는 판례를 찾을 수 있어요.</p>
+            )}
+          </div>
+        </main>
       </div>
 
       {!acknowledged && <NoticeCard onConfirm={() => setAcknowledged(true)} />}
-
-      <SiteFooter />
     </AppShell>
   );
 }

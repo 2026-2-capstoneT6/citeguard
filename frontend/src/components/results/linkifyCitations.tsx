@@ -2,6 +2,7 @@ import { Children, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import type { Citation } from '../../types/api';
 import { flexPattern } from '../../lib/citationIndex';
+import { citationGrade } from '../../lib/citationGrade';
 
 interface CitationLinkOptions {
   /** ref_no → 번호. 있으면 판례 인용에 번호 칩을 붙여 오른쪽 '관련 판례' 카드와 연결한다. */
@@ -41,12 +42,17 @@ export function makeCitationComponents(
         const { citation } = entry;
         const isCase = citation.ref_type === 'court_case';
         const num = isCase ? numbers?.get(citation.ref_no) : undefined;
+        // 칩 색 = 검증 등급. 오른쪽 목록의 배지와 같게, '인용 오류 의심'은 '부분 검증'으로 합쳐 보여준다.
+        const grade = citationGrade(citation);
+        const gradeKey = grade.key === 'contradict' ? 'partial' : grade.key;
         return (
           <button
             key={i}
             type="button"
             className={className}
             data-cite-ref={isCase ? citation.ref_no : undefined}
+            data-grade={gradeKey}
+            title={gradeKey === 'partial' ? '부분 검증' : grade.label}
             data-coach={isCase ? 'chip' : undefined}
             aria-label={num ? `${part} (관련 판례 ${num}번)` : undefined}
             onClick={() => onClick(citation)}

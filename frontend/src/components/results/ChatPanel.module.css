@@ -797,3 +797,979 @@
   line-height: var(--lh-body);
   color: var(--color-ink);
 }
+
+/* ───────── 문서형 답변 (디자인 다듬기): 말풍선·아바타·시간을 걷어내고 본문만 남긴다 ───────── */
+.panel.messenger {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.messenger .panelHead {
+  padding: 10px var(--space-lg);
+  background: transparent;
+  border-bottom: 1px solid var(--dg-line);
+}
+
+.messenger .panelHead > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.messenger .panelHead h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dg-fg);
+}
+
+.messenger .count {
+  margin-top: 0;
+  color: var(--dg-faint);
+}
+
+.messenger .historyBtn {
+  width: 34px;
+  height: 34px;
+  gap: 4px;
+  border-radius: 8px;
+}
+
+.messenger .historyBtn svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--dg-muted);
+  stroke-width: 2;
+}
+
+.messenger .historyBtn span {
+  width: 16px;
+  background: var(--dg-muted);
+}
+
+.messenger .historyBtn:hover {
+  background: var(--dg-chip);
+}
+
+.messenger .searchBar {
+  border-bottom: 1px solid var(--dg-line);
+}
+
+.messenger .historyMenu,
+.messenger .inputMenu {
+  top: 52px;
+}
+
+.messenger .historyMenu {
+  border: 1px solid var(--dg-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px -12px rgba(19, 26, 38, 0.28);
+}
+
+.messenger .historyItem:hover {
+  background: var(--dg-chip);
+}
+
+/* 답변은 읽기 좋은 폭으로 가운데에 둔다 */
+.messenger .log {
+  background: transparent;
+  padding: 28px var(--space-lg) var(--space-md);
+  gap: 28px;
+}
+
+.messenger .log > * {
+  flex: none;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.messenger .aiMessage,
+.messenger .markdown,
+.messenger .followMd {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--dg-fg);
+}
+
+.messenger .markdown strong {
+  font-weight: 600;
+  color: var(--dg-fg);
+}
+
+.messenger .markdown li {
+  margin-bottom: 8px;
+}
+
+.messenger .sections {
+  gap: 24px;
+}
+
+.messenger .msg {
+  display: block;
+}
+
+.messenger .avatarCol,
+.messenger .time {
+  display: none;
+}
+
+.messenger .bubbleRow {
+  display: block;
+}
+
+.messenger .msgBody {
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  color: var(--dg-fg);
+}
+
+.messenger .msgTitle {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dg-fg);
+}
+
+/* 답변 끝의 '관련 판례 보기': 출처 버튼 모양 */
+.messenger .bubbleAction {
+  display: inline-flex;
+  width: auto;
+  margin: 14px 0 0;
+  padding: 5px 14px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.messenger .bubbleAction:hover {
+  background: var(--dg-chip-hover);
+}
+
+.messenger .disclaimer {
+  margin-top: var(--space-md);
+  color: var(--dg-faint);
+}
+
+/* 사용자가 이어서 물은 질문: 오른쪽의 옅은 블록 */
+.messenger .log > .userRow {
+  justify-content: flex-end;
+}
+
+.messenger .userMessage {
+  max-width: 560px;
+  padding: 10px 16px;
+  background: var(--dg-raised);
+  border-radius: 18px;
+  color: var(--dg-fg);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* 본문 속 출처 칩: 반투명 알약. 번호는 오른쪽 '관련 판례'의 번호와 같다 */
+.messenger .inlineCite {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 2px;
+  padding: 1px 9px;
+  border-radius: var(--radius-full);
+  background: var(--dg-chip);
+  color: var(--dg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: 1px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.messenger .inlineCite:has(.citeNum) {
+  padding-left: 3px;
+}
+
+.messenger .inlineCite:hover {
+  background: var(--dg-chip-hover);
+  color: var(--dg-fg);
+}
+
+.messenger .citeNum {
+  min-width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  background: var(--dg-accent);
+  font-size: 10px;
+  vertical-align: 0;
+}
+
+.messenger .inlineCite[data-active='true'] {
+  background: var(--dg-accent);
+  color: #fff;
+  outline: none;
+}
+
+.messenger .inlineCite[data-active='true'] .citeNum {
+  background: #fff;
+  color: var(--dg-accent);
+}
+
+.messenger .suggest {
+  border-top: none;
+  padding-top: 0;
+}
+
+.messenger .suggestLabel {
+  color: var(--dg-faint);
+}
+
+.messenger .suggestChip {
+  padding: 5px 12px;
+  border: 1px solid var(--dg-line);
+  background: var(--dg-surface);
+  color: var(--dg-muted);
+  font-size: 13px;
+}
+
+.messenger .suggestChip:hover {
+  background: var(--dg-surface);
+  border-color: var(--dg-faint);
+  color: var(--dg-fg);
+}
+
+.messenger .ratingWrap {
+  border-top: 1px solid var(--dg-line);
+}
+
+/* 입력창: 가운데에 뜬 둥근 상자 하나 */
+.messenger .inputRow {
+  align-self: center;
+  align-items: center;
+  width: min(720px, calc(100% - 2 * var(--space-lg)));
+  margin: 0 0 18px;
+  padding: 8px 8px 8px 16px;
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: 18px;
+  box-shadow: 0 4px 16px -10px rgba(19, 26, 38, 0.3);
+}
+
+.messenger .inputRow:focus-within {
+  border-color: var(--dg-faint);
+}
+
+.messenger .inputRow input {
+  padding: 0;
+  background: none;
+  font-size: 15px;
+}
+
+.messenger .inputRow input:focus {
+  outline: none;
+}
+
+.messenger .inputRow button {
+  width: 34px;
+  height: 34px;
+  background: var(--dg-accent);
+  font-size: 16px;
+}
+
+@media (max-width: 640px) {
+  .messenger .log {
+    padding: var(--space-lg) var(--space-md) var(--space-md);
+  }
+
+  .messenger .inputRow {
+    width: calc(100% - 2 * var(--space-md));
+  }
+}
+
+/* 사고 그림은 본문 폭을 다 채우지 않게 */
+.messenger .msgBody figure {
+  max-width: 520px;
+}
+
+/* ───────── 왼쪽 사이드바 (디자인 다듬기): 머리글 줄을 세로 메뉴로 쓴다. 접으면 아이콘만 남는다 ───────── */
+.sideTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.sideBrand {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--dg-fg);
+  text-decoration: none;
+}
+
+.sideToggle {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--dg-muted);
+  cursor: pointer;
+}
+
+.sideToggle:hover {
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+}
+
+.messenger .historyBtn .sideLabel {
+  display: none;
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dg-fg);
+  white-space: nowrap;
+}
+
+/* 좁은 화면: 사이드바 대신 위쪽 한 줄 (아이콘만) */
+@media (max-width: 860px) {
+  .messenger .panelHead {
+    gap: var(--space-xs);
+  }
+
+  .sideTop {
+    flex: 1;
+  }
+
+  .sideToggle,
+  .sideHeading {
+    display: none;
+  }
+}
+
+@media (min-width: 861px) {
+  .panel.messenger {
+    --side-w: 56px;
+    display: grid;
+    grid-template-columns: var(--side-w) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    transition: grid-template-columns 0.2s ease;
+  }
+
+  .panel.messenger.sideOpen {
+    --side-w: 232px;
+  }
+
+  .panel.messenger > * {
+    grid-column: 2;
+  }
+
+  .messenger .searchBar {
+    grid-row: 1;
+  }
+
+  .messenger .log {
+    grid-row: 2;
+  }
+
+  .messenger .inputRow {
+    grid-row: 3;
+    justify-self: center;
+  }
+
+  .panel.messenger > .panelHead {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    padding: 12px 11px;
+    background: var(--dg-raised);
+    border-bottom: none;
+    border-right: 1px solid var(--dg-line);
+    overflow: hidden;
+  }
+
+  /* 접힌 상태: 여닫기 아이콘만, 펼치면 이름 + 아이콘 */
+  .sideTop {
+    justify-content: center;
+    min-height: 34px;
+  }
+
+  .sideBrand {
+    display: none;
+  }
+
+  .sideOpen .sideTop {
+    justify-content: space-between;
+    padding-left: 8px;
+  }
+
+  .sideOpen .sideBrand {
+    display: block;
+  }
+
+  /* 화면 제목은 사이드바에서는 읽기 프로그램용으로만 남긴다 */
+  .messenger .panelHead > .sideHeading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .messenger .headBtns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .messenger .inputWrap {
+    display: flex;
+  }
+
+  .messenger .historyBtn {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0;
+  }
+
+  .sideOpen .historyBtn {
+    justify-content: flex-start;
+    padding: 0 8px;
+  }
+
+  .sideOpen .historyBtn .sideLabel {
+    display: inline;
+  }
+
+  .messenger .historyBtn[aria-expanded='true'] {
+    background: var(--dg-chip-hover);
+  }
+
+  .messenger .sideHelp {
+    margin-top: auto;
+  }
+
+  /* 사이드바 옆에 뜨는 팝업 */
+  .messenger .historyMenu,
+  .messenger .inputMenu {
+    top: 12px;
+    right: auto;
+    left: calc(var(--side-w) + 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.messenger {
+    transition: none;
+  }
+}
+
+/* 팝업은 격자 칸이 아니라 패널 전체를 기준으로 자리 잡는다 */
+@media (min-width: 861px) {
+  .panel.messenger > .historyMenu,
+  .panel.messenger > .inputMenu {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+  }
+}
+
+/* ───────── 출처 칩의 등급 색: 번호 원(판례) 또는 앞의 점(법령)이 검증 등급을 나타낸다 ───────── */
+.messenger .inlineCite {
+  --grade: var(--status-neutral);
+}
+
+.messenger .inlineCite[data-grade='verified'] {
+  --grade: var(--status-ok);
+}
+
+.messenger .inlineCite[data-grade='contradict'] {
+  --grade: var(--status-warn);
+}
+
+.messenger .inlineCite[data-grade='halluc'] {
+  --grade: var(--status-danger);
+}
+
+.messenger .inlineCite .citeNum {
+  background: var(--grade);
+}
+
+/* 번호가 없는 칩(법령)은 작은 점으로 등급을 보여준다 */
+.messenger .inlineCite:not(:has(.citeNum))::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 0 -1px;
+  border-radius: 50%;
+  background: var(--grade);
+}
+
+/* 강조(선택)됐을 때는 흰 원 + 등급 색 숫자 */
+.messenger .inlineCite[data-active='true'] .citeNum {
+  background: #fff;
+  color: var(--grade);
+}
+
+.messenger .inlineCite[data-active='true']:not(:has(.citeNum))::before {
+  background: #fff;
+}
+
+/* ───────── 사이드바 안의 질문 히스토리: 제목을 누르면 아래로 펼쳐지는 목록 ───────── */
+.sideHistory,
+.sideChevron {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .messenger .headBtns {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .messenger .historyBtn {
+    flex: none;
+  }
+
+  /* 히스토리 제목은 펼쳐져 있어도 눌린 색으로 두지 않는다 */
+  .messenger .historyBtn[data-coach='history'][aria-expanded='true'] {
+    background: none;
+  }
+
+  .messenger .historyBtn[data-coach='history']:hover {
+    background: var(--dg-chip);
+  }
+
+  .sideOpen .historyBtn .sideChevron {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    stroke: var(--dg-faint);
+    transition: transform 0.15s ease;
+  }
+
+  .sideOpen .historyBtn .sideChevronOpen {
+    transform: rotate(90deg);
+  }
+
+  .sideOpen .sideHistory {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 0 var(--space-xs) 30px;
+  }
+
+  .sideHistory .historyItem {
+    flex: none;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--dg-muted);
+  }
+
+  .sideHistory .historyItem:hover {
+    background: var(--dg-chip);
+    color: var(--dg-fg);
+  }
+
+  .sideHistory .historyEmpty {
+    padding: 4px 8px;
+    line-height: 1.5;
+  }
+}
+
+/* ───────── 스크롤바: 얇게, 스크롤하는 동안에만 보인다 (ResultsPage 가 data-scrolling 을 붙였다 뗀다) ───────── */
+.messenger .log,
+.sideHistory {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.messenger .log[data-scrolling],
+.sideHistory[data-scrolling] {
+  scrollbar-color: rgba(19, 26, 38, 0.28) transparent;
+}
+
+/* 상담 내역에서 지금 보고 있는 상담 */
+.sideHistory .historyItemOn {
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+  font-weight: 500;
+}
+
+/* 상담 내역의 한 줄: 제목 + (지난 상담이면) 올렸을 때 보이는 지우기 버튼 */
+.sessionRow {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.sessionRow .historyItem {
+  flex: 1;
+  min-width: 0;
+}
+
+.sessionRow .historyItem:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sessionDelete {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: var(--dg-raised);
+  color: var(--dg-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sessionRow:hover .sessionDelete,
+.sessionDelete:focus-visible {
+  display: inline-flex;
+}
+
+.sessionDelete:hover {
+  color: var(--status-danger);
+}
+
+/* ── 로고: 사이드바 글자 옆, 접힌 상태의 펼치기 버튼 ───────────────── */
+.sideBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sideLogo {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.sideToggleLogo {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
+
+@media (min-width: 861px) {
+  .panel.messenger:not(.sideOpen) .sideBrand {
+    display: none;
+  }
+
+  .panel.messenger.sideOpen .sideBrand {
+    display: inline-flex;
+  }
+
+  .panel.messenger:not(.sideOpen) .sideToggleLogo {
+    display: block;
+  }
+
+  .panel.messenger:not(.sideOpen) .sideToggleIcon {
+    display: none;
+  }
+
+  .panel.messenger:not(.sideOpen) .sideToggle:hover .sideToggleLogo,
+  .panel.messenger:not(.sideOpen) .sideToggle:focus-visible .sideToggleLogo {
+    display: none;
+  }
+
+  .panel.messenger:not(.sideOpen) .sideToggle:hover .sideToggleIcon,
+  .panel.messenger:not(.sideOpen) .sideToggle:focus-visible .sideToggleIcon {
+    display: block;
+  }
+}
+
+/* ── 입력칸 아래 면책 안내 ───────────────── */
+.footNote {
+  flex: none;
+  align-self: center;
+  width: min(720px, calc(100% - 2 * var(--space-lg)));
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dg-faint);
+}
+
+.messenger .inputRow {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 861px) {
+  .panel.messenger {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+
+  .messenger .footNote {
+    grid-row: 4;
+    justify-self: center;
+  }
+}
+
+/* ── 채팅 화면에 들어올 때: 본문과 입력칸이 아래에서 부드럽게 올라온다 (사이드바는 제자리) ───────────────── */
+.messenger .log,
+.messenger .inputRow,
+.messenger .footNote {
+  animation: chatIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.messenger .inputRow,
+.messenger .footNote {
+  animation-delay: 0.12s;
+}
+
+@keyframes chatIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messenger .log,
+  .messenger .inputRow,
+  .messenger .footNote {
+    animation: none;
+  }
+}
+
+/* ═════════ 모바일(860px 이하) 결과 화면: 채팅이 화면을 꽉 채우고, 메뉴는 왼쪽 서랍으로 ═════════
+   .app 은 실제 결과 화면에서만 붙는다(랜딩의 예시 채팅에는 적용되지 않는다). */
+.mobileBar,
+.sideBackdrop {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .panel.messenger.app {
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app .mobileBar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 52px;
+    padding: 0 56px 0 8px; /* 오른쪽은 판례 여닫기 버튼 자리 */
+    border-bottom: 1px solid var(--dg-line);
+    background: var(--dg-bg);
+  }
+
+  .mobileMenuBtn {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--dg-fg);
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--dg-fg);
+    text-decoration: none;
+  }
+
+  /* 왼쪽 메뉴: 화면의 2/3 폭으로 채팅 위에 덮인다 */
+  .panel.messenger.app > .panelHead {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    width: 67vw;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    padding: 12px 11px;
+    background: var(--dg-raised);
+    border-bottom: none;
+    border-right: 1px solid var(--dg-line);
+    overflow: hidden;
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.28s;
+  }
+
+  .panel.messenger.app.sideOpen > .panelHead {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+    box-shadow: 0 0 48px rgba(10, 18, 38, 0.3);
+  }
+
+  .app.sideOpen .sideBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgba(10, 18, 38, 0.42);
+    animation: backdropIn 0.25s ease;
+  }
+
+  /* 서랍 안은 항상 펼친 모양(아이콘 + 이름) */
+  .panel.messenger.app .sideTop {
+    flex: none;
+    justify-content: space-between;
+    min-height: 40px;
+    padding-left: 8px;
+  }
+
+  .panel.messenger.app .sideBrand {
+    display: inline-flex;
+  }
+
+  .panel.messenger.app .sideToggle {
+    display: inline-flex;
+  }
+
+  .panel.messenger.app .panelHead > .sideHeading {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .panel.messenger.app .headBtns {
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    background: none;
+  }
+
+  .panel.messenger.app .inputWrap {
+    display: flex;
+  }
+
+  .panel.messenger.app .historyBtn {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+  }
+
+  .panel.messenger.app .historyBtn .sideLabel {
+    display: inline;
+  }
+
+  .panel.messenger.app .sideHelp {
+    margin-top: auto;
+  }
+
+  .panel.messenger.app .historyBtn .sideChevron {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    stroke: var(--dg-faint);
+    transition: transform 0.15s ease;
+  }
+
+  .panel.messenger.app .historyBtn .sideChevronOpen {
+    transform: rotate(90deg);
+  }
+
+  .panel.messenger.app .sideHistory {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 0 var(--space-xs) 30px;
+  }
+
+  .panel.messenger.app .sideHistory .historyItem {
+    flex: none;
+    padding: 9px 8px;
+    font-size: 14px;
+    color: var(--dg-muted);
+  }
+
+  /* 지우기 버튼은 올려놓기가 없으므로 항상 보인다 */
+  .panel.messenger.app .sessionDelete {
+    display: inline-flex;
+  }
+
+  /* 팝업(입력 정보·새 상담 확인)은 화면 폭에 맞춘다 */
+  .panel.messenger.app .inputMenu,
+  .panel.messenger.app .historyMenu {
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100% - 140px);
+    overflow-y: auto;
+  }
+
+  .app .footNote {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.messenger.app > .panelHead,
+  .panel.messenger.app.sideOpen > .panelHead {
+    transition: none;
+  }
+}

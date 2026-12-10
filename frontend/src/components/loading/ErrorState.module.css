@@ -52,3 +52,26 @@
 .backBtn:hover {
   border-color: rgba(255, 255, 255, 0.5) !important;
 }
+
+/* 디자인 다듬기: 밝은 바탕용 색 */
+.icon {
+  background: var(--status-warn-soft);
+  color: var(--status-warn);
+}
+
+.title {
+  color: var(--dg-fg);
+}
+
+.sub {
+  color: var(--dg-muted);
+}
+
+.backBtn {
+  color: var(--dg-fg) !important;
+  border-color: var(--dg-line) !important;
+}
+
+.backBtn:hover {
+  border-color: var(--dg-faint) !important;
+}
