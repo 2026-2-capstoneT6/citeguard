@@ -23,6 +23,9 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel
+import logging
+
+log = logging.getLogger("citeguard")      # uvicorn 콘솔에 같이 찍힌다
 
 _PUBLIC = os.environ.get("CITEGUARD_PUBLIC") == "1"     # 외부 공개 시 API 문서 비활성화
 _USE_STUB = os.environ.get("CITEGUARD_AI") == "stub"    # stub 이면 고정 답변 (AI 의존성 없이 화면만 볼 때)
@@ -31,6 +34,15 @@ _USE_STUB = os.environ.get("CITEGUARD_AI") == "stub"    # stub 이면 고정 답
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
+
+
+_MCP = None
+if os.environ.get("CITEGUARD_MCP") == "1" and not _USE_STUB:   # 검증 도구를 다른 AI 가 쓸 수 있게 MCP 로 연다 (mcp_server.py)
+    try:
+        from .mcp_server import mcp as _MCP
+    except Exception as e:                                # mcp 패키지가 없으면 앱은 그대로 뜬다
+        print(f"[mcp 비활성] {type(e).__name__}: {e}")
+        _MCP = None
 
 
 @asynccontextmanager
@@ -45,7 +57,11 @@ async def lifespan(app: FastAPI):
             except Exception as e:                       # 실패해도 서버는 뜬다. 첫 요청에서 로딩된다.
                 print(f"[warmup 실패] {type(e).__name__}: {e}")
         app.state.warmup_task = asyncio.create_task(_warm())
-    yield
+    if _MCP is not None:                                 # MCP 서버(/mcp)는 세션 관리자가 떠 있어야 요청을 받는다
+        async with _MCP.session_manager.run():
+            yield
+    else:
+        yield
 
 
 app = FastAPI(
@@ -151,15 +167,16 @@ def _verify_stub(raw_citations: list[dict]) -> list[dict]:
         })
     return verified
 
-def finalize(raw_citations: list[dict]) -> dict:
-    """Citation Gate v1(1단계 실존 검증) + 상담 단위 신뢰 요약. consistency 는 항상 not_checked."""
+def finalize(raw_citations: list[dict], answer: str | None = None) -> dict:
+    """Citation Gate(1단계 실존 검증, 켜져 있으면 2단계 정합성) + 상담 단위 신뢰 요약.
+    2단계는 CONSISTENCY_ENABLED=1 일 때만 돌고, 기본은 consistency=not_checked."""
     if _USE_STUB:
         citations = _verify_stub(raw_citations)
         return {"citations": citations, "trust_score": 0.86 if citations else 0.0,
                 "trust_band": "high" if citations else "unverified",
                 "flags": [] if citations else ["insufficient_evidence"]}
     from ai.src.gate import summarize, verify_citations
-    citations, gate_flags = verify_citations(raw_citations)
+    citations, gate_flags = verify_citations(raw_citations, answer)
     return {"citations": citations, **summarize(citations, gate_flags)}
 
 
@@ -178,19 +195,95 @@ def get_connection() -> psycopg.Connection:
         connect_timeout=5,
     )
 
-def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str, flags: list[str]) -> None:
-    """상담 기록을 DB에 저장한다 (평가·재현·피드백의 기준)."""
+def save_consultation(consultation_id: str, req: ConsultationRequest, answer: str, trust_score: float, trust_band: str,
+                      flags: list[str], result: dict | None = None, citations: list[dict] | None = None) -> None:
+    """상담 기록을 DB에 저장한다 (평가·재현·피드백의 기준).
+    result 는 AI 파이프라인의 반환값(검색 질의문, 검색된 판례와 점수, 모델, 지연 시간), citations 는 Gate 결과다.
+    둘 다 평가에 필요한 기록이라 주면 함께 저장한다."""
+    result = result or {}
+    retrieved = {"count": result.get("retrieved_count"), "docs": result.get("retrieved") or []} if result else None
     conn = get_connection()
     with conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO consultations (id, input, answer, trust_score, trust_band, flags)
-                VALUES (%s, %s::jsonb, %s, %s, %s, %s)
+                INSERT INTO consultations (id, input, query_text, answer, trust_score, trust_band, flags, retrieved, model, latency_ms)
+                VALUES (%s, %s::jsonb, %s, %s, %s, %s, %s, %s::jsonb, %s, %s)
                 """,
-                (consultation_id, json.dumps(req.model_dump()), answer, trust_score, trust_band, flags),
+                (consultation_id, json.dumps(req.model_dump()), result.get("query_text"), answer, trust_score, trust_band,
+                 flags, json.dumps(retrieved, ensure_ascii=False, default=str) if retrieved else None, result.get("model"),
+                 result.get("latency_ms")),
             )
+            for c in citations or []:                       # 인용별 검증 결과. 신뢰 등급은 이 값에서 파생한다(db-schema.md)
+                src = c.get("source") or {}
+                cur.execute(
+                    """
+                    INSERT INTO consultation_citations
+                        (consultation_id, raw, ref_type, ref_no, in_context, verification, consistency, consistency_score,
+                         claim_text, case_id, char_offset)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
+                            (SELECT id FROM cases WHERE case_no = %s LIMIT 1), %s)
+                    """,
+                    (consultation_id, c.get("raw", ""), c["ref_type"], c.get("ref_no"), bool(c.get("in_context")),
+                     c["verification"], c.get("consistency", "not_checked"), c.get("consistency_score"),
+                     c.get("claim_text"), src.get("case_no"), c.get("char_offset")),
+                )
     conn.close()
+
+
+@app.get("/api/consultations/{consultation_id}")
+def get_consultation(consultation_id: str):
+    """저장된 상담을 다시 불러온다 (api.md MUST). 응답 모양은 POST /api/consultations 와 같고 input 이 더 붙는다."""
+    try:
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute("SELECT input, answer, trust_score, trust_band, flags, retrieved, created_at "
+                        "FROM consultations WHERE id = %s", (consultation_id,))
+            row = cur.fetchone()
+            if row is not None:
+                cur.execute(
+                    """
+                    SELECT cc.raw, cc.ref_type, cc.ref_no, cc.in_context, cc.verification, cc.consistency,
+                           cc.consistency_score, cc.claim_text, cc.char_offset,
+                           k.case_no, k.court, k.decided_at, k.source_url
+                    FROM consultation_citations cc LEFT JOIN cases k ON k.id = cc.case_id
+                    WHERE cc.consultation_id = %s ORDER BY cc.char_offset NULLS LAST, cc.id
+                    """, (consultation_id,))
+                cites = cur.fetchall()
+    except Exception:                                   # 형식이 틀린 uuid 등
+        row = None
+    if row is None:
+        return _error(404, "NOT_FOUND", "상담 기록을 찾을 수 없어요.")
+    inp, answer, score, band, flags, retrieved, created = row
+    citations = [{"raw": r[0], "ref_type": r[1], "ref_no": r[2], "in_context": r[3], "verification": r[4],
+                  "consistency": r[5], "consistency_score": r[6], "claim_text": r[7], "char_offset": r[8],
+                  "source": ({"case_no": r[9], "court": r[10], "decided_at": r[11].isoformat() if r[11] else None,
+                              "url": r[12]} if r[9] else None)} for r in cites]
+    return {"consultation_id": consultation_id, "input": inp, "answer": answer, "citations": citations,
+            "trust_score": score, "trust_band": band, "flags": flags or [],
+            "retrieved_count": (retrieved or {}).get("count"),
+            "disclaimer": "본 답변은 법률 자문이 아니며 참고용입니다.", "created_at": created.isoformat()}
+
+@app.get("/api/statutes/{ref_key}")
+def get_statute(ref_key: str):
+    """법령 조문 조회 (FR-12, api.md). ref_key 는 '도로교통법제25조제1항' 형태.
+    그 항이 없으면 조 전체를 돌려준다. 적재하지 않은 법령·조문이면 404."""
+    keys, cur_key = [ref_key], ref_key
+    while re.search(r"제\d+[항호]$", cur_key):                # 호 → 항 → 조 순으로 덜 구체적인 키를 만든다
+        cur_key = re.sub(r"제\d+[항호]$", "", cur_key)
+        keys.append(cur_key)
+    try:
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute("SELECT ref_key, law_name, article_no, paragraph_no, content, effective_date, source_url "
+                        "FROM statutes WHERE ref_key = ANY(%s)", (keys,))
+            rows = {r[0]: r for r in cur.fetchall()}
+    except Exception:
+        return _error(502, "INTERNAL_ERROR", "법령을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.")
+    row = next((rows[k] for k in keys if k in rows), None)
+    if row is None:
+        return _error(404, "NOT_FOUND", "해당 조문을 찾을 수 없어요.")
+    return {"ref_key": row[0], "law_name": row[1], "article_no": row[2], "paragraph_no": row[3], "content": row[4],
+            "effective_date": row[5].isoformat() if row[5] else None, "source_url": row[6]}
+
 
 # TODO: GET  /cases/{case_no} — 판례 원문 조회 (FR-12)
 @app.get("/api/cases/{case_no}")
@@ -256,7 +349,7 @@ def create_consultation(req: ConsultationRequest, request: Request) -> dict:
 
     try:
         result = generate(req)
-        fin = finalize(result["raw_citations"])
+        fin = finalize(result["raw_citations"], result["answer"])
         citations, trust_score, trust_band, flags = fin["citations"], fin["trust_score"], fin["trust_band"], fin["flags"]
         answer = result["answer"]
 
@@ -267,8 +360,11 @@ def create_consultation(req: ConsultationRequest, request: Request) -> dict:
             trust_score=trust_score,
             trust_band=trust_band,
             flags=flags,
+            result=result,
+            citations=citations,
         )
     except Exception:
+        log.exception("상담 답변 생성 실패")          # 원인(한도 초과·시간 초과·GPU 등)을 서버 로그에 남긴다
         return JSONResponse(
             status_code=502,
             content={"error": {"code": "LLM_UNAVAILABLE", "message": "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.", "detail": None}},
@@ -326,10 +422,11 @@ async def stream_consultation(consultation_id: str):
                     result = value
             if result is None:
                 raise RuntimeError("파이프라인이 최종 결과 없이 끝났다")
-            fin = await asyncio.to_thread(finalize, result["raw_citations"])
+            fin = await asyncio.to_thread(finalize, result["raw_citations"], result["answer"])
             await asyncio.to_thread(save_consultation, consultation_id, req, result["answer"],
-                                    fin["trust_score"], fin["trust_band"], fin["flags"])
+                                    fin["trust_score"], fin["trust_band"], fin["flags"], result, fin["citations"])
         except Exception:
+            log.exception("스트리밍 답변 생성 실패")          # 원인(한도 초과·시간 초과·GPU 등)을 서버 로그에 남긴다
             err = {"code": "LLM_UNAVAILABLE", "message": "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요."}
             yield f"event: error\ndata: {json.dumps(err, ensure_ascii=False)}\n\n"
             return
@@ -376,9 +473,10 @@ def create_message(consultation_id: str, body: FollowUpRequest, request: Request
             from ai.src.pipeline import run_followup
             result = run_followup(req_input, prev_answer or "", history, message).to_contract()
         except Exception:
+            log.exception("후속 질문 답변 생성 실패")          # 원인(한도 초과·시간 초과·GPU 등)을 서버 로그에 남긴다
             return _error(502, "LLM_UNAVAILABLE", "답변 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.")
 
-    fin = finalize(result["raw_citations"])
+    fin = finalize(result["raw_citations"], result["answer"])
     return {
         "answer": result["answer"],
         "citations": fin["citations"],
@@ -388,6 +486,25 @@ def create_message(consultation_id: str, body: FollowUpRequest, request: Request
         "retrieved_count": result["retrieved_count"],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+
+
+class VerifyRequest(BaseModel):
+    text: str
+
+
+@app.post("/api/verify")
+def verify_text_api(body: VerifyRequest, request: Request):
+    """붙여 넣은 글(다른 AI 가 쓴 법률 답변 등)의 판례·조문 인용을 Citation Gate 로 검증한다. MCP 의 verify_citations 와 같다."""
+    if not body.text.strip():
+        return _error(400, "VALIDATION_ERROR", "검증할 글을 입력해 주세요.", ["text"])
+    if _rate_limited(request):
+        return _error(429, "RATE_LIMITED", "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.")
+    from .mcp_server import verify_text
+    return verify_text(body.text)
+
+
+if _MCP is not None:                                      # /mcp 는 아래 프론트 서빙(모든 경로)보다 먼저 걸려야 한다
+    app.router.routes[0:0] = _MCP.streamable_http_app().routes
 
 
 # --- 프론트엔드 정적 서빙 (터널 데모용). `npm run build` 로 frontend/dist 가 있을 때만 동작한다. ---
