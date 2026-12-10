@@ -9,7 +9,12 @@ generate_answer() 의 반환 형식은 backend/app/main.py 의 옛 스텁과 같
 근거가 부족하면 에러가 아니라 인용 없는 안내문을 돌려준다 (api.md D-1).
 
 설정 (.env, 모두 선택)
-  RETRIEVE_CASE_TYPES   검색에 쓸 사건 종류, 쉼표 구분 (기본 민사). 빈 값이면 전부.   (D-F)
+  RETRIEVE_CASE_TYPES   검색에 쓸 사건 종류, 쉼표 구분 (기본 민사,형사). 빈 값이면 전부.   (D-F)
+                        형사는 처벌 여부, 민사는 손해배상을 다룬다. 프롬프트가 둘을 구분해 설명하게 한다 (2026-11-19 범위 결정).
+  RETRIEVE_MODE         hybrid(벡터+키워드 RRF, 기본) | vector(벡터만) | keyword. 11/5·11/25 두 번의 측정에서
+                        벡터만이 정답 순위와 지연 모두 더 좋았다(ai/eval/results/golden_v1_retrieval.json).
+  RETRIEVE_TAG_BOOST    1 이면 위저드 태그(좌회전·유턴·신호 없는 교차로·오토바이 등)가 맞는 판례를 상위 30건 안에서 위로 올린다
+                        (기본 0). 골든셋 50건에서 정답이 상위 5건 안에 든 경우가 벡터 25 → 33건 (ai/eval/exp_search.py, ai/src/tags.py).
   RERANK_ENABLED        0 이면 리랭커를 건너뛴다 (기본 1)
   RERANK_CANDIDATES     리랭커에 넘길 후보 수 (기본 10, fp32 기준 약 1초). 지연은 후보 수에 거의 비례한다.
   RERANK_MIN_SCORE      근거 부족 판정 하한 (기본 0.2). 골든셋으로 보정 전의 임시값.
@@ -18,6 +23,7 @@ generate_answer() 의 반환 형식은 backend/app/main.py 의 옛 스텁과 같
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 import time
@@ -51,16 +57,26 @@ class PipelineResult:
     timings: dict = field(default_factory=dict)
 
     def to_contract(self) -> dict:
+        """백엔드로 넘기는 값. query_text·retrieved·model·latency_ms 는 상담 기록(consultations)에 저장하는 용도다."""
         return {"answer": self.answer, "retrieved_count": self.retrieved_count,
-                "raw_citations": self.raw_citations}
+                "raw_citations": self.raw_citations,
+                "query_text": self.query_text,
+                "retrieved": [{"case_no": h.case_no, "court": h.court,
+                               "decided_at": h.decided_at.isoformat() if h.decided_at else None,
+                               "rrf": round(float(h.rrf), 5), "rerank": None if h.rerank is None else round(h.rerank, 4)}
+                              for h in self.hits],
+                "model": self.model or None,
+                "latency_ms": int(self.timings["total"] * 1000) if "total" in self.timings else None}
 
 
 def _settings() -> dict:
     load_dotenv()
     env = os.environ.get
-    types = [t.strip() for t in env("RETRIEVE_CASE_TYPES", "민사").split(",") if t.strip()]
-    return dict(types=types or None,
+    types = [t.strip() for t in env("RETRIEVE_CASE_TYPES", "민사,형사").split(",") if t.strip()]
+    mode = env("RETRIEVE_MODE", "hybrid")
+    return dict(types=types or None, mode=mode if mode in ("hybrid", "vector", "keyword") else "hybrid",
                 rerank=env("RERANK_ENABLED", "1") != "0",
+                tag_boost=env("RETRIEVE_TAG_BOOST", "0") == "1",
                 cands=int(env("RERANK_CANDIDATES", "10")),
                 min_score=float(env("RERANK_MIN_SCORE", "0.2")),
                 top_k=int(env("ANSWER_TOP_K", "5")))
@@ -71,7 +87,11 @@ def _retrieve(req: dict, q=None):
     cfg, t = _settings(), {}
     t0 = time.time()
     q = q or build_query(req)
-    hits = group_by_case(hybrid_search(q, case_types=cfg["types"]))
+    hits = group_by_case(hybrid_search(q, case_types=cfg["types"], mode=cfg["mode"]))
+    if hits and cfg["tag_boost"]:
+        from .tags import boost_by_tags
+        with psycopg.connect(get_dsn()) as conn:
+            hits = boost_by_tags(hits, req, conn)
     t["search"] = time.time() - t0
     retrieved_count = len(hits)
 
@@ -164,8 +184,16 @@ def _prior_cases(prev_answer: str, have: set[int]) -> list[Hit]:
 
 
 def run_followup(req: dict, prev_answer: str, history: list[dict], question: str,
-                 *, llm: LLM | None = None) -> PipelineResult:
-    """후속 질문. 사고 정보 + 질문으로 다시 검색하고, 이전 답변이 인용한 판례도 근거에 포함해 답한다."""
+                 *, llm: LLM | None = None, _agent: bool = True) -> PipelineResult:
+    """후속 질문. 사고 정보 + 질문으로 다시 검색하고, 이전 답변이 인용한 판례도 근거에 포함해 답한다.
+    FOLLOWUP_MODE=agent 면 도구 호출 하네스(agent.py)로 넘긴다. 거기서 실패하면 이 방식으로 돌아온다."""
+    load_dotenv()
+    if _agent and llm is None and os.environ.get("FOLLOWUP_MODE") == "agent":
+        try:
+            from .agent import run_followup_agent
+            return run_followup_agent(req, prev_answer, history, question)
+        except Exception:
+            logging.getLogger("citeguard.agent").exception("도구 호출 후속 질문 실패, 기존 방식으로 답한다")
     t0 = time.time()
     base = build_query(req)
     terms = _domain_terms(question) or base.terms
