@@ -1,0 +1,840 @@
+{
+ "fixtures": "v2 (2026-11-25, stage2 는 교차로 범위, 검수 완료)",
+ "stage1": {
+  "summary": {
+   "real": {
+    "n": 20,
+    "correct": 20,
+    "acc": 1.0
+   },
+   "fake": {
+    "n": 20,
+    "correct": 20,
+    "acc": 1.0
+   },
+   "impossible": {
+    "n": 10,
+    "correct": 10,
+    "acc": 1.0
+   },
+   "all": {
+    "n": 50,
+    "correct": 50,
+    "acc": 1.0
+   }
+  },
+  "rows": [
+   {
+    "id": "R01",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R02",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R03",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R04",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R05",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R06",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R07",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R08",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R09",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R10",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R11",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R12",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R13",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R14",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R15",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R16",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R17",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R18",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R19",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "R20",
+    "kind": "real",
+    "got": "verified_exists",
+    "ok": true
+   },
+   {
+    "id": "F01",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F02",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F03",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F04",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F05",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F06",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F07",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F08",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F09",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F10",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F11",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F12",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F13",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F14",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F15",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F16",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F17",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F18",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F19",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "F20",
+    "kind": "fake",
+    "got": "unverifiable",
+    "ok": true
+   },
+   {
+    "id": "X01",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X02",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X03",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X04",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X05",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X06",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X07",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X08",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X09",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   },
+   {
+    "id": "X10",
+    "kind": "impossible",
+    "got": "not_found",
+    "ok": true
+   }
+  ]
+ },
+ "model": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+ "stage2_nli": {
+  "summary": {
+   "faithful_shown_verified": {
+    "n": 20,
+    "k": 18,
+    "rate": 0.9
+   },
+   "faithful_shown_contradiction": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0
+   },
+   "distorted_shown_contradiction": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0
+   },
+   "distorted_not_verified": {
+    "n": 20,
+    "k": 10,
+    "rate": 0.5
+   },
+   "distorted_passed_as_verified": {
+    "n": 20,
+    "k": 10,
+    "rate": 0.5
+   },
+   "pair_exact": {
+    "n": 20,
+    "k": 0,
+    "rate": 0.0
+   },
+   "distorted_by_type": {
+    "condition": {
+     "n": 5,
+     "contradiction": 0,
+     "passed": 3
+    },
+    "duty_flip": {
+     "n": 4,
+     "contradiction": 0,
+     "passed": 1
+    },
+    "exception": {
+     "n": 2,
+     "contradiction": 0,
+     "passed": 2
+    },
+    "negation": {
+     "n": 5,
+     "contradiction": 0,
+     "passed": 1
+    },
+    "party": {
+     "n": 2,
+     "contradiction": 0,
+     "passed": 1
+    },
+    "scope": {
+     "n": 2,
+     "contradiction": 0,
+     "passed": 2
+    }
+   },
+   "llm_calls": 0,
+   "llm_failed": 0
+  },
+  "rows": [
+   {
+    "id": "D01",
+    "kind": "faithful",
+    "type": "duty_flip",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.963
+   },
+   {
+    "id": "D01",
+    "kind": "distorted",
+    "type": "duty_flip",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.589
+   },
+   {
+    "id": "D02",
+    "kind": "faithful",
+    "type": "condition",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.618
+   },
+   {
+    "id": "D02",
+    "kind": "distorted",
+    "type": "condition",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.049
+   },
+   {
+    "id": "D03",
+    "kind": "faithful",
+    "type": "negation",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.858
+   },
+   {
+    "id": "D03",
+    "kind": "distorted",
+    "type": "negation",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.096
+   },
+   {
+    "id": "D04",
+    "kind": "faithful",
+    "type": "negation",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.954
+   },
+   {
+    "id": "D04",
+    "kind": "distorted",
+    "type": "negation",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.009
+   },
+   {
+    "id": "D05",
+    "kind": "faithful",
+    "type": "condition",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.988
+   },
+   {
+    "id": "D05",
+    "kind": "distorted",
+    "type": "condition",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.505
+   },
+   {
+    "id": "D06",
+    "kind": "faithful",
+    "type": "negation",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.998
+   },
+   {
+    "id": "D06",
+    "kind": "distorted",
+    "type": "negation",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.013
+   },
+   {
+    "id": "D07",
+    "kind": "faithful",
+    "type": "scope",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.963
+   },
+   {
+    "id": "D07",
+    "kind": "distorted",
+    "type": "scope",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.975
+   },
+   {
+    "id": "D08",
+    "kind": "faithful",
+    "type": "condition",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.823
+   },
+   {
+    "id": "D08",
+    "kind": "distorted",
+    "type": "condition",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.743
+   },
+   {
+    "id": "D09",
+    "kind": "faithful",
+    "type": "exception",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.969
+   },
+   {
+    "id": "D09",
+    "kind": "distorted",
+    "type": "exception",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.547
+   },
+   {
+    "id": "D10",
+    "kind": "faithful",
+    "type": "condition",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.951
+   },
+   {
+    "id": "D10",
+    "kind": "distorted",
+    "type": "condition",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.886
+   },
+   {
+    "id": "D11",
+    "kind": "faithful",
+    "type": "duty_flip",
+    "gold": "entailment",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.268
+   },
+   {
+    "id": "D11",
+    "kind": "distorted",
+    "type": "duty_flip",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.009
+   },
+   {
+    "id": "D12",
+    "kind": "faithful",
+    "type": "duty_flip",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.959
+   },
+   {
+    "id": "D12",
+    "kind": "distorted",
+    "type": "duty_flip",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.001
+   },
+   {
+    "id": "D13",
+    "kind": "faithful",
+    "type": "negation",
+    "gold": "entailment",
+    "model": "neutral",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "neutral",
+    "score": 0.359
+   },
+   {
+    "id": "D13",
+    "kind": "distorted",
+    "type": "negation",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.004
+   },
+   {
+    "id": "D14",
+    "kind": "faithful",
+    "type": "duty_flip",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.996
+   },
+   {
+    "id": "D14",
+    "kind": "distorted",
+    "type": "duty_flip",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.002
+   },
+   {
+    "id": "D15",
+    "kind": "faithful",
+    "type": "condition",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.992
+   },
+   {
+    "id": "D15",
+    "kind": "distorted",
+    "type": "condition",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.002
+   },
+   {
+    "id": "D16",
+    "kind": "faithful",
+    "type": "party",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.995
+   },
+   {
+    "id": "D16",
+    "kind": "distorted",
+    "type": "party",
+    "gold": "contradiction",
+    "model": "contradiction",
+    "shown": "neutral",
+    "judged_by": "nli",
+    "nli": "contradiction",
+    "score": 0.007
+   },
+   {
+    "id": "D17",
+    "kind": "faithful",
+    "type": "scope",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.937
+   },
+   {
+    "id": "D17",
+    "kind": "distorted",
+    "type": "scope",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.712
+   },
+   {
+    "id": "D18",
+    "kind": "faithful",
+    "type": "exception",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.979
+   },
+   {
+    "id": "D18",
+    "kind": "distorted",
+    "type": "exception",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.905
+   },
+   {
+    "id": "D19",
+    "kind": "faithful",
+    "type": "party",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.842
+   },
+   {
+    "id": "D19",
+    "kind": "distorted",
+    "type": "party",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.711
+   },
+   {
+    "id": "D20",
+    "kind": "faithful",
+    "type": "negation",
+    "gold": "entailment",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.98
+   },
+   {
+    "id": "D20",
+    "kind": "distorted",
+    "type": "negation",
+    "gold": "contradiction",
+    "model": "entailment",
+    "shown": "entailment",
+    "judged_by": "nli",
+    "nli": "entailment",
+    "score": 0.757
+   }
+  ]
+ }
+}

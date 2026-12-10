@@ -1,0 +1,3124 @@
+{
+ "G01:1306": {
+  "score": 2,
+  "case_no": "2024고합568",
+  "reason": "교차로 유턴구역 유턴 차량과 맞은편 직진 오토바이 충돌, 유턴 시 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범 추월 사고, 교차로·유턴 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 출발 차량의 주의의무, 유턴은 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:1204": {
+  "score": 1,
+  "case_no": "2022다225910",
+  "reason": "교차로 유턴 표지 관련이나 쟁점은 영조물 관리 하자(국가배상)",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:1521": {
+  "score": 2,
+  "case_no": "2004다29934",
+  "reason": "유턴 허용구역에서 신호와 무관한 유턴 가능 여부, 마주 오는 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:1234": {
+  "score": 1,
+  "case_no": "2020나2039267",
+  "reason": "교차로 보조표지 관련 지자체 책임, 쟁점 다름",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행, 교차로 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 출발 차량 주의의무, 유턴은 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범 추월 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:746": {
+  "score": 2,
+  "case_no": "2015고정263",
+  "reason": "유턴 허용 교차로 유턴 중 직진 오토바이 충돌(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 책임 범위, 유턴 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:710": {
+  "score": 2,
+  "case_no": "2014도3235",
+  "reason": "교차로 유턴의 신호위반 해당 여부(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:1497": {
+  "score": 1,
+  "case_no": "2002다38767",
+  "reason": "신호 준수 차량의 신뢰원칙, 유턴 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:540": {
+  "score": 2,
+  "case_no": "92도934",
+  "reason": "신호 없는 교차로 선진입과 도로 폭에 따른 우선권",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:341": {
+  "score": 2,
+  "case_no": "94도1442",
+  "reason": "좁은 도로 선진입 차와 넓은 도로 후진입 차 충돌, 양보의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:6443": {
+  "score": 1,
+  "case_no": "82도3071",
+  "reason": "신호 교차로 직진 차량 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:5061": {
+  "score": 2,
+  "case_no": "95다11832",
+  "reason": "신호 없는 교차로 통행우선권",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 출발 차량 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G03:5209": {
+  "score": 2,
+  "case_no": "99다21264",
+  "reason": "신호 없는 교차로 도로 폭에 따른 양보의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:6098": {
+  "score": 0,
+  "case_no": "80나1724",
+  "reason": "오토바이 동승자 과실",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:540": {
+  "score": 2,
+  "case_no": "92도934",
+  "reason": "신호 없는 교차로 넓은 도로 우선권, 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:5855": {
+  "score": 0,
+  "case_no": "83다카644",
+  "reason": "오토바이 동승자 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:150": {
+  "score": 0,
+  "case_no": "87다카2096",
+  "reason": "오토바이 동승자, 중앙선 침범 택시",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:1497": {
+  "score": 1,
+  "case_no": "2002다38767",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:467": {
+  "score": 1,
+  "case_no": "98다14252, 14269",
+  "reason": "신호 교차로 좌회전 vs 오토바이, 신호 없는 교차로는 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 무면허 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:957": {
+  "score": 1,
+  "case_no": "92다44442",
+  "reason": "좌회전 차량과 음주 오토바이 충돌이나 쟁점은 피해자 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:330": {
+  "score": 2,
+  "case_no": "94다8693",
+  "reason": "정지선 맨 앞에서 신호 받고 출발할 때 늦게 진입하는 차량 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범 추월",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:1056": {
+  "score": 0,
+  "case_no": "91다18705",
+  "reason": "주차 트럭 추돌 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:1497": {
+  "score": 2,
+  "case_no": "2002다38767",
+  "reason": "신호 준수 차량 신뢰원칙과 신호 바뀐 직후 진입 차량 예외",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "교차로 회전 차량과 오토바이, 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:560": {
+  "score": 2,
+  "case_no": "92도2579",
+  "reason": "녹색 직진 차량의 신뢰원칙, 신호위반 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:1231": {
+  "score": 1,
+  "case_no": "99다31704",
+  "reason": "신호 없는 교차로 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:5847": {
+  "score": 1,
+  "case_no": "91다11551",
+  "reason": "점멸 교차로 선진입",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:161": {
+  "score": 2,
+  "case_no": "89도1774",
+  "reason": "녹색 직진 차량과 신호 무시하고 가로지른 차량, 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 신호기의 횡단보도 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G06:5093": {
+  "score": 0,
+  "case_no": "95다33450",
+  "reason": "손해배상 소멸시효",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "비보호 좌회전 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유 경합",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:654": {
+  "score": 2,
+  "case_no": "2010고단3073",
+  "reason": "직진 적색신호에 우회전하다 신호 따른 차량과 충돌, 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "택시 신호위반이 사고의 직접 원인인지",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:5211": {
+  "score": 1,
+  "case_no": "99다30428",
+  "reason": "신호 준수 차량 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호위반 좌회전 차량과 직진 차량, 직진 차량 쪽 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:655": {
+  "score": 1,
+  "case_no": "2010노3070",
+  "reason": "적색 우회전 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 신호기 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:651": {
+  "score": 1,
+  "case_no": "2009노1873",
+  "reason": "적색 신호 횡단보도 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:663": {
+  "score": 2,
+  "case_no": "2011도17117",
+  "reason": "교차로 신호위반 사고의 특례법 공소 제기",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:641": {
+  "score": 2,
+  "case_no": "2009도8222",
+  "reason": "교차로 신호기가 인접 횡단보도까지 지시, 적색 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:1521": {
+  "score": 0,
+  "case_no": "2004다29934",
+  "reason": "유턴, 쟁점 무관",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:330": {
+  "score": 0,
+  "case_no": "94다8693",
+  "reason": "차량 간 출발 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:383": {
+  "score": 0,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:1339": {
+  "score": 2,
+  "case_no": "2024도16742",
+  "reason": "교차로 적색·보행 녹색에서 우회전 중 사고, 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:506": {
+  "score": 1,
+  "case_no": "90노1137",
+  "reason": "횡단보도 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:651": {
+  "score": 2,
+  "case_no": "2009노1873",
+  "reason": "교차로 적색, 횡단보도 녹색에서 정지 안 한 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 인접 횡단보도 보행자 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:710": {
+  "score": 0,
+  "case_no": "2014도3235",
+  "reason": "유턴 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:1487": {
+  "score": 1,
+  "case_no": "2001도2939",
+  "reason": "차량 녹색 신호 중 횡단 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:161": {
+  "score": 0,
+  "case_no": "89도1774",
+  "reason": "차량 간 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:33": {
+  "score": 1,
+  "case_no": "86도549",
+  "reason": "횡단보도 보행자 신호 변경 시 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 인접 횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:1509": {
+  "score": 1,
+  "case_no": "2003도3529",
+  "reason": "보행등 없는 횡단보도 보호의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:1487": {
+  "score": 2,
+  "case_no": "2001도2939",
+  "reason": "보행 신호가 바뀐 뒤 녹색 직진 차량에 충격된 보행자, 횡단보도 보호의무 여부",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:161": {
+  "score": 1,
+  "case_no": "89도1774",
+  "reason": "녹색 직진 차량 신뢰원칙(차량 간)",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:33": {
+  "score": 2,
+  "case_no": "86도549",
+  "reason": "보행 신호 바뀔 무렵 횡단보도 통과 차량의 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G11:728": {
+  "score": 1,
+  "case_no": "2016도17442",
+  "reason": "신호 따라 횡단하는 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "적색 우회전 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호위반 좌회전 차량과 직진 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유 경합",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:506": {
+  "score": 0,
+  "case_no": "90노1137",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:474": {
+  "score": 2,
+  "case_no": "98도1854",
+  "reason": "금지된 좌회전 차량과 녹색 직진 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:1497": {
+  "score": 1,
+  "case_no": "2002다38767",
+  "reason": "신호 준수 차량 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범 추월",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유 경합",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:125": {
+  "score": 0,
+  "case_no": "88다카10906",
+  "reason": "일실수입 산정",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:1133": {
+  "score": 0,
+  "case_no": "2020다255078",
+  "reason": "건강보험 대위 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:957": {
+  "score": 1,
+  "case_no": "92다44442",
+  "reason": "교차로 좌회전 vs 오토바이 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:467": {
+  "score": 1,
+  "case_no": "98다14252, 14269",
+  "reason": "신호 교차로 좌회전 vs 신호위반 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:5152": {
+  "score": 1,
+  "case_no": "97다14392",
+  "reason": "신호 없는 교차로 우선권",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "교차로 유턴 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:1041": {
+  "score": 1,
+  "case_no": "2018도14262",
+  "reason": "교차로 황색신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 출발 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:540": {
+  "score": 2,
+  "case_no": "92도934",
+  "reason": "신호 없는 교차로 선진입 차량의 과실 여부",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:736": {
+  "score": 0,
+  "case_no": "2006노2898",
+  "reason": "도주",
+  "by": "team",
+  "review": "done"
+ },
+ "G14:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호 해석(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "녹색 신호 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 신호기 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:3": {
+  "score": 1,
+  "case_no": "84도1493",
+  "reason": "녹색 신호 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호 해석",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:400": {
+  "score": 0,
+  "case_no": "96도2461",
+  "reason": "항소심 증거조사 절차",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:1234": {
+  "score": 0,
+  "case_no": "2020나2039267",
+  "reason": "보조표지 지자체 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G15:161": {
+  "score": 1,
+  "case_no": "89도1774",
+  "reason": "녹색 신호 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 신호위반 책임(우회전)",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:400": {
+  "score": 2,
+  "case_no": "96도2461",
+  "reason": "좌회전 신호위반 여부를 두고 목격 진술이 엇갈린 사건",
+  "by": "team",
+  "review": "done"
+ },
+ "G16:474": {
+  "score": 1,
+  "case_no": "98도1854",
+  "reason": "금지 좌회전 vs 직진",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:516": {
+  "score": 1,
+  "case_no": "95노1878",
+  "reason": "점멸 신호(가변차선)",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:1487": {
+  "score": 0,
+  "case_no": "2001도2939",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 출발",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:474": {
+  "score": 1,
+  "case_no": "98도1854",
+  "reason": "좌회전 vs 직진",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:736": {
+  "score": 2,
+  "case_no": "2006노2898",
+  "reason": "교차로 사고 후 정차하지 않고 이탈한 도주 범의",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:5061": {
+  "score": 1,
+  "case_no": "95다11832",
+  "reason": "신호 없는 교차로 우선권",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 출발",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1041": {
+  "score": 1,
+  "case_no": "2018도14262",
+  "reason": "교차로 황색신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:5093": {
+  "score": 0,
+  "case_no": "95다33450",
+  "reason": "소멸시효",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1231": {
+  "score": 1,
+  "case_no": "99다31704",
+  "reason": "신호 없는 교차로 우선통행 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:736": {
+  "score": 0,
+  "case_no": "2006노2898",
+  "reason": "도주",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1306": {
+  "score": 2,
+  "case_no": "2024고합568",
+  "reason": "교차로 유턴구역 유턴 vs 직진 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1056": {
+  "score": 0,
+  "case_no": "91다18705",
+  "reason": "주차 트럭 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1402": {
+  "score": 0,
+  "case_no": "2003가단11009",
+  "reason": "갓길 주차 화물차 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:402": {
+  "score": 0,
+  "case_no": "96도2030",
+  "reason": "야간 주차 화물차 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1234": {
+  "score": 1,
+  "case_no": "2020나2039267",
+  "reason": "유턴 보조표지 지자체 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:746": {
+  "score": 2,
+  "case_no": "2015고정263",
+  "reason": "유턴 허용 교차로 유턴 vs 직진 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:640": {
+  "score": 0,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 경합(절차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:1060": {
+  "score": 0,
+  "case_no": "91다9169",
+  "reason": "중앙선 침범 택시",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 적색 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "정지 후 출발 차량 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:5211": {
+  "score": 1,
+  "case_no": "99다30428",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:665": {
+  "score": 1,
+  "case_no": "2011노2629",
+  "reason": "교차로 신호위반 택시",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:1487": {
+  "score": 1,
+  "case_no": "2001도2939",
+  "reason": "횡단보도 보행자, 신호 있음",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:33": {
+  "score": 1,
+  "case_no": "86도549",
+  "reason": "횡단보도 보행 신호 변경",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:1110": {
+  "score": 1,
+  "case_no": "2019노1470",
+  "reason": "시야 가린 횡단보도 보행자 보호의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:506": {
+  "score": 1,
+  "case_no": "90노1137",
+  "reason": "횡단보도 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:747": {
+  "score": 1,
+  "case_no": "2015노3482",
+  "reason": "교차로 횡단보도 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:1425": {
+  "score": 1,
+  "case_no": "85노287",
+  "reason": "교차로 횡단보도 보행자, 적색 보행신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G21:728": {
+  "score": 1,
+  "case_no": "2016도17442",
+  "reason": "횡단보도 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호 해석",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:161": {
+  "score": 1,
+  "case_no": "89도1774",
+  "reason": "녹색 신호 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:540": {
+  "score": 1,
+  "case_no": "92도934",
+  "reason": "교차로 통행 우선",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:5093": {
+  "score": 0,
+  "case_no": "95다33450",
+  "reason": "소멸시효",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:290": {
+  "score": 1,
+  "case_no": "91도1746",
+  "reason": "회전 차량과 같은 방향 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:474": {
+  "score": 1,
+  "case_no": "98도1854",
+  "reason": "좌회전 vs 직진",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:400": {
+  "score": 0,
+  "case_no": "96도2461",
+  "reason": "항소심 증거조사 절차",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:560": {
+  "score": 2,
+  "case_no": "92도2579",
+  "reason": "녹색 직진 차량의 신뢰원칙, 과속과 인과관계",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:161": {
+  "score": 2,
+  "case_no": "89도1774",
+  "reason": "녹색 직진 과속 차량과 신호 무시 차량, 인과관계",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:6306": {
+  "score": 0,
+  "case_no": "86나411",
+  "reason": "운행지배",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:341": {
+  "score": 2,
+  "case_no": "94도1442",
+  "reason": "신호 없는 교차로 도로 폭 우선권, 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:710": {
+  "score": 2,
+  "case_no": "2014도3235",
+  "reason": "삼색 신호기 교차로 유턴의 신호위반 여부",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1306": {
+  "score": 2,
+  "case_no": "2024고합568",
+  "reason": "교차로 유턴 vs 직진 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:746": {
+  "score": 2,
+  "case_no": "2015고정263",
+  "reason": "교차로 유턴 vs 직진 오토바이(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1204": {
+  "score": 1,
+  "case_no": "2022다225910",
+  "reason": "유턴 표지와 신호 불일치, 국가배상",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1521": {
+  "score": 2,
+  "case_no": "2004다29934",
+  "reason": "유턴 허용구역의 신호와 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:1212": {
+  "score": 0,
+  "case_no": "88나7087",
+  "reason": "자전거 연쇄 충격",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:5269": {
+  "score": 1,
+  "case_no": "92다19910",
+  "reason": "좌회전 버스 vs 오토바이 사망, 쟁점은 해고",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:1402": {
+  "score": 0,
+  "case_no": "2003가단11009",
+  "reason": "갓길 주차 화물차 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "교차로 회전 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:1110": {
+  "score": 1,
+  "case_no": "2019노1470",
+  "reason": "보행자 보호의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:5175": {
+  "score": 0,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 차량 간",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:653": {
+  "score": 0,
+  "case_no": "2009고단1947",
+  "reason": "적색 우회전 차량 간",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:1100": {
+  "score": 1,
+  "case_no": "97다43086",
+  "reason": "야간 보행자 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:6287": {
+  "score": 0,
+  "case_no": "83가합1521",
+  "reason": "호의동승",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:330": {
+  "score": 0,
+  "case_no": "94다8693",
+  "reason": "차량 간 출발 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:369": {
+  "score": 0,
+  "case_no": "95도1928",
+  "reason": "교차로 신호기 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:1487": {
+  "score": 1,
+  "case_no": "2001도2939",
+  "reason": "횡단보도 보행 신호 변경 중 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:448": {
+  "score": 1,
+  "case_no": "97도1835",
+  "reason": "우회전 차량과 횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:1110": {
+  "score": 1,
+  "case_no": "2019노1470",
+  "reason": "횡단보도 보행자 보호의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 적색 우회전, 횡단보도",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:33": {
+  "score": 1,
+  "case_no": "86도549",
+  "reason": "보행 신호 바뀔 무렵 횡단보도",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:728": {
+  "score": 2,
+  "case_no": "2016도17442",
+  "reason": "횡단보도 진입 선후와 무관한 보행자 보호의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:506": {
+  "score": 1,
+  "case_no": "90노1137",
+  "reason": "횡단보도 보행자 보호",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:150": {
+  "score": 0,
+  "case_no": "87다카2096",
+  "reason": "오토바이 동승자",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:330": {
+  "score": 2,
+  "case_no": "94다8693",
+  "reason": "정지선 맨 앞에서 신호 받고 출발한 차량의 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 유턴",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:6098": {
+  "score": 0,
+  "case_no": "80나1724",
+  "reason": "오토바이 동승자",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:6443": {
+  "score": 1,
+  "case_no": "82도3071",
+  "reason": "신호 교차로 직진 vs 신호 무시 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:1497": {
+  "score": 2,
+  "case_no": "2002다38767",
+  "reason": "신호 준수 차량 신뢰원칙과 신호 바뀐 직후 예외",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "신호 교차로 우회전 차량 책임, 쟁점 다름",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:640": {
+  "score": 0,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 경합(절차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:5211": {
+  "score": 1,
+  "case_no": "99다30428",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:665": {
+  "score": 1,
+  "case_no": "2011노2629",
+  "reason": "교차로 차량 간 충돌, 신호위반 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:653": {
+  "score": 1,
+  "case_no": "2009고단1947",
+  "reason": "교차로 택시 충돌, 적색 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 출발 차량 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:474": {
+  "score": 1,
+  "case_no": "98도1854",
+  "reason": "좌회전 vs 직진",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:330": {
+  "score": 2,
+  "case_no": "94다8693",
+  "reason": "진행신호 받고 출발한 차량과 신호 무시 진입 차량, 주의의무 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:1063": {
+  "score": 0,
+  "case_no": "91다14291",
+  "reason": "주차 트럭 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:150": {
+  "score": 0,
+  "case_no": "87다카2096",
+  "reason": "오토바이 동승자",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:752": {
+  "score": 0,
+  "case_no": "92도1137",
+  "reason": "비포장도로 교행",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:6098": {
+  "score": 0,
+  "case_no": "80나1724",
+  "reason": "오토바이 동승자",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "교차로 회전 차량 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 택시 충돌, 신호 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:474": {
+  "score": 1,
+  "case_no": "98도1854",
+  "reason": "넓은 도로 직진 vs 접속도로 진입 차량, 신호 있음",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:1315": {
+  "score": 0,
+  "case_no": "2021고단2651",
+  "reason": "진로변경 금지 표지",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:290": {
+  "score": 1,
+  "case_no": "91도1746",
+  "reason": "회전 차량과 직진 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:1401": {
+  "score": 1,
+  "case_no": "2004고정1480",
+  "reason": "교차로 택시 충돌, 증거 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 택시 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:5211": {
+  "score": 1,
+  "case_no": "99다30428",
+  "reason": "교차로 택시 충돌, 신호 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:5061": {
+  "score": 2,
+  "case_no": "95다11832",
+  "reason": "신호 없는 교차로에 우선권대로 진입한 승합차와 버스 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:513": {
+  "score": 0,
+  "case_no": "92나150",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:361": {
+  "score": 1,
+  "case_no": "94다31259",
+  "reason": "교차로 버스 vs 승합차, 신호 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:1411": {
+  "score": 1,
+  "case_no": "2006고정4418",
+  "reason": "교차로 진입 시 주의의무(긴급자동차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:3": {
+  "score": 1,
+  "case_no": "84도1493",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:400": {
+  "score": 0,
+  "case_no": "96도2461",
+  "reason": "항소심 증거조사 절차",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:1184": {
+  "score": 1,
+  "case_no": "2019도3225",
+  "reason": "사고 후 조치 없이 이탈, 교차로 사고는 아님",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:66": {
+  "score": 0,
+  "case_no": "87도1332",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:5088": {
+  "score": 1,
+  "case_no": "95도1200",
+  "reason": "도주차량 기소, 과실·인과관계 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:161": {
+  "score": 1,
+  "case_no": "89도1774",
+  "reason": "교차로 직진 차량 간 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 형사 사건",
+  "by": "team",
+  "review": "done"
+ },
+ "G35:5061": {
+  "score": 1,
+  "case_no": "95다11832",
+  "reason": "교차로 직진 차량 간 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호 해석",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:560": {
+  "score": 2,
+  "case_no": "92도2579",
+  "reason": "녹색 신호 직진 차량의 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:640": {
+  "score": 0,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 경합(절차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "택시 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:506": {
+  "score": 0,
+  "case_no": "90노1137",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:161": {
+  "score": 2,
+  "case_no": "89도1774",
+  "reason": "녹색 신호 직진 차량과 신호 무시 차량, 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:665": {
+  "score": 1,
+  "case_no": "2011노2629",
+  "reason": "택시 신호위반 사고(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G36:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:1487": {
+  "score": 0,
+  "case_no": "2001도2939",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 신호위반 단서",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:5061": {
+  "score": 1,
+  "case_no": "95다11832",
+  "reason": "교차로 통행 우선",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반 해당 여부",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:5152": {
+  "score": 1,
+  "case_no": "97다14392",
+  "reason": "교차로 통행 우선",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:330": {
+  "score": 2,
+  "case_no": "94다8693",
+  "reason": "신호가 바뀔 무렵 출발·진입하는 차량의 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:746": {
+  "score": 1,
+  "case_no": "2015고정263",
+  "reason": "교차로 회전 차량 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:467": {
+  "score": 2,
+  "case_no": "98다14252, 14269",
+  "reason": "신호 바뀔 무렵 교차로 진입 오토바이와 출발 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호 해석",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:540": {
+  "score": 1,
+  "case_no": "92도934",
+  "reason": "교차로 오토바이 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:1497": {
+  "score": 2,
+  "case_no": "2002다38767",
+  "reason": "신호 준수 차량의 신뢰원칙과 신호 바뀐 직후 예외",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호위반 좌회전 vs 직진, 직진 차량 쪽 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:5206": {
+  "score": 0,
+  "case_no": "98다3139",
+  "reason": "터널 가변차로",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:290": {
+  "score": 0,
+  "case_no": "91도1746",
+  "reason": "우회전 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:5061": {
+  "score": 1,
+  "case_no": "95다11832",
+  "reason": "교차로 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:3": {
+  "score": 1,
+  "case_no": "84도1493",
+  "reason": "신호위반 좌회전 vs 직진, 직진 차량 쪽 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "특례법 신호위반 책임(비보호 좌회전)",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호위반 책임 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:1401": {
+  "score": 1,
+  "case_no": "2004고정1480",
+  "reason": "교차로 택시 사고, 신호위반 다툼",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:653": {
+  "score": 1,
+  "case_no": "2009고단1947",
+  "reason": "교차로 택시 사고, 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G40:5211": {
+  "score": 1,
+  "case_no": "99다30428",
+  "reason": "신호 준수 차량 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:1400": {
+  "score": 0,
+  "case_no": "2003가단100307",
+  "reason": "불법주차 트럭 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:3": {
+  "score": 1,
+  "case_no": "84도1493",
+  "reason": "좌회전 vs 직진, 직진 차량 쪽 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:290": {
+  "score": 1,
+  "case_no": "91도1746",
+  "reason": "회전 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 택시 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "교차로 택시 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:474": {
+  "score": 2,
+  "case_no": "98도1854",
+  "reason": "금지된 좌회전 차량과 직진 차량 충돌, 직진 차량 과속",
+  "by": "team",
+  "review": "done"
+ },
+ "G41:400": {
+  "score": 1,
+  "case_no": "96도2461",
+  "reason": "좌회전 신호위반 기소",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "특례법 신호위반 책임(비보호 좌회전)",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호위반 책임 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 적색 신호와 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:652": {
+  "score": 1,
+  "case_no": "2008고단6383",
+  "reason": "신호 삼거리 우회전 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:317": {
+  "score": 1,
+  "case_no": "94도1199",
+  "reason": "교차로 신호기 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:650": {
+  "score": 2,
+  "case_no": "2010노2883",
+  "reason": "적색 신호 우회전 차량의 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:1411": {
+  "score": 2,
+  "case_no": "2006고정4418",
+  "reason": "긴급자동차가 신호를 위반해 교차로에 진입할 때의 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "특례법 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:663": {
+  "score": 1,
+  "case_no": "2011도17117",
+  "reason": "택시 신호위반 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:640": {
+  "score": 1,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 사유",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "신호위반 책임 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:1401": {
+  "score": 1,
+  "case_no": "2004고정1480",
+  "reason": "교차로 택시 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G43:653": {
+  "score": 1,
+  "case_no": "2009고단1947",
+  "reason": "교차로 택시 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:560": {
+  "score": 2,
+  "case_no": "92도2579",
+  "reason": "녹색 신호 직진 차량의 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "우회전 차량과 신호 따른 차량 충돌, 우회전 차량 쪽 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:400": {
+  "score": 0,
+  "case_no": "96도2461",
+  "reason": "항소심 증거조사 절차",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:3": {
+  "score": 2,
+  "case_no": "84도1493",
+  "reason": "녹색 신호 직진 차량의 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "좌회전 신호 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:364": {
+  "score": 1,
+  "case_no": "95다29369",
+  "reason": "신호 바뀔 무렵 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:1066": {
+  "score": 0,
+  "case_no": "91다9572",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:418": {
+  "score": 0,
+  "case_no": "96다15374",
+  "reason": "미성년자 감독의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:330": {
+  "score": 1,
+  "case_no": "94다8693",
+  "reason": "신호 교차로 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "교차로 회전 차량 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:641": {
+  "score": 1,
+  "case_no": "2009도8222",
+  "reason": "교차로 신호의 뜻",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:1339": {
+  "score": 1,
+  "case_no": "2024도16742",
+  "reason": "교차로 신호위반 해당 여부",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:710": {
+  "score": 1,
+  "case_no": "2014도3235",
+  "reason": "교차로 신호위반 해당 여부(유턴)",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:651": {
+  "score": 1,
+  "case_no": "2009노1873",
+  "reason": "교차로 신호위반 해당 여부(횡단보도)",
+  "by": "team",
+  "review": "done"
+ },
+ "G46:773": {
+  "score": 1,
+  "case_no": "2001다56980",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:560": {
+  "score": 1,
+  "case_no": "92도2579",
+  "reason": "신호위반 회전 차량 vs 직진, 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:710": {
+  "score": 2,
+  "case_no": "2014도3235",
+  "reason": "신호에 어긋난 교차로 유턴의 신호위반 해당",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:161": {
+  "score": 1,
+  "case_no": "89도1774",
+  "reason": "녹색 직진 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:1523": {
+  "score": 2,
+  "case_no": "2004도5848",
+  "reason": "삼색 신호기 교차로에서 유턴이 허용되지 않음",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:1266": {
+  "score": 1,
+  "case_no": "2019고단2677",
+  "reason": "자전거 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:383": {
+  "score": 0,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:5321": {
+  "score": 1,
+  "case_no": "2009나23282",
+  "reason": "자전거 사고, 자전거 도로",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:1339": {
+  "score": 1,
+  "case_no": "2024도16742",
+  "reason": "교차로 우회전 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:651": {
+  "score": 0,
+  "case_no": "2009노1873",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:400": {
+  "score": 0,
+  "case_no": "96도2461",
+  "reason": "항소심 증거조사 절차",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:400": {
+  "score": 1,
+  "case_no": "96도2461",
+  "reason": "신호위반 여부 다툼과 증거",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:640": {
+  "score": 0,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 경합(절차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:5061": {
+  "score": 1,
+  "case_no": "95다11832",
+  "reason": "교차로 버스 vs 승합차, 신호 없음",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:1100": {
+  "score": 0,
+  "case_no": "97다43086",
+  "reason": "보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:3": {
+  "score": 1,
+  "case_no": "84도1493",
+  "reason": "신호 교차로 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:5152": {
+  "score": 1,
+  "case_no": "97다14392",
+  "reason": "교차로 버스 vs 승합차, 신호 없음",
+  "by": "team",
+  "review": "done"
+ },
+ "G49:5361": {
+  "score": 0,
+  "case_no": "2010도7009",
+  "reason": "안전운전의무 일반론",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "좌회전 신호 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:5866": {
+  "score": 1,
+  "case_no": "2018노4177",
+  "reason": "교차로 택시 사고와 수리비",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:640": {
+  "score": 0,
+  "case_no": "2011도3630",
+  "reason": "특례법 단서 경합(절차)",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:1401": {
+  "score": 1,
+  "case_no": "2004고정1480",
+  "reason": "좌회전 vs 직진 택시, 증거 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:317": {
+  "score": 1,
+  "case_no": "94도1199",
+  "reason": "교차로 신호기 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:1521": {
+  "score": 1,
+  "case_no": "2004다29934",
+  "reason": "신호 교차로 회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G01:1063": {
+  "score": 0,
+  "case_no": "91다14291",
+  "reason": "주차 트럭 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:1320": {
+  "score": 1,
+  "case_no": "2023노1354",
+  "reason": "금지 구역 유턴 vs 오토바이, 비접촉 사고와 조치 쟁점",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:1204": {
+  "score": 1,
+  "case_no": "2022다225910",
+  "reason": "유턴 표지 하자, 국가배상",
+  "by": "team",
+  "review": "done"
+ },
+ "G02:743": {
+  "score": 2,
+  "case_no": "2016노186",
+  "reason": "상시 유턴구역 유턴 중 직진 오토바이 충돌(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:6306": {
+  "score": 0,
+  "case_no": "86나411",
+  "reason": "운행지배",
+  "by": "team",
+  "review": "done"
+ },
+ "G04:341": {
+  "score": 2,
+  "case_no": "94도1442",
+  "reason": "좁은 도로 선진입 차와 넓은 도로 오토바이, 양보의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:383": {
+  "score": 1,
+  "case_no": "96도690",
+  "reason": "비보호 좌회전 신호위반 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G05:1414": {
+  "score": 0,
+  "case_no": "98나1249",
+  "reason": "무면허 면책약관",
+  "by": "team",
+  "review": "done"
+ },
+ "G07:655": {
+  "score": 2,
+  "case_no": "2010노3070",
+  "reason": "적색 신호 우회전 차량의 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G08:777": {
+  "score": 2,
+  "case_no": "95도3093",
+  "reason": "적색 신호에 좌회전·유턴한 경우 신호위반 해당",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "회전 차량 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G09:47": {
+  "score": 1,
+  "case_no": "86도1802",
+  "reason": "우회전 버스 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G10:66": {
+  "score": 1,
+  "case_no": "87도1332",
+  "reason": "정지 차량 뒤에서 나온 보행자에 대한 운전자 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G12:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "특례법 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G13:47": {
+  "score": 1,
+  "case_no": "86도1802",
+  "reason": "버스 교차로 사고(형사)",
+  "by": "team",
+  "review": "done"
+ },
+ "G17:5847": {
+  "score": 1,
+  "case_no": "91다11551",
+  "reason": "점멸 교차로 통행 우선",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1236": {
+  "score": 0,
+  "case_no": "87나4806",
+  "reason": "호의동승 감액",
+  "by": "team",
+  "review": "done"
+ },
+ "G18:1556": {
+  "score": 2,
+  "case_no": "84도185",
+  "reason": "신호 없는 교차로 선진입 차량의 우선통행권",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1063": {
+  "score": 0,
+  "case_no": "91다14291",
+  "reason": "주차 트럭 추돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G19:1320": {
+  "score": 1,
+  "case_no": "2023노1354",
+  "reason": "금지 구역 유턴 vs 오토바이, 비접촉",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:516": {
+  "score": 1,
+  "case_no": "95노1878",
+  "reason": "점멸 신호(가변차선)",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:5866": {
+  "score": 2,
+  "case_no": "2018노4177",
+  "reason": "황색 점멸 교차로에서 서행·확인 없이 진입한 택시",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:361": {
+  "score": 1,
+  "case_no": "94다31259",
+  "reason": "교차로 신호 다툼",
+  "by": "team",
+  "review": "done"
+ },
+ "G20:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 출발",
+  "by": "team",
+  "review": "done"
+ },
+ "G22:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "교차로 오토바이 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:1110": {
+  "score": 0,
+  "case_no": "2019노1470",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G23:1497": {
+  "score": 1,
+  "case_no": "2002다38767",
+  "reason": "교차로 좌회전 차량, 신호 있음",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G24:3": {
+  "score": 2,
+  "case_no": "84도1493",
+  "reason": "녹색 직진 차량의 신뢰원칙, 신호위반 좌회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:1497": {
+  "score": 1,
+  "case_no": "2002다38767",
+  "reason": "교차로 오토바이 충돌, 신호 있음",
+  "by": "team",
+  "review": "done"
+ },
+ "G25:352": {
+  "score": 0,
+  "case_no": "95도512",
+  "reason": "중앙선 침범",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1234": {
+  "score": 1,
+  "case_no": "2020나2039267",
+  "reason": "유턴 보조표지 지자체 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G26:1320": {
+  "score": 1,
+  "case_no": "2023노1354",
+  "reason": "금지 구역 유턴 vs 오토바이, 비접촉",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:347": {
+  "score": 0,
+  "case_no": "94다27281",
+  "reason": "감정 결과 증거",
+  "by": "team",
+  "review": "done"
+ },
+ "G27:529": {
+  "score": 1,
+  "case_no": "91다43459",
+  "reason": "트럭과 좌회전 오토바이 사망 사고 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:5872": {
+  "score": 0,
+  "case_no": "2016나37357",
+  "reason": "차량 간 구상금 분쟁",
+  "by": "team",
+  "review": "done"
+ },
+ "G28:1497": {
+  "score": 0,
+  "case_no": "2002다38767",
+  "reason": "차량 간 신뢰원칙",
+  "by": "team",
+  "review": "done"
+ },
+ "G29:651": {
+  "score": 1,
+  "case_no": "2009노1873",
+  "reason": "교차로 인접 횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G30:5855": {
+  "score": 0,
+  "case_no": "83다카644",
+  "reason": "오토바이 동승자",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:1314": {
+  "score": 2,
+  "case_no": "2018가단5153974",
+  "reason": "신호 없는 교차로 통행 우선과 과실",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:5209": {
+  "score": 2,
+  "case_no": "99다21264",
+  "reason": "신호 없는 교차로 양보의무와 과실비율",
+  "by": "team",
+  "review": "done"
+ },
+ "G31:540": {
+  "score": 2,
+  "case_no": "92도934",
+  "reason": "교차로 선진입 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:467": {
+  "score": 2,
+  "case_no": "98다14252, 14269",
+  "reason": "신호 따른 차량과 신호 무시 진입 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:957": {
+  "score": 1,
+  "case_no": "92다44442",
+  "reason": "교차로 좌회전 vs 오토바이 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G32:1306": {
+  "score": 1,
+  "case_no": "2024고합568",
+  "reason": "교차로 회전 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:1339": {
+  "score": 0,
+  "case_no": "2024도16742",
+  "reason": "횡단보도 우회전",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:1314": {
+  "score": 2,
+  "case_no": "2018가단5153974",
+  "reason": "신호 없는 교차로에서 넓은 도로 직진 차량과 좁은 도로 진입 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G33:641": {
+  "score": 0,
+  "case_no": "2009도8222",
+  "reason": "횡단보도 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G34:1100": {
+  "score": 0,
+  "case_no": "97다43086",
+  "reason": "보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:1445": {
+  "score": 0,
+  "case_no": "87노471",
+  "reason": "횡단보도 보행자",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:516": {
+  "score": 1,
+  "case_no": "95노1878",
+  "reason": "점멸 신호",
+  "by": "team",
+  "review": "done"
+ },
+ "G37:5866": {
+  "score": 1,
+  "case_no": "2018노4177",
+  "reason": "점멸 교차로 진입 주의의무",
+  "by": "team",
+  "review": "done"
+ },
+ "G38:5175": {
+  "score": 2,
+  "case_no": "97다47620",
+  "reason": "신호 바뀌자 출발한 차량과 신호 무시 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G39:5175": {
+  "score": 1,
+  "case_no": "97다47620",
+  "reason": "신호 교차로 좌회전 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:777": {
+  "score": 1,
+  "case_no": "95도3093",
+  "reason": "적색 신호 회전의 신호위반",
+  "by": "team",
+  "review": "done"
+ },
+ "G42:290": {
+  "score": 1,
+  "case_no": "91도1746",
+  "reason": "우회전 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G44:317": {
+  "score": 1,
+  "case_no": "94도1199",
+  "reason": "교차로 신호 지시 범위",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:957": {
+  "score": 1,
+  "case_no": "92다44442",
+  "reason": "좌회전 차량 vs 오토바이 과실상계",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:1497": {
+  "score": 2,
+  "case_no": "2002다38767",
+  "reason": "별도 신호 없는 쪽에서 좌회전한 트럭과 신호위반 직진 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G45:467": {
+  "score": 1,
+  "case_no": "98다14252, 14269",
+  "reason": "신호 교차로 좌회전 vs 오토바이",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:1521": {
+  "score": 2,
+  "case_no": "2004다29934",
+  "reason": "유턴 허용구역과 신호, 마주 오는 차량",
+  "by": "team",
+  "review": "done"
+ },
+ "G47:1306": {
+  "score": 2,
+  "case_no": "2024고합568",
+  "reason": "유턴 차량과 마주 오는 직진 차량 충돌",
+  "by": "team",
+  "review": "done"
+ },
+ "G48:652": {
+  "score": 1,
+  "case_no": "2008고단6383",
+  "reason": "신호 교차로 우회전 사고",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:654": {
+  "score": 1,
+  "case_no": "2010고단3073",
+  "reason": "교차로 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ },
+ "G50:642": {
+  "score": 1,
+  "case_no": "2011도3970",
+  "reason": "특례법 신호위반 책임",
+  "by": "team",
+  "review": "done"
+ }
+}
