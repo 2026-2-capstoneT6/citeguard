@@ -1,0 +1,303 @@
+
+<!-- 21 평가 방법 -->
+<section class="slide" data-crumb="결과" data-note="측정 방법입니다. 실제 판결문 50건을 골라, 그 사고를 겪은 사람이 물었을 말투로 질문을 다시 썼습니다. 그래서 질문마다 정답 판례가 정해져 있습니다. 저희 범위인 교차로 교통사고에 맞춰 신호 있는 교차로 39건, 신호 없는 교차로 10건, 횡단보도 1건이고, 민사 26건 형사 24건입니다. 이 시험지로 검색, 인용 검사, 이어지는 질문을 각각 쟀고, 댄 판례가 실제로 있는지는 법제처 판례 전체에서 조회했습니다.">
+  <h1>평가 방법 — 정답이 정해진 질문 50개</h1>
+  <div class="body" style="gap:50px">
+    <div class="f5 col jc" style="gap:14px">
+      <div class="nb pub">실제 판결문 50건 선정<small>교차로 교통사고 · 민사 26 · 형사 24</small></div>
+      <div class="ard">↓</div>
+      <div class="nb own">사고를 겪은 사람의 말투로 질문 작성<small>“신호등 없는 교차로에서 제가 먼저 들어갔는데 넓은 길에서 오던 차와 부딪혔어요…”</small></div>
+      <div class="ard">↓</div>
+      <div class="nb">질문마다 정답 판례가 정해짐<small>그 질문을 만든 원 판결</small></div>
+      <div class="ard">↓</div>
+      <div class="nb">같은 질문을 조건만 바꿔 반복 측정<small>모델 단독 / CiteGuard 적용, 검색 조건별, NLI 분류기별</small></div>
+    </div>
+    <div class="f5 col jc">
+      <table>
+        <tr><th class="l" style="width:34%">평가 자료</th><th style="width:20%">규모</th><th class="l">재는 것</th></tr>
+        <tr><td class="l">질문 (정답 판례 포함)</td><td>50문항</td><td class="l">검색, 답변의 인용</td></tr>
+        <tr><td class="l">인용 실존 시험</td><td>50건</td><td class="l">진짜 20 · 지어낸 번호 20 · 형식상 불가능한 번호 10</td></tr>
+        <tr><td class="l">내용 정합성 시험</td><td>40문장</td><td class="l">맞는 인용 20 · 뜻을 뒤집은 인용 20</td></tr>
+        <tr><td class="l">이어지는 질문</td><td>18건</td><td class="l">질문 6종 × 상담 3건</td></tr>
+        <tr><td class="l">실존 조회</td><td>—</td><td class="l">법제처 판례 전체 (DB 밖 판례 포함)</td></tr>
+      </table>
+      <div class="t22 mute lh" style="margin-top:16px">신호 있는 교차로 39 · 신호 없는 교차로 10 · 횡단보도 1</div>
+    </div>
+  </div>
+  <div class="src">자체 제작(2026.11~12) · ai/eval/</div>
+</section>
+
+<!-- 22 전후 -->
+<section class="slide" data-crumb="결과" data-note="가장 중요한 결과입니다. 같은 모델에게 같은 질문 50개를 물었습니다. 모델 혼자 답할 때는 판례 인용 151건 중 133건, 88%가 어디에도 없는 번호였습니다. 50개 답변 전부에 가짜가 들어 있었고, 질문에 맞는 정답 판례를 댄 답변은 하나도 없었습니다. 같은 모델에 CiteGuard를 붙이면 인용 135건이 전부 실제 판례이고, 정답 판례를 댄 답변이 35개가 됩니다. 모델은 그대로이고 달라진 것은 저희가 만든 부분뿐입니다.">
+  <h1>같은 모델, 같은 질문 50개 — CiteGuard 적용 전후</h1>
+  <div class="body" style="gap:50px">
+    <div class="f5 col jc" style="gap:26px">
+      <div><div class="row sb" style="margin-bottom:8px"><span class="t24 b">모델 단독</span><span class="t22 mute">판례 인용 151건</span></div><div id="sqA" style="line-height:0"></div></div>
+      <div><div class="row sb" style="margin-bottom:8px"><span class="t24 b">같은 모델 + CiteGuard</span><span class="t22 mute">판례 인용 135건</span></div><div id="sqB" style="line-height:0"></div></div>
+      <div class="row ctr g20 t20 mute"><span class="row ctr g8"><span class="sq" style="background:var(--red);margin:0"></span>존재하지 않는 번호</span><span class="row ctr g8"><span class="sq" style="background:var(--green);margin:0"></span>실제 판례</span><span>네모 하나 = 인용 1건</span></div>
+    </div>
+    <div class="f5 col jc">
+      <table>
+        <tr><th class="l"></th><th>모델 단독</th><th class="us">같은 모델 + CiteGuard</th></tr>
+        <tr><td class="l">판례 인용 수</td><td>151</td><td class="us">135</td></tr>
+        <tr><td class="l">존재하지 않는 번호</td><td class="bad b">133 (88.1%)</td><td class="us b">0</td></tr>
+        <tr><td class="l">가짜가 들어간 답변</td><td class="bad b">50 / 50</td><td class="us b">0 / 50</td></tr>
+        <tr><td class="l">정답 판례를 인용한 답변</td><td>0 / 50</td><td class="us b">35 / 50</td></tr>
+      </table>
+      <div class="t22 mute lh" style="margin-top:16px">모델: Qwen2.5-32B-Instruct (4비트 압축), 같은 서버·같은 설정.<br>실존 여부는 법제처 판례 전체에서 조회.</div>
+    </div>
+  </div>
+  <div class="cap">모델은 그대로이고, 달라진 것은 <b>검색·지시·검사</b>뿐입니다</div>
+  <div class="src">자체 측정(2026.12.11) · ai/eval/results/ablation_qwen_v2.json</div>
+</section>
+
+<!-- 23 결과 요약 -->
+<section class="slide" data-crumb="결과" data-note="결과를 한 표로 정리했습니다. 가짜 판례 인용은 88%에서 0%, 정답 판례 검색은 33개에서 49개, 정답이 1위로 나오는 경우는 13개에서 39개가 됐습니다. 번호 실존 판별은 50건 모두 맞았고, 뜻을 뒤집은 인용을 통과시키는 수는 10개에서 3개로, 맞는 인용을 맞다고 하는 수는 18개에서 20개가 됐습니다. 답변 시간은 26초에서 10초로 줄었고, 이어지는 질문 18건에서 없는 판례 인용은 없었습니다.">
+  <h1>결과 요약</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th class="l" style="width:34%">항목</th><th style="width:20%">처음</th><th class="us" style="width:20%">현재</th><th class="l">무엇을 바꿨나</th></tr>
+      <tr><td class="l">존재하지 않는 판례 인용 (같은 모델)</td><td>88.1%</td><td class="us b">0%</td><td class="l">검색 + 출처 지시 + Citation Gate</td></tr>
+      <tr><td class="l">정답 판례 검색 (상위 10건 / 1위)</td><td>33 / 13</td><td class="us b">49 / 39 <span class="mute" style="font-weight:400">(50문항)</span></td><td class="l">질의 구성 변경, Tag re-ranking, Cross-encoder</td></tr>
+      <tr><td class="l">인용 번호 실존 판별</td><td>—</td><td class="us b">50 / 50</td><td class="l">regex 추출 + DB 대조</td></tr>
+      <tr><td class="l">뜻을 뒤집은 인용 통과</td><td>10 / 20</td><td class="us b">3 / 20</td><td class="l">통과 기준 조정</td></tr>
+      <tr><td class="l">맞는 인용을 맞다고 함</td><td>18 / 20</td><td class="us b">20 / 20</td><td class="l">법률 문장 쌍으로 NLI 분류기 fine-tuning</td></tr>
+      <tr><td class="l">답변 시간 (첫 글자 / 전체)</td><td>— / 26초</td><td class="us b">1.1초 / 약 10초</td><td class="l">AWQ 4-bit quantization, streaming</td></tr>
+      <tr><td class="l">동시 사용</td><td>—</td><td class="us b">20명 모두 성공</td><td class="l">GPU 서버 직접 운영</td></tr>
+      <tr><td class="l">이어지는 질문의 없는 판례 인용</td><td>—</td><td class="us b">0건 <span class="mute" style="font-weight:400">(18건)</span></td><td class="l">Tool-calling harness + 출력 검사</td></tr>
+    </table>
+  </div>
+  <div class="src">자체 측정(2026.12.10~11) · 교차로 교통사고 질문 50개 기준</div>
+</section>
+
+<!-- 24 비교 -->
+<section class="slide" data-crumb="결과" data-note="기존 방법과 비교하면 이렇습니다. 범용 AI 채팅은 번호를 지어내거나 아예 주지 않습니다. 대법원 사건번호 확인 기능은 번호가 진짜인지는 알려 주지만 번호를 미리 알아야 하고, 내용이 답과 맞는지는 알려 주지 않습니다. 법관 설문에서 허위 인용의 65%는 번호는 진짜인데 내용이 바뀐 판례였습니다. CiteGuard는 상황으로 판례를 찾고, 번호와 내용을 둘 다 검사하고, 원문을 바로 옆에 보여 줍니다.">
+  <h1>기존 방법과 비교</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th class="l" style="width:26%"></th><th style="width:24%">범용 AI 채팅</th><th style="width:24%">대법원 사건번호 확인<br><span style="font-weight:400">(사법정보공개포털)</span></th><th class="us">CiteGuard</th></tr>
+      <tr><td class="l b">사고 상황으로 판례 찾기</td><td>△ <span class="mute t20">번호를 지어내거나 주지 않음</span></td><td>✕ <span class="mute t20">번호를 미리 알아야 함</span></td><td class="us">○</td></tr>
+      <tr><td class="l b">판례 번호의 실존 확인</td><td>✕</td><td>○</td><td class="us">○</td></tr>
+      <tr><td class="l b">답변과 판결 내용의 일치 검사</td><td>✕</td><td>✕</td><td class="us">○</td></tr>
+      <tr><td class="l b">판결 원문 바로 보기</td><td>✕</td><td>△ <span class="mute t20">따로 찾아야 함</span></td><td class="us">○</td></tr>
+      <tr><td class="l b">근거가 없을 때</td><td>✕ <span class="mute t20">그럴듯하게 답함</span></td><td>—</td><td class="us">“단정하기 어렵습니다”</td></tr>
+      <tr><td class="l b">다른 AI에서 도구로 사용</td><td>—</td><td>✕</td><td class="us">○ <span class="t20" style="font-weight:400">MCP</span></td></tr>
+    </table>
+  </div>
+  <div class="cap">법관 설문에서 허위 인용의 65.4%는 <b>번호는 진짜이고 내용이 바뀐 판례</b>였습니다</div>
+  <div class="src">사법정보공개포털 사건번호 확인 기능(2026.2~) 직접 조회 · 범용 AI 열은 자체 측정(2026.12.11)</div>
+</section>
+
+<!-- 26 역할 -->
+<section class="slide" data-crumb="결과" data-note="역할 분담입니다. 강제희김 팀원이 백엔드를 맡아 FastAPI 서버와 상담 생성 흐름, SSE streaming, 상담 기록 저장, 판례 조회와 피드백 API를 만들었고, 판례 데이터 수집과 전처리를 저와 함께 했습니다. 하동엽 팀원이 프론트엔드를 맡아 랜딩, 단계별 질문, 결과 화면 전체를 설계하고 만들었습니다. 출처 칩과 판례 상세 창, 도움말, 이어 묻기 같은 화면 기능이 모두 하동엽 팀원의 작업입니다. 저는 팀장으로 검색, Citation Gate, NLI 분류기, harness, 평가를 맡았습니다.">
+  <h1>역할 분담</h1>
+  <div class="body" style="gap:26px">
+    <div class="f1 col" style="border:1px solid var(--line);border-radius:10px;padding:28px 30px">
+      <div class="t32 b">강제희김</div><div class="t24 em b" style="margin-top:4px">Backend · Data</div>
+      <ul class="rl">
+        <li>FastAPI 서버 구조 설계, 상담 생성 흐름(orchestration) 구현</li>
+        <li>SSE streaming endpoint — 답변을 쓰는 대로 화면에 전달</li>
+        <li>DB schema 설계, 상담 기록 저장</li>
+        <li>판례 조회 API, 피드백 · 별점 API</li>
+        <li>오류 응답 처리, 프론트 실연동 대응, 단계별 질문 필드 반영</li>
+        <li>판례 데이터 수집 · 전처리</li>
+        <li>DB 환경 구성 문서화</li>
+      </ul>
+    </div>
+    <div class="f1 col" style="border:1px solid var(--line);border-radius:10px;padding:28px 30px">
+      <div class="t32 b">하동엽</div><div class="t24 em b" style="margin-top:4px">Frontend</div>
+      <ul class="rl">
+        <li>랜딩 · 단계별 질문 · 로딩 · 결과 화면 전체 설계와 구현 (React, TypeScript)</li>
+        <li>단계별 질문 — 분기 질문 구성, 자유 입력, 자동 넘김과 단축키, 입력 요약 패널</li>
+        <li>결과 화면 — 채팅형 UI, 판례 패널, 출처 칩과 판례 상세 창</li>
+        <li>검증되지 않은 판례 숨김 처리, 검증 등급 표시</li>
+        <li>이어 묻기 말풍선과 추천 질문 칩, 질문별 관련 판례</li>
+        <li>도움말 안내, 입력 정보 팝업, 답변 별점, 검색 · 질문 히스토리</li>
+        <li>SSE 연동</li>
+      </ul>
+    </div>
+    <div class="f1 col" style="border:1px solid var(--line);border-radius:10px;padding:28px 30px">
+      <div class="t32 b">최준화 <span class="mute" style="font-weight:400;font-size:24px">(팀장)</span></div><div class="t24 em b" style="margin-top:4px">AI · RAG</div>
+      <ul class="rl">
+        <li>판례 데이터 수집 · 전처리</li>
+        <li>Chunking, embedding</li>
+        <li>검색 — dense retrieval, tag re-ranking, Cross-encoder</li>
+        <li>Citation Gate, NLI 분류기 fine-tuning</li>
+        <li>Tool-calling harness, 출력 검사, MCP 서버</li>
+        <li>평가 자료 제작과 측정</li>
+        <li>모델 서버 운영</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">지도교수 이준우 · 외부 멘토 김현이</div>
+</section>
+
+<!-- 27 다음 단계 -->
+<section class="slide" data-crumb="결과" data-note="다음 단계입니다. 첫째, 검사 범위를 넓힙니다. 지금은 판례 번호가 붙은 문장을 중심으로 검사하는데, 번호가 붙지 않은 문장까지 모든 문장을 검사하는 것을 시험했습니다. 틀린 문장의 57%를 잡고 잘못된 경고는 8%였습니다. 둘째, 지금은 교차로 사고 판례 1,783건인데 다른 사고 유형으로 넓힙니다. 셋째, 평가 질문을 늘리고 실제 사용자 시험을 합니다. 넷째, 공개한 MCP 도구를 다른 서비스에서 쓰도록 합니다.">
+  <h1>다음 단계</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th style="width:8%"></th><th class="l" style="width:30%">할 일</th><th class="l" style="width:31%">현재</th><th class="l">계획</th></tr>
+      <tr><td>1</td><td class="l b">모든 문장 검사</td><td class="l">인용이 붙은 문장 중심으로 검사</td><td class="l">인용 없는 문장까지 확대. 시험에서 틀린 문장 57% 검출, 잘못된 경고 8%</td></tr>
+      <tr><td>2</td><td class="l b">사고 유형 확대</td><td class="l">교차로 사고 판례 1,783건</td><td class="l">같은 구조로 다른 유형의 판례 추가</td></tr>
+      <tr><td>3</td><td class="l b">평가 확대와 사용자 시험</td><td class="l">질문 50개, 자체 제작 · 검수</td><td class="l">질문 수 확대, 실제 사용자 대상 시험</td></tr>
+      <tr><td>4</td><td class="l b">검증 도구 확산</td><td class="l">MCP 서버로 공개</td><td class="l">다른 법률 AI 서비스가 답변 전에 호출하도록 연동</td></tr>
+    </table>
+  </div>
+  <div class="src">문장 검사 시험: 자체 측정(2026.12.11), 답변 문장 474개 기준</div>
+</section>
+
+<!-- 28 마무리 -->
+<section class="slide dark" data-raw="1" data-note="정리하겠습니다. 저희는 AI의 답을 믿으라고 하지 않습니다. 누구나 직접 확인할 수 있게 합니다. 감사합니다. 질문 받겠습니다.">
+  <img src="img/logo.png" class="abs" style="left:130px;top:230px;width:84px;filter:invert(1)">
+  <div class="abs" style="left:130px;top:360px">
+    <div style="font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.3">AI의 답을 믿으라고 하지 않습니다.<br><span style="color:#8FB0FF">누구나 직접 확인할 수 있게 합니다.</span></div>
+    <div style="font-size:30px;color:#A9B4CC;margin-top:40px">감사합니다</div>
+  </div>
+  <div class="abs" style="left:130px;bottom:64px;font-size:24px;color:#7B86A0">CiteGuard · 2026-2 캡스톤디자인 5분반 Team 6 · 최준화 · 강제희김 · 하동엽</div>
+</section>
+
+<!-- 29 출처 -->
+<section class="slide" data-crumb="부록" data-note="출처입니다.">
+  <h1>출처</h1>
+  <div class="body col" style="justify-content:space-around;font-size:22px;line-height:1.45">
+    <div>1. 법률신문, 「“허위 판결” “법원 기망”… ‘AI 소설’ 뿔난 판사들」, 2026.9.12 (서울동부지법 2026.6.12 판결문)</div>
+    <div>2. 법원행정처 ‘AI 허위 판례 등 인용’ 법관 설문(2026.10 조사, 2026.11.2 공개) — 법률신문·경향신문·아시아경제 보도(2026.11.2)</div>
+    <div>3. 아시아경제, 「변호사는 늘었는데 문턱은 그대로… 소액소송 81% ‘나홀로’」, 2026.9.22 (2025 사법연감)</div>
+    <div>4. 보험연구원(전용식), 「자동차보험 과실비율 분쟁 현황과 제도개선 방안」, 2026.6 — 관련 보도(2026.4.5)</div>
+    <div>5. P. Liu, D. Stammbach, P. Henderson, “Who Checks the Citations? Benchmarking Legal Hallucination Detection”, arXiv:2606.21155, 2026</div>
+    <div>6. “HalluHard: A Hard Multi-Turn Hallucination Benchmark”, arXiv:2602.01031, 2026</div>
+    <div>7. OpenAI, Astra for Law 발표 자료(2026.9, 자체 평가) — LawNext 보도(2026.11)</div>
+    <div>8. 대법원 사법정보공개포털 사건번호 확인 기능(2026.2~), 법제처 국가법령정보 판례·법령 조회</div>
+    <div>9. Meta Llama Guard, OpenAI Moderation API, Anthropic Constitutional Classifiers·Claude Code auto mode, Model Context Protocol 공개 문서</div>
+    <div>10. 공개 모델: BGE-M3, bge-reranker-v2-m3, Qwen2.5-32B-Instruct, mDeBERTa-v3</div>
+    <div>11. 그 밖의 수치, 실행 기록, 화면은 모두 Team 6 자체 측정·제작(2026.11.5~12.11)</div>
+  </div>
+  <div class="src">&nbsp;</div>
+</section>
+
+<!-- 부록 표지 -->
+<section class="slide dark" data-raw="1" data-note="여기부터는 부록입니다. 질문이 나오면 넘겨서 보여 드리겠습니다.">
+  <div class="abs" style="left:130px;top:380px"><div style="font-size:120px;font-weight:800;letter-spacing:-.03em">부록</div><div style="font-size:30px;color:#A9B4CC;margin-top:20px">검색 조건 전체 측정 · NLI 분류기 두 번째 eval set · 모델 실행 설정</div></div>
+</section>
+
+<!-- 부록: 검색 14조건 -->
+<section class="slide" data-crumb="부록" data-note="검색 조건 14가지 전체 측정표입니다.">
+  <h1>검색 조건 14가지 전체 측정 (50문항)</h1>
+  <div class="body" style="gap:30px">
+    <table class="sm" id="apx1"></table>
+    <table class="sm" id="apx2"></table>
+  </div>
+  <div class="src">자체 측정(2026.12.10) · ai/eval/results/exp_search_text_v1.json · “만든 문장” = 선택 항목으로 만든 질의 문장, “글 tag” = 사용자 글에서 뽑은 tag, “선택 tag” = 선택 항목에서 뽑은 tag</div>
+</section>
+
+<!-- 부록: 두 번째 eval set -->
+<section class="slide" data-crumb="부록" data-note="통과 기준 0.8은 첫 번째 eval set를 보고 고른 값이라, 따로 만든 두 번째 20쌍으로 다시 확인했습니다. 경향은 같습니다.">
+  <h1>NLI 분류기 — 두 번째 eval set로 재확인</h1>
+  <div class="body col jc" style="padding:0 80px">
+    <table>
+      <tr><th class="l" rowspan="2" style="width:34%">모델</th><th colspan="2">eval set A <span style="font-weight:400">(기준값을 고를 때 본 set)</span></th><th colspan="2" class="us">eval set B <span style="font-weight:400">(따로 만든 set)</span></th></tr>
+      <tr><th>맞는 인용 인정</th><th>뒤집은 인용 통과</th><th class="us">맞는 인용 인정</th><th class="us">뒤집은 인용 통과</th></tr>
+      <tr><td class="l">공개 모델 (기준 0.5)</td><td>18 / 20</td><td>9 ~ 10 / 20</td><td class="us">18 / 20</td><td class="us">10 / 20</td></tr>
+      <tr><td class="l">공개 모델 (기준 0.8)</td><td>17 / 20</td><td>3 / 20</td><td class="us">17 / 20</td><td class="us">5 / 20</td></tr>
+      <tr><td class="l b">fine-tuning (기준 0.8), seed 3개</td><td class="b">20 / 20 / 20</td><td class="b">1 / 3 / 3</td><td class="us b">19 / 20 / 20</td><td class="us b">3 / 3 / 4</td></tr>
+    </table>
+    <div class="t24 mute lh" style="margin-top:18px">Set A에 맞춰 고른 기준값이 set B에서도 같은 방향으로 작동합니다.</div>
+  </div>
+  <div class="src">자체 측정(2026.12.10) · ai/eval/results/nli_legal_v1.json</div>
+</section>
+
+<!-- 부록: 실행 설정 -->
+<section class="slide" data-crumb="부록" data-note="답변 모델 실행 설정입니다. AWQ는 활성값 분포를 보고 중요한 가중치를 보존하면서 4비트로 줄이는 quantization 방식입니다.">
+  <h1>답변 모델 실행 설정</h1>
+  <div class="body col jc" style="padding:0 60px;gap:26px">
+    <div class="tm2" style="font-size:23px">$ vllm serve <span class="y">Qwen/Qwen2.5-32B-Instruct-AWQ</span> --served-model-name qwen \
+      --max-model-len 16384 --gpu-memory-utilization 0.60 \
+      <span class="g">--enable-auto-tool-choice --tool-call-parser hermes</span>      <span class="c"># tool call</span></div>
+    <table>
+      <tr><th class="l" style="width:26%">항목</th><th>원본 (BF16)</th><th class="us">AWQ 4-bit quantization</th><th class="l">설명</th></tr>
+      <tr><td class="l b">생성 속도</td><td>22 tokens/s</td><td class="us b">66 tokens/s</td><td class="l">가중치를 16 → 4 bit로 줄여 메모리 대역폭 부담을 낮춤</td></tr>
+      <tr><td class="l b">답변 하나</td><td>약 26초</td><td class="us b">약 10초</td><td class="l">streaming(SSE)으로 첫 token 1.1초</td></tr>
+      <tr><td class="l b">동시 요청</td><td class="mute">—</td><td class="us b">5 · 10 · 20명 모두 성공</td><td class="l">vLLM의 continuous batching</td></tr>
+    </table>
+  </div>
+  <div class="src">자체 측정(2026.12.11) · AWQ: Activation-aware Weight Quantization</div>
+</section>
+
+<script>
+const all=[...document.querySelectorAll(".slide")];
+all.forEach((s,i)=>{
+  if(s.dataset.raw) return;
+  const h=s.querySelector("h1");const top=document.createElement("div");top.className="top";
+  top.innerHTML='<span class="crumb">'+(s.dataset.crumb||"")+'</span><span class="sep"></span>';
+  s.insertBefore(top,h);top.appendChild(h);
+  const pg=document.createElement("span");pg.className="pg";pg.textContent=i+1;top.appendChild(pg);
+  if(!s.querySelector(".src")){const d=document.createElement("div");d.className="src";d.innerHTML="&nbsp;";s.appendChild(d);}
+});
+let a="";for(let i=0;i<151;i++)a+='<span class="sq" style="background:'+(i<133?"#D93A3F":"#1F8A5B")+'"></span>';document.getElementById("sqA").innerHTML=a;
+let b="";for(let i=0;i<135;i++)b+='<span class="sq" style="background:#1F8A5B"></span>';document.getElementById("sqB").innerHTML=b;
+// 사용 기술
+const ST=[["react","React · TypeScript","화면"],["vite","Vite","화면 빌드"],["fastapi","FastAPI","서버 · streaming"],["postgresql","PostgreSQL + pgvector","판례 DB · vector 검색"],["huggingface","BGE-M3 · bge-reranker · mDeBERTa","검색 · re-ranking · NLI 분류기"],["pytorch","PyTorch · vLLM","NLI 분류기 fine-tuning · 모델 실행 (Qwen2.5-32B)"],["modelcontextprotocol","Model Context Protocol","도구 공개"],["nvidia","RTX PRO 6000 (96GB)","GPU 서버 · RunPod"]];
+document.getElementById("stack").innerHTML=ST.map(x=>'<div class="col ctr jc" style="border:1px solid var(--line);border-radius:10px;gap:18px;padding:20px"><img src="img/web/logo_'+x[0]+'.svg" style="height:110px;width:110px"><div class="t26 b" style="text-align:center">'+x[1]+'</div><div class="t22 mute">'+x[2]+'</div></div>').join("");
+// 과실비율 분쟁 그래프 (보험연구원 표 1)
+(function(){const D=[[2013,26093],[2014,30206],[2015,43480],[2016,52590],[2017,61401],[2018,75597],[2019,102456],[2020,104077],[2021,113804],[2022,120965],[2023,136225],[2024,156812]];
+ const S=document.getElementById("disp");let h='<line x1="60" y1="450" x2="1660" y2="450" stroke="#14171F" stroke-width="2"/>';
+ D.forEach((d,i)=>{const x=90+i*132,bh=d[1]/156812*380,hi=(i===1||i===11);h+='<rect x="'+x+'" y="'+(450-bh)+'" width="84" height="'+bh+'" fill="'+(hi?"#2F6BFF":"#C6CCD8")+'"/><text x="'+(x+42)+'" y="490" text-anchor="middle" font-size="24" fill="#5F6878">'+d[0]+'</text><text x="'+(x+42)+'" y="'+(450-bh-12)+'" text-anchor="middle" font-size="'+(hi?30:20)+'" font-weight="'+(hi?800:400)+'" fill="'+(hi?"#2F6BFF":"#98A0AE")+'">'+d[1].toLocaleString()+'</text>';});
+ S.innerHTML=h;})();
+
+// entailment 확률 분포 (공개 모델, 평가 40문장)
+(function(){const F=[0.62,0.82,0.84,0.86,0.94,0.95,0.95,0.96,0.96,0.96,0.97,0.98,0.98,0.99,0.99,0.99,1.0,1.0],D=[0.51,0.55,0.59,0.71,0.71,0.74,0.76,0.89,0.91,0.97];
+ const S=document.getElementById("thr");const X=v=>260+(v-0.4)/0.6*1340;let h="";
+ h+='<rect x="'+X(0.5)+'" y="40" width="'+(X(0.8)-X(0.5))+'" height="400" fill="#FDECEC"/><rect x="'+X(0.8)+'" y="40" width="'+(X(1.0)-X(0.8)+30)+'" height="400" fill="#EEF3FF"/>';
+ [0.4,0.5,0.6,0.7,0.8,0.9,1.0].forEach(v=>{h+='<line x1="'+X(v)+'" y1="440" x2="'+X(v)+'" y2="452" stroke="#14171F" stroke-width="2"/><text x="'+X(v)+'" y="486" text-anchor="middle" font-size="26" fill="#5F6878">'+v.toFixed(1)+'</text>';});
+ h+='<line x1="'+X(0.4)+'" y1="440" x2="'+(X(1.0)+30)+'" y2="440" stroke="#14171F" stroke-width="2"/><text x="'+X(0.7)+'" y="532" text-anchor="middle" font-size="24" fill="#5F6878">entailment 확률</text>';
+ [[0.5,"기준 0.5 (처음)","#98A0AE"],[0.8,"기준 0.8 (현재)","#2F6BFF"]].forEach(a=>{h+='<line x1="'+X(a[0])+'" y1="26" x2="'+X(a[0])+'" y2="440" stroke="'+a[2]+'" stroke-width="3" stroke-dasharray="10 7"/><text x="'+(X(a[0])+10)+'" y="30" font-size="24" font-weight="700" fill="'+a[2]+'">'+a[1]+'</text>';});
+ const row=(arr,y,c,lab,sub)=>{h+='<text x="20" y="'+(y-4)+'" font-size="28" font-weight="700" fill="#14171F">'+lab+'</text><text x="20" y="'+(y+28)+'" font-size="21" fill="#5F6878">'+sub+'</text>';const seen={};arr.forEach(v=>{const k=v.toFixed(2);seen[k]=(seen[k]||0)+1;h+='<circle cx="'+X(v)+'" cy="'+(y-(seen[k]-1)*30)+'" r="13" fill="'+c+'" fill-opacity=".85" stroke="#fff" stroke-width="2"/>';});};
+ row(F,190,"#1F8A5B","맞는 인용","20개 중 18개가 entailment");row(D,360,"#D93A3F","뒤집은 인용","20개 중 10개가 entailment");
+ h+='<text x="'+((X(0.5)+X(0.8))/2)+'" y="424" text-anchor="middle" font-size="22" fill="#D93A3F">이 구간의 7개가 걸러짐</text>';
+ S.innerHTML=h;})();
+// 부록: 검색 14조건
+(function(){const R=[["A","만든 문장 + 사용자 글 (처음)",13,26,33,0.391],["A","+ 선택 tag",17,33,40,0.481],["B","만든 문장만",2,7,16,0.108],["B","+ 선택 tag",3,15,21,0.163],["C","사용자 글만",21,37,47,0.565],["C","+ 글 tag",27,45,49,0.700],["C","+ 선택 tag",26,45,49,0.681],["C","+ 두 tag 합집합",26,45,49,0.681],["C","+ 글 tag + Cross-encoder",39,48,49,0.841],["C","+ 합집합 + Cross-encoder (현재)",39,48,49,0.841],["D","사용자 글 첫 문장만",15,30,37,0.427],["D","+ 글 tag",17,36,41,0.511],["D","+ 선택 tag",19,37,42,0.534],["D","+ 선택 tag + Cross-encoder",29,39,42,0.681]];
+ const head='<tr><th class="l">질의</th><th>1위</th><th>상위 5</th><th>상위 10</th><th>MRR</th></tr>';
+ const tr=x=>'<tr'+(x[1].includes("현재")?' class="now"':'')+'><td class="l">'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+x[5].toFixed(2)+'</td></tr>';
+ document.getElementById("apx1").innerHTML=head+R.slice(0,7).map(tr).join("");document.getElementById("apx2").innerHTML=head+R.slice(7).map(tr).join("");})();
+// 아키텍처 그림
+(function(){
+  const S=document.getElementById("arch");const NS="http://www.w3.org/2000/svg";
+  const K={own:["#EEF3FF","#2F6BFF","#1746C9",2],pub:["#F4F5F7","#9AA1AD","#3B4257",1.5],ext:["#fff","#2B303B","#14171F",1.5]};
+  let h='<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2B303B"/></marker></defs>';
+  const box=(x,y,w,hh,t,s,k,dash)=>{const c=K[k];h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="6" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="'+c[3]+'"'+(dash?' stroke-dasharray="7 5"':'')+'/>';
+    const ls=s?s.split("|"):[];const ty=y+hh/2-(ls.length*11)+ (ls.length?0:8);
+    h+='<text x="'+(x+w/2)+'" y="'+ty+'" text-anchor="middle" font-size="22" font-weight="600" fill="'+c[2]+'">'+t+'</text>';
+    ls.forEach((l,i)=>h+='<text x="'+(x+w/2)+'" y="'+(ty+26+i*22)+'" text-anchor="middle" font-size="17" fill="#5F6878">'+l+'</text>');};
+  const line=(pts,lab,lx,ly,both)=>{h+='<polyline points="'+pts+'" fill="none" stroke="#2B303B" stroke-width="1.6" marker-end="url(#ah)"'+(both?' marker-start="url(#ah)"':'')+'/>';if(lab)h+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="16" fill="#5F6878">'+lab+'</text>';};
+  const lab=(x,y,t)=>h+='<text x="'+x+'" y="'+y+'" font-size="19" font-weight="700" fill="#14171F">'+t+'</text>';
+  h+='<rect x="290" y="14" width="1170" height="672" rx="8" fill="none" stroke="#9AA1AD" stroke-width="1.5" stroke-dasharray="8 6"/><text x="306" y="42" font-size="18" font-weight="700" fill="#5F6878">GPU 서버 1대 (RTX PRO 6000 · 96GB)</text>';
+  box(20,250,210,100,"브라우저","React · 단계별 질문 · 채팅","own");
+  box(20,560,210,90,"다른 AI 앱·서비스","","ext",1);
+  box(330,240,240,120,"FastAPI 백엔드","REST · SSE streaming|상담 기록 저장","own");
+  box(330,560,240,90,"MCP 서버","/mcp · 도구 4개","own");
+  lab(640,68,"① 찾기");
+  box(640,80,180,96,"Bi-encoder","BGE-M3 embedding","pub"); box(850,80,210,96,"vector 검색","PostgreSQL + pgvector","pub"); box(1090,80,170,96,"Tag re-ranking","","own"); box(1290,80,140,96,"Cross-encoder","bge-reranker","pub");
+  lab(640,248,"② 답하기");
+  box(640,260,200,100,"prompt 구성","판례 5건 + 출처 규칙","own"); box(870,260,220,100,"답변 모델","Qwen2.5-32B · vLLM","pub"); box(1120,260,310,100,"Tool-calling harness · 출력 검사","search_cases · get_statute","own");
+  lab(640,438,"③ 검사");h+='<text x="760" y="438" font-size="18" fill="#5F6878">Citation Gate</text>';
+  box(640,450,200,100,"인용 추출","regex","own"); box(870,450,220,100,"1단계 · 실존 확인","판례·법령 DB 대조","own"); box(1120,450,310,100,"2단계 · NLI 분류기","mDeBERTa-v3 fine-tuning","own");
+  box(700,596,730,70,"판례 1,783건 · 조각 13,700개 · 법령 조문 1,081개  (직접 수집·정리)","","own");
+  box(1490,596,150,70,"법제처 API","","ext",1);
+  line("230,300 330,300","HTTP · SSE",280,290,1);
+  line("230,605 330,605","MCP",280,595,1);
+  line("570,280 605,280 605,128 640,128");
+  line("820,128 850,128");line("1060,128 1090,128");line("1260,128 1290,128");
+  line("1360,176 1360,210 740,210 740,260");
+  line("840,310 870,310");line("1090,310 1120,310",null,0,0,1);
+  line("1275,360 1275,400 740,400 740,450");
+  line("840,500 870,500");line("1090,500 1120,500");
+  line("640,520 450,520 450,360","검증 결과",520,512);
+  line("980,550 980,596",null,0,0,1);
+  line("570,620 700,620",null,0,0,1);
+  line("1490,631 1430,631","수집",1462,622);
+  S.innerHTML=h;
+})();
+</script>
+</body></html>

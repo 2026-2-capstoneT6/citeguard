@@ -1,0 +1,640 @@
+
+<!-- 아키텍처 -->
+<section class="slide" data-crumb="기술" data-note="여기부터는 어떻게 만들었는지입니다. 전체 구성입니다. 브라우저에서 질문이 들어오면 백엔드가 받아서 세 단계를 거칩니다. 찾기, 답하기, 검사. 회색은 공개된 모델이나 부품을 가져다 쓴 것이고, 파란색이 저희가 직접 설계하고 만든 부분입니다. 이 전체가 GPU 서버 한 대에서 돌아가고, 검증 기능은 MCP 서버로도 열어 두었습니다.">
+  <h1>System Architecture</h1>
+  <div class="body col" style="gap:8px">
+    <svg id="arch" viewBox="0 0 1660 700" style="width:100%;flex:1;min-height:0"></svg>
+    <div class="row ctr g16" style="flex:none;justify-content:flex-end"><div class="nb own" style="padding:6px 16px;font-size:19px">직접 설계·제작</div><div class="nb pub" style="padding:6px 16px;font-size:19px">공개 모델·부품</div></div>
+  </div>
+</section>
+
+<!-- 사용 기술 -->
+<section class="slide" data-crumb="기술" data-note="사용한 기술입니다. 화면은 React와 TypeScript, 서버는 FastAPI와 PostgreSQL에 vector 검색 확장을 붙였고, 검색과 검사에는 공개된 모델을, 답변에는 공개 언어 모델 Qwen을 GPU 서버에 직접 올려서 씁니다.">
+  <h1>사용 기술</h1>
+  <div class="body" style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:22px" id="stack"></div>
+</section>
+
+<!-- RAG 구조 -->
+<section class="slide" data-crumb="기술" data-note="방식을 한 문장으로 말하면 RAG, 검색 증강 생성에 검증 단계를 더한 것입니다. RAG는 모델의 기억에 맡기지 않고, 먼저 관련 문서를 검색해서 prompt에 넣어 주고 그 안에서만 답하게 하는 방식입니다. 저희는 검색기, re-ranking, 생성기 뒤에 Citation Gate라는 검증기를 붙였습니다. 검색기와 생성기는 공개 모델을 썼고, re-ranking의 tag 단계와 prompt, 검증기는 직접 만들었습니다.">
+  <h1>전체 방식 — RAG에 검증 단계를 더했습니다</h1>
+  <div class="body col jc" style="gap:34px">
+    <div class="row ctr" style="gap:12px">
+      <div class="nb f1" style="height:170px">질문<small>사고 상황 문장<br>+ 선택 항목</small></div><span class="ar">→</span>
+      <div class="nb pub" style="flex:1.3;height:170px">Retriever<small>Bi-encoder dense retrieval<br>BGE-M3 · pgvector</small></div><span class="ar">→</span>
+      <div class="nb own" style="flex:1.3;height:170px">Re-ranker<small>Metadata tag re-ranking<br>+ Cross-encoder</small></div><span class="ar">→</span>
+      <div class="nb pub" style="flex:1.3;height:170px">Generator<small>Qwen2.5-32B<br>prompt에 판례 5건</small></div><span class="ar">→</span>
+      <div class="nb own" style="flex:1.3;height:170px">Verifier<small>Citation Gate<br>regex · DB · NLI 분류기</small></div><span class="ar">→</span>
+      <div class="nb f1" style="height:170px">답변<small>출처 번호<br>+ 검증 등급</small></div>
+    </div>
+    <table>
+      <tr><th class="l" style="width:22%">용어</th><th class="l">뜻</th></tr>
+      <tr><td class="l b">RAG <span class="mute" style="font-weight:400">(Retrieval-Augmented Generation)</span></td><td class="l">모델의 기억 대신, 검색한 문서를 prompt에 넣어 그 안에서 답하게 하는 방식</td></tr>
+      <tr><td class="l b">Dense Retrieval</td><td class="l">문장을 vector(embedding)로 바꿔 vector 사이의 거리로 찾는 검색. 낱말이 달라도 뜻이 가까우면 찾음</td></tr>
+      <tr><td class="l b">Re-ranking</td><td class="l">1차로 넓게 찾은 후보를 더 정밀한 기준으로 다시 줄 세우는 단계</td></tr>
+      <tr><td class="l b">NLI <span class="mute" style="font-weight:400">(Natural Language Inference)</span></td><td class="l">두 문장의 관계를 entailment · neutral · contradiction으로 분류하는 과제. 인용 내용 검사에 사용</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 데이터 -->
+<section class="slide" data-crumb="기술" data-note="먼저 데이터입니다. 법제처 공개 API에서 교통사고 판례를 모으고, 교차로 사고 범위에 맞는 1,783건을 골랐습니다. 판결문 하나는 길기 때문에 판시사항, 판결요지, 이유로 나눠 13,700개 조각으로 만들고, 조각마다 숫자 vector로 바꿔 데이터베이스에 넣었습니다. 관련 법령 조문 1,081개도 함께 넣었습니다.">
+  <h1>데이터 — 판례를 직접 모아 조각으로 나눴습니다</h1>
+  <div class="body col jc" style="gap:40px">
+    <div class="row ctr" style="gap:14px">
+      <div class="nb dash f1" style="padding:26px 14px">법제처 Open API<small>판례 · 법령</small></div><span class="ar">→</span>
+      <div class="nb own f1" style="padding:26px 14px">수집 · 범위 선별<small>교차로 교통사고, 민사 + 형사</small></div><span class="ar">→</span>
+      <div class="nb own f1" style="padding:26px 14px">Chunking<small>판시사항 · 판결요지 · 이유 단위</small></div><span class="ar">→</span>
+      <div class="nb pub f1" style="padding:26px 14px">Embedding<small>BGE-M3, 1,024차원 vector</small></div><span class="ar">→</span>
+      <div class="nb pub f1" style="padding:26px 14px">PostgreSQL + pgvector</div>
+    </div>
+    <div class="row" style="gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)">
+      <div class="f1 col ctr" style="padding:30px 0"><div class="num em" style="font-size:96px">1,783</div><div class="t26 b" style="margin-top:12px">판례</div></div>
+      <div class="f1 col ctr" style="padding:30px 0;border-left:1px solid var(--line)"><div class="num em" style="font-size:96px">13,700</div><div class="t26 b" style="margin-top:12px">검색용 조각 (chunk)</div></div>
+      <div class="f1 col ctr" style="padding:30px 0;border-left:1px solid var(--line)"><div class="num em" style="font-size:96px">1,081</div><div class="t26 b" style="margin-top:12px">법령 조문</div></div>
+    </div>
+  </div>
+  <div class="src">자체 수집(2026.11) · ai/scripts/collect_cases.py, load_cases.py, embed_chunks.py</div>
+</section>
+
+<!-- 검색 과정 -->
+<section class="slide" data-crumb="기술 · 검색" data-note="찾기입니다. 사용자의 문장을 숫자로 바꿔서 판례 조각 13,700개와 비교합니다. 낱말이 달라도 뜻이 가까우면 찾아냅니다. 먼저 30건을 고르고, 저희가 만든 tag 단계에서 유턴, 오토바이처럼 상황이 맞는 판례를 위로 올리고, 상위 10건을 질문과 한 쌍씩 다시 비교해 5건을 모델에게 줍니다. 관련성이 너무 낮으면 억지로 답하지 않고 유사한 판례를 찾지 못했다고 말합니다.">
+  <h1>판례 검색 — Dense Retrieval과 2단계 re-ranking</h1>
+  <div class="body col jc" style="gap:0;padding:0 240px">
+    <div class="nb pub" style="flex-direction:row;justify-content:space-between;padding:18px 26px;font-size:28px"><span>판례 조각 전체</span><span>13,700개</span></div>
+    <div class="t22 mute" style="text-align:center;margin:10px 0">↓ Dense Retrieval — BGE-M3 embedding(1,024차원), cosine similarity 상위</div>
+    <div class="nb pub" style="flex-direction:row;justify-content:space-between;padding:18px 26px;font-size:28px;width:86%;margin:0 auto"><span>판례 단위로 묶은 후보</span><span>30건</span></div>
+    <div class="t22 em b" style="text-align:center;margin:10px 0">↓ Metadata tag re-ranking — 사고 유형 tag 8종이 많이 맞는 순 (유턴 · 좌회전 · 신호 없음 · 오토바이 등)</div>
+    <div class="nb own" style="flex-direction:row;justify-content:space-between;padding:18px 26px;font-size:28px;width:72%;margin:0 auto"><span>순위를 조정한 후보</span><span>30건</span></div>
+    <div class="t22 mute" style="text-align:center;margin:10px 0">↓ Cross-encoder re-ranking — 상위 10건을 질문과 한 쌍씩 비교 (bge-reranker-v2-m3)</div>
+    <div class="nb pub" style="flex-direction:row;justify-content:space-between;padding:18px 26px;font-size:28px;width:58%;margin:0 auto"><span>Cross-encoder 후보</span><span>10건</span></div>
+    <div class="t22 mute" style="text-align:center;margin:10px 0">↓ 최고 점수가 0.2 미만이면 “유사한 판례를 찾지 못했습니다”</div>
+    <div class="nb" style="flex-direction:row;justify-content:space-between;padding:18px 26px;font-size:28px;width:44%;margin:0 auto;background:var(--navy);color:#fff;border-color:var(--navy)"><span>답변 모델에 전달</span><span>5건</span></div>
+  </div>
+</section>
+
+<!-- bi vs cross -->
+<section class="slide" data-crumb="기술 · 검색" data-note="검색에 모델을 두 종류 씁니다. Bi-encoder는 질문과 문서를 따로따로 vector로 바꾼 뒤 거리만 비교합니다. 문서 vector를 미리 계산해 둘 수 있어서 13,700개를 한 번에 훑을 수 있지만, 두 문장을 직접 맞대 보지는 않아서 정밀도가 떨어집니다. Cross-encoder는 질문과 문서를 한 입력으로 붙여서 모델에 넣기 때문에 정밀하지만, 쌍마다 모델을 돌려야 해서 느립니다. 그래서 Bi-encoder로 넓게 30건을 고르고, Cross-encoder는 상위 10건에만 씁니다.">
+  <h1>Bi-encoder로 넓게 찾고, Cross-encoder로 정밀하게</h1>
+  <div class="body" style="gap:44px">
+    <div class="f1 col" style="border:1px solid var(--line);border-radius:10px;padding:30px 34px">
+      <div class="t32 b">Bi-encoder <span class="mute" style="font-weight:400;font-size:24px">— BGE-M3</span></div>
+      <div class="f1 col jc" style="gap:14px">
+        <div class="row ctr" style="gap:14px"><div class="nb f1">질문</div><span class="ar">→</span><div class="nb pub f1">encoder</div><span class="ar">→</span><div class="nb f1"><span class="mono">vector q</span><small>1,024차원</small></div></div>
+        <div class="row ctr" style="gap:14px"><div class="nb f1">판례 조각</div><span class="ar">→</span><div class="nb pub f1">encoder</div><span class="ar">→</span><div class="nb f1"><span class="mono">vector d</span><small>미리 계산해 DB에 저장</small></div></div>
+        <div class="nb" style="background:var(--navy);color:#fff;border-color:var(--navy)"><span class="mono">score = cos(q, d)</span></div>
+      </div>
+      <div class="t24 lh"><b class="ok">빠름</b> — 13,700개를 한 번에 비교<br><b class="bad">덜 정밀</b> — 두 문장을 직접 맞대 보지 않음</div>
+    </div>
+    <div class="f1 col" style="border:2px solid var(--blue);border-radius:10px;padding:30px 34px">
+      <div class="t32 b">Cross-encoder <span class="mute" style="font-weight:400;font-size:24px">— bge-reranker-v2-m3</span></div>
+      <div class="f1 col jc" style="gap:14px">
+        <div class="nb"><span class="mono">[CLS] 질문 [SEP] 판례 조각 [SEP]</span><small>두 문장을 한 입력으로 붙임</small></div>
+        <div class="ard">↓</div>
+        <div class="nb pub">encoder<small>모든 층에서 두 문장의 token이 서로를 참조 (attention)</small></div>
+        <div class="ard">↓</div>
+        <div class="nb" style="background:var(--navy);color:#fff;border-color:var(--navy)"><span class="mono">관련도 점수 0 ~ 1</span></div>
+      </div>
+      <div class="t24 lh"><b class="ok">정밀</b> — 정답이 1위인 질문 26 → 39개<br><b class="bad">느림</b> — 쌍마다 모델 실행 → 상위 10건에만</div>
+    </div>
+  </div>
+</section>
+
+<!-- 검색 결과 -->
+<section class="slide" data-crumb="기술 · 검색" data-note="A씨의 질문을 실제로 넣었을 때 나온 검색 결과입니다. 유턴 허용 구역에서 유턴하다 충돌한 사고, 적색 신호에서의 유턴이 신호위반인지를 다룬 판례가 나옵니다. 질문에는 중앙선이나 신호위반이라는 낱말이 없는데도 뜻으로 찾아낸 것입니다.">
+  <h1>실제 검색 결과 — A씨의 질문</h1>
+  <div class="body col jc" style="padding:0 120px">
+    <div class="term" style="font-size:26px">
+      <div class="hd" style="font-size:20px"><span>search_cases 실행 결과</span><span>시연 서버 · 2026.12.11</span></div>
+      <div class="bd" style="padding:24px 30px"><span class="c">질문</span>   밤에 사거리에서 유턴 표시가 있는 곳에서 유턴을 했는데,
+         맞은편에서 직진해 오던 오토바이와 부딪혔어요. 신호는 빨간불이었어요.
+
+<span class="k">1  2016도18941</span>   대법원 2017-01-25 · 형사
+     유턴이 허용되어 중앙선이 백색 점선으로 표시된 지점에서 유턴하다가
+     반대편 차량과 충돌한 사고가 중앙선 침범 사고인지 여부(소극)
+
+<span class="k">2  2015고정263</span>   대구지법 안동지원 2016-01-12 · 형사
+
+<span class="k">3  95도3093</span>      대법원 1996-05-31 · 형사
+     유턴 허용 표시가 없는 신호기가 설치된 교차로에서 적색 등화 시에
+     좌회전 또는 유턴한 행위가 신호위반에 해당하는지 여부(적극)</div>
+    </div>
+  </div>
+  <div class="src">시연 서버의 search_cases 도구가 실제로 돌려준 값(판시사항은 일부 줄임)</div>
+</section>
+
+<!-- 검색 문제 -->
+<section class="slide" data-crumb="기술 · 검색" data-note="검색은 처음부터 잘된 것이 아닙니다. 처음에는 사용자가 고른 항목으로 문장을 만들어 질문 앞에 붙였습니다. 도우려고 붙인 건데, 모든 질문이 비슷한 문장으로 시작하게 되어 오히려 검색을 흐리고 있었습니다. 그래서 사용자의 글로만 찾고, 고른 항목은 tag로만 쓰도록 바꿨습니다.">
+  <h1>발견한 문제 — 도우려고 붙인 문장이 검색을 흐렸습니다</h1>
+  <div class="body col jc" style="padding:0 160px;gap:18px">
+    <div><div class="lbl" style="margin-bottom:10px">처음 — 고른 항목을 문장으로 만들어 질문 앞에 붙임</div>
+      <div class="q" style="text-align:left;justify-content:flex-start;font-size:30px;padding:26px 32px"><span><span style="text-decoration:line-through;color:var(--red)">신호등 없는 교차로에서 좌회전 중인 승용차와 직진 중인 오토바이가 충돌한 교통사고의 과실 책임.</span> 제가 좌회전하다가 맞은편에서 오던 오토바이랑 부딪혔어요…</span></div></div>
+    <div class="ard" style="font-size:36px">↓</div>
+    <div><div class="lbl" style="margin-bottom:10px">현재 — 사용자의 글로 찾고, 고른 항목은 tag로만</div>
+      <div class="a" style="text-align:left;justify-content:flex-start;font-size:30px;font-weight:400;flex-direction:column;align-items:flex-start;padding:26px 32px"><span>제가 좌회전하다가 맞은편에서 오던 오토바이랑 부딪혔어요…</span><span class="b em" style="margin-top:12px">[좌회전] [신호 없음] [오토바이]</span></div></div>
+  </div>
+</section>
+
+<!-- 검색 측정 -->
+<section class="slide" data-crumb="기술 · 검색" data-note="조건을 하나씩 바꿔 가며 잰 결과입니다. 고른 항목으로 만든 문장만으로 찾으면 50개 중 16개밖에 못 찾습니다. 사용자의 글로만 찾으면 47개, tag를 더하면 49개, 여기에 re-ranking을 더하면 정답이 1위로 나오는 경우가 26개에서 39개로 늘었습니다. 맨 아래 줄이 지금 서비스에 적용된 방식입니다.">
+  <h1>검색 Ablation — 조건을 하나씩 바꿔 측정 (50문항)</h1>
+  <div class="body" style="gap:50px">
+    <div class="f6 col jc">
+      <table>
+        <tr><th class="l">검색 조건</th><th>1위</th><th>상위 5건</th><th>상위 10건</th><th>MRR</th></tr>
+        <tr><td class="l">만든 문장 + 사용자 글 <span class="mute">(처음)</span></td><td>13</td><td>26</td><td>33</td><td>0.39</td></tr>
+        <tr><td class="l">만든 문장만</td><td>2</td><td>7</td><td>16</td><td>0.11</td></tr>
+        <tr><td class="l">사용자 글만</td><td>21</td><td>37</td><td>47</td><td>0.57</td></tr>
+        <tr><td class="l">사용자 글 + tag</td><td>26</td><td>45</td><td>49</td><td>0.68</td></tr>
+        <tr class="now"><td class="l">사용자 글 + tag + Cross-encoder <span class="em">(현재)</span></td><td>39</td><td>48</td><td>49</td><td>0.84</td></tr>
+      </table>
+      <div class="t22 mute lh" style="margin-top:14px">MRR(Mean Reciprocal Rank): 정답 판례 순위의 역수 평균. 1이면 항상 1위</div>
+    </div>
+    <div class="f4 col">
+      <div class="lbl">상위 10건 안에 정답이 든 질문 수</div>
+      <div class="f1 row" style="align-items:flex-end;justify-content:space-around;border-bottom:2px solid var(--ink);margin-top:10px">
+        <div class="col ctr"><div class="num mute" style="font-size:52px;margin-bottom:10px">33</div><div style="width:130px;height:297px;background:#C6CCD8"></div></div>
+        <div class="col ctr"><div class="num" style="font-size:52px;margin-bottom:10px;color:#5A86FF">47</div><div style="width:130px;height:423px;background:#8FB0FF"></div></div>
+        <div class="col ctr"><div class="num em" style="font-size:64px;margin-bottom:10px">49</div><div style="width:130px;height:441px;background:var(--blue)"></div></div>
+      </div>
+      <div class="row" style="justify-content:space-around;margin-top:10px"><div class="t22 mute" style="width:130px;text-align:center">처음</div><div class="t22 mute" style="width:130px;text-align:center">글만</div><div class="t22 b" style="width:130px;text-align:center">현재</div></div>
+    </div>
+  </div>
+  <div class="src">자체 측정(2026.12.10) · 교차로 교통사고 질문 50개 · ai/eval/results/exp_search_text_v1.json</div>
+</section>
+
+<!-- prompt -->
+<section class="slide" data-crumb="기술 · 생성" data-note="생성 단계입니다. 검색한 판례 5건을 근거 문서로 prompt에 넣고, System prompt로 규칙을 줍니다. 근거 문서에 없는 판례는 기억하고 있어도 쓰지 말 것, 사건번호는 한 글자도 바꾸지 말 것, 관련이 없으면 억지로 연결하지 말 것, 과실비율을 숫자로 단정하지 말 것. 하지만 prompt는 부탁일 뿐이라 모델이 어길 수 있습니다. 그래서 뒤에 검증 단계가 필요합니다.">
+  <h1>생성 — System prompt로 근거 범위를 묶습니다</h1>
+  <div class="body col jc" style="padding:0 90px">
+    <div class="code" style="font-size:23px;font-family:'Pretendard'"><span class="c"># ai/src/prompt.py — SYSTEM (발췌)</span>
+당신은 교통사고 당사자에게 판례·법령 근거를 안내하는 1차 정보 도우미입니다. 법률 자문이 아닙니다.
+
+반드시 지킬 규칙
+<span class="k">1.</span> 아래 "근거 문서"에 실린 판례만 인용합니다. 근거 문서에 없는 판례·사건번호는 <span class="s">기억하고 있어도 절대 쓰지 않습니다.</span>
+<span class="k">2.</span> 판례를 인용할 때는 근거 문서의 사건번호를 <span class="s">한 글자도 바꾸지 않고</span> 그대로 적습니다.
+<span class="k">3.</span> 법령 조문은 근거 문서에 언급된 것만 인용하고, 법령명과 조문 번호를 정확히 적습니다.
+<span class="k">4.</span> 근거 문서가 사용자의 사고와 직접 관련이 없으면 억지로 연결하지 말고 "제공된 판례만으로는 확인하기 어렵다"고 말합니다.
+<span class="k">5.</span> <span class="s">과실비율을 숫자로 단정하지 않습니다.</span>
+<span class="k">6.</span> 판결요지·판시사항에 없는 내용을 판례의 결론인 것처럼 쓰지 않습니다.
+<span class="k">7.</span> 사건 종류(민사·형사)를 구분합니다. 서로 바꿔 말하지 않습니다.
+<span class="k">8.</span> 사용자가 입력하지 않은 사실은 단정하지 않고 "…에 따라 달라질 수 있다"고 말합니다.</div>
+  </div>
+  <div class="cap">prompt는 지시일 뿐 보장이 아닙니다. 그래서 <b>출력을 다시 검사하는 단계</b>가 필요합니다</div>
+  <div class="src">ai/src/prompt.py (발췌)</div>
+</section>
+
+<!-- Gate 흐름 -->
+<section class="slide" data-crumb="기술 · Citation Gate" data-note="검사하기, 저희가 Citation Gate라고 부르는 부분입니다. 먼저 답변에서 사건번호와 조문을 규칙으로 뽑아냅니다. 1단계, 그 번호가 판례 데이터베이스에 있는지 프로그램이 대조합니다. 모델에게 묻지 않습니다. 없으면 화면에 보여 주지 않습니다. 2단계, 그 문장이 판례의 판시사항, 판결요지와 맞는지를 별도의 NLI 분류기가 판정합니다. 판결문에 나온 두 유형에 하나씩 대응합니다.">
+  <h1>Citation Gate — 인용을 두 단계로 검사합니다</h1>
+  <div class="body col jc" style="padding:0 260px;gap:0">
+    <div class="nb pub" style="font-size:28px">답변 문장<small style="font-size:22px">“…주의의무는 없다: 99다30428”</small></div>
+    <div class="ard" style="margin:10px 0">↓</div>
+    <div class="nb own" style="font-size:28px">인용 추출<small style="font-size:22px">사건번호 · 법령 조문을 regex으로</small></div>
+    <div class="ard" style="margin:10px 0">↓</div>
+    <div class="row ctr g12"><div class="nb own f1" style="font-size:28px">1단계 · 실존 확인<small style="font-size:22px">판례 · 법령 DB와 대조 (모델에게 묻지 않음)</small></div><div class="col ctr" style="width:60px"><span class="yn bad">없음</span><span class="ar">→</span></div><div class="nb no" style="width:330px">화면에 표시하지 않음<small style="color:var(--red)">신뢰도 낮춤</small></div></div>
+    <div class="row" style="margin:8px 0"><div class="f1 col ctr"><span class="yn ok">있음</span><span class="ard">↓</span></div><div style="width:402px"></div></div>
+    <div class="row ctr g12"><div class="nb own f1" style="font-size:28px">2단계 · 내용 정합성<small style="font-size:22px">문장 ↔ 판결요지 · 이유 (NLI 분류기)</small></div><div class="col ctr" style="width:60px"><span class="yn mute">애매</span><span class="ar">→</span></div><div class="nb dash" style="width:330px">“부분 검증”<small>직접 확인하도록 안내</small></div></div>
+    <div class="row" style="margin:8px 0"><div class="f1 col ctr"><span class="yn ok">일치</span><span class="ard">↓</span></div><div style="width:402px"></div></div>
+    <div class="row"><div class="nb yes f1" style="font-size:28px">“검증 완료” 표시 + 판결 원문 연결</div><div style="width:402px"></div></div>
+  </div>
+  <div class="cap"><b>없는 판례는 1단계</b>, <b>내용이 바뀐 판례는 2단계</b>에서 걸러집니다</div>
+</section>
+
+<!-- Gate 응답 -->
+<section class="slide" data-crumb="기술 · Citation Gate" data-note="실제로 돌려 본 결과입니다. A씨가 받은 가짜 번호 하나와 진짜 판례 하나를 섞어서 저희 검증 주소에 보냈습니다. 가짜 번호 2015도9746은 확인 불가, 진짜 판례 99다30428은 실존 확인에 내용 일치로 나옵니다.">
+  <h1>실제 검증 결과 — 가짜와 진짜를 섞어 보냈습니다</h1>
+  <div class="body col jc" style="padding:0 140px">
+    <div class="term" style="font-size:26px">
+      <div class="hd" style="font-size:20px"><span>POST /api/verify</span><span>시연 서버 · 2026.12.11</span></div>
+      <div class="bd" style="padding:24px 30px"><span class="c">입력</span>   유턴 차량의 책임이 크다고 판단하였습니다: 2015도9746
+         신호등에 따라 교차로를 진행하는 차량 운전자에게 … 주의의무는 없다: 99다30428
+
+{ "인용_수": 3,  "실존_확인": 2,  "찾지_못함": 1,
+  "인용": [
+    { "인용": "<span class="k">2015도9746</span>",  "종류": "판례",
+      "실존": "<span class="r">확인 불가 (DB에 없는 번호)</span>" },
+    { "인용": "<span class="k">99다30428</span>",  "종류": "판례",
+      "실존": "<span class="g">실존 확인</span>",  "내용_일치": "<span class="g">일치</span>" },
+    { "인용": "<span class="k">도로교통법 제35조</span>",  "종류": "법령",  "실존": "<span class="g">실존 확인</span>" } ] }</div>
+    </div>
+  </div>
+  <div class="src">시연 서버가 실제로 돌려준 값(일부 항목 줄임)</div>
+</section>
+
+<!-- NLI 원리 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="2단계 검사에 쓰는 것은 NLI, 자연어 추론 분류기입니다. 전제와 가설 두 문장을 한 입력으로 붙여 encoder에 넣으면, 함의, 중립, 모순 세 클래스의 확률이 나옵니다. 저희는 전제에 판결요지를, 가설에 답변 문장을 넣습니다. entailment 확률이 기준을 넘으면 내용이 일치한다고 봅니다. 답을 쓰는 32B 모델과는 별개인, 2억 8천만 parameters짜리 작은 encoder 모델입니다.">
+  <h1>NLI 분류기 — 답변 문장이 판결에서 따라 나오는가</h1>
+  <div class="body col jc" style="gap:30px">
+    <div class="row ctr" style="gap:14px">
+      <div class="col g12" style="flex:2.2">
+        <div class="nb" style="text-align:left;align-items:flex-start"><span class="lbl" style="font-size:20px">Premise — 판결요지</span><span style="font-weight:400;font-size:23px">…진행신호에 따라 이미 교차로의 상당 부분을 직진하여 통과한 운전자에게 뒤늦게 교통신호를 무시하고 좌측에서 교차로에 진입, 좌회전하여 진행할 차량이 있을 것을 예상하여 사고발생을 미연에 방지할 주의의무가 있다고 할 수는 없다. <span class="mute">(82도3071)</span></span></div>
+        <div class="nb own" style="text-align:left;align-items:flex-start"><span class="lbl" style="font-size:20px;color:#4A66B8">Hypothesis — 답변 문장</span><span style="font-weight:400;font-size:23px">진행신호에 따라 이미 교차로의 상당 부분을 지나간 운전자에게, 뒤늦게 신호를 무시하고 좌측에서 들어와 좌회전할 차량까지 예상해 대비할 주의의무가 있다고 할 수 없다.</span></div>
+      </div>
+      <span class="ar">→</span>
+      <div class="nb pub" style="flex:1.2;height:230px">mDeBERTa-v3<small>encoder (2.8억 parameters)<br><span class="mono" style="font-size:16px">[CLS] premise [SEP] hypothesis</span></small></div>
+      <span class="ar">→</span>
+      <div class="col g8" style="flex:1.2">
+        <div class="nb yes" style="flex-direction:row;justify-content:space-between;padding:14px 22px"><span>Entailment</span><span class="mono">0.86</span></div>
+        <div class="nb" style="flex-direction:row;justify-content:space-between;padding:14px 22px;color:var(--gray);border-color:var(--line)"><span>Neutral</span><span class="mono">·</span></div>
+        <div class="nb" style="flex-direction:row;justify-content:space-between;padding:14px 22px;color:var(--gray);border-color:var(--line)"><span>Contradiction</span><span class="mono">·</span></div>
+      </div>
+    </div>
+    <table>
+      <tr><th class="l" style="width:11%">판례</th><th class="l">답변 문장 (hypothesis)</th><th style="width:14%">entailment 확률</th><th style="width:16%">판정</th></tr>
+      <tr><td class="l">82도3071</td><td class="l">…좌회전할 차량까지 예상해 대비할 주의의무가 <b>있다고 할 수 없다</b></td><td>0.858</td><td class="ok b">일치</td></tr>
+      <tr><td class="l">82도3071</td><td class="l">…좌회전할 차량까지 예상해 대비할 주의의무가 <b class="bad">있다</b> <span class="mute">(뜻을 뒤집음)</span></td><td>0.096</td><td class="bad b">contradiction → 차단</td></tr>
+      <tr><td class="l">2009도8222</td><td class="l">…그 신호기는 교차로 통행만 지시하고 횡단보도의 통행은 <b class="bad">지시하지 않는다</b> <span class="mute">(범위를 바꿈)</span></td><td class="bad b">0.975</td><td class="bad b">잘못 통과</td></tr>
+    </table>
+  </div>
+  <div class="src">공개 모델(MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7)을 그대로 썼을 때의 실제 점수 · ai/eval/results/fixtures_v2_nli.json</div>
+</section>
+
+<!-- 기준값 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="공개 모델을 그대로 썼을 때, 평가 문장 40개의 entailment 확률을 한 줄에 찍은 그림입니다. 위가 맞는 인용, 아래가 뜻을 뒤집은 인용 중 함의로 판정된 것입니다. 맞는 인용은 대부분 0.94 이상에 몰려 있고, 잘못 통과한 뒤집은 인용 10개 중 7개는 0.5에서 0.8 사이에 있습니다. 그래서 통과 기준을 0.5에서 0.8로 올렸고, 잘못 통과가 10개에서 3개로 줄었습니다. 대신 맞는 인용 하나가 0.62라서 걸리게 됩니다. 이 손해는 뒤의 fine-tuning으로 메웠습니다.">
+  <h1>통과 기준을 0.8로 정한 근거 — entailment 확률의 분포</h1>
+  <div class="body col jc" style="gap:14px"><svg id="thr" viewBox="0 0 1700 560" style="width:100%;flex:1;min-height:0"></svg></div>
+  <div class="cap">기준 0.5 → 0.8: 잘못 통과 <b>10 → 3</b>, 맞는 인용 인정 18 → 17. 줄어든 1개는 <b>fine-tuning으로 회복</b></div>
+  <div class="src">자체 측정 · 공개 모델, 평가 40문장(맞는 인용 20 · 뜻을 뒤집은 인용 20) · 점 하나가 문장 하나 · ai/eval/results/fixtures_v2_nli.json</div>
+</section>
+
+<!-- 유형별 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="어떤 왜곡에 약한지 유형별로 나눠 봤습니다. 부정어 하나를 바꾼 문장은 잘 잡는데, 조건, 적용 범위, 예외를 바꾼 문장은 9개 중 6개가 통과했습니다. 일상 문장으로 배운 모델이라 법률 문장의 조건과 범위 차이를 구분하지 못하는 겁니다. 그래서 이 유형을 겨냥한 문장 쌍 76개를 직접 써서 학습 데이터에 넣었습니다. fine-tuning 뒤에는 의무 뒤집기, 조건, 부정 유형이 세 번의 반복 모두 0개가 됐습니다. 적용 범위 유형은 아직 남아 있습니다.">
+  <h1>약점 분석 — 어떤 왜곡을 못 잡는가</h1>
+  <div class="body" style="gap:44px">
+    <div class="f6 col jc">
+      <table>
+        <tr><th class="l">왜곡 유형</th><th>문장 수</th><th>공개 모델<br>통과</th><th class="us">fine-tuning 후 통과<br><span style="font-weight:400">(seed 13 / 42 / 77)</span></th></tr>
+        <tr><td class="l">의무 뒤집기 <span class="mute t20">있다 ↔ 없다</span></td><td>4</td><td>1</td><td class="us b">0 / 0 / 0</td></tr>
+        <tr><td class="l">부정 <span class="mute t20">할 수 있다 ↔ 없다</span></td><td>5</td><td>1</td><td class="us b">0 / 0 / 0</td></tr>
+        <tr><td class="l">조건 바꾸기</td><td>5</td><td class="bad b">2</td><td class="us b">0 / 0 / 0</td></tr>
+        <tr><td class="l">예외 지우기</td><td>2</td><td class="bad b">2</td><td class="us b">0 / 0 / 1</td></tr>
+        <tr><td class="l">주체 바꾸기</td><td>2</td><td>1</td><td class="us b">0 / 1 / 1</td></tr>
+        <tr><td class="l">적용 범위 바꾸기</td><td>2</td><td class="bad b">2</td><td class="us">2 / 2 / 1</td></tr>
+        <tr><td class="l b">합계</td><td class="b">20</td><td class="b">9</td><td class="us b">2 / 3 / 3</td></tr>
+      </table>
+      <div class="t22 mute lh" style="margin-top:12px">통과 기준 0.5에서 측정 (기준의 효과와 학습의 효과를 나눠 보기 위해)</div>
+    </div>
+    <div class="f4 col jc" style="gap:14px">
+      <div class="lbl">약한 유형을 겨냥해 직접 쓴 학습 쌍 (76쌍 중)</div>
+      <div class="term" style="font-size:21px"><div class="bd"><span class="g">entailment</span>  보험에 가입했어도 기소할 수 있는 신호위반 운전은 그 신호위반이 사고의 직접적인 원인이 된 경우를 뜻한다.
+
+<span class="r">contradiction</span>  신호를 위반해 운전하던 중 사고가 났다면 신호위반이 사고의 직접 원인인지와 관계없이 기소할 수 있다.
+
+<span class="c">neutral</span>  피해 승용차의 운전자는 제한속도를 넘어 달리고 있었다.</div></div>
+    </div>
+  </div>
+  <div class="src">자체 측정(2026.12.10) · ai/eval/results/nli_legal_v1.json · 같은 측정을 seed 3개로 반복</div>
+</section>
+
+<!-- 검사 모델 데이터 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="2단계의 NLI 분류기는 직접 fine-tuning했습니다. 공개된 문장 판정 모델은 일상 문장으로 배운 것이라 법률 문장에 약했습니다. 그래서 실제 판결요지로 문장 쌍을 만들었습니다. 같은 판결요지에 대해 뜻이 맞는 문장, 뜻을 뒤집은 문장, 판결에 없는 문장을 만들었고, 부정, 조건, 주체, 범위, 예외를 바꾸는 방식으로 모순 문장을 썼습니다. 모두 709쌍입니다.">
+  <h1>학습 데이터 — 판결요지에서 문장 쌍을 만들었습니다</h1>
+  <div class="body col jc" style="padding:0 120px">
+    <div class="term" style="font-size:26px">
+      <div class="hd" style="font-size:20px"><span>학습 데이터 · 판례 94다25339</span><span>709쌍 중 3쌍</span></div>
+      <div class="bd" style="padding:24px 30px"><span class="c">판결요지</span>
+상해의 후유증이 어느 정도 지속될 것인가 하는 점은 의학적 판단에다 … 피해자의 연령, 교육 정도, 직업의 성질과 직업경력 등의 여러 사정을 모두 참작하여 경험법칙에 따라 결정되어야 한다.
+
+<span class="g">entailment</span>      후유장해 기간을 결정할 때는 의학적 판단뿐만 아니라 피해자의 직업이나 연령 등 제반 사정을 모두 반영해야 한다.
+
+<span class="r">contradiction</span>    상해 후유증의 지속 기간은 오직 의학적 판단만으로 결정하며 피해자의 연령이나 직업은 고려하지 않는다.
+
+<span class="c">neutral</span>        교통사고로 인한 후유장해는 사고 발생일로부터 6개월이 지난 시점에 확정된다.</div>
+    </div>
+  </div>
+  <div class="src">ai/eval/data/nli_legal_v0.jsonl · 바탕 모델 mDeBERTa-v3(2.8억 parameters) · RTX 4090에서 학습</div>
+</section>
+
+<!-- 학습 설정 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="fine-tuning 설정입니다. 다국어 NLI로 이미 학습된 mDeBERTa를 출발점으로, 판결요지에서 만든 문장 쌍 709개로 3 epochs 학습했습니다. 평가에 쓴 판례는 학습에서 뺐습니다. 결과가 우연이 아닌지 보려고 seed를 바꿔 세 번 반복했습니다. 학습에 쓰지 않은 dev set 정확도가 71%에서 83에서 90%로 올랐습니다. RTX 4090에서 세 번 반복 포함 153초가 걸렸습니다.">
+  <h1>Fine-tuning 설정과 반복 결과</h1>
+  <div class="body" style="gap:44px">
+    <div class="f5 col jc">
+      <table>
+        <tr><td class="l b" style="width:34%">바탕 모델</td><td class="l">mDeBERTa-v3-base, 다국어 NLI pre-trained <span class="mute">(2.79억 parameters)</span></td></tr>
+        <tr><td class="l b">학습 데이터</td><td class="l">판결요지 – 주장 쌍 709개 <span class="mute">(entailment · contradiction · neutral)</span><br>dev set 77개, 평가에 쓴 판례는 제외</td></tr>
+        <tr><td class="l b">입력</td><td class="l"><span class="mono" style="font-size:21px">[CLS] 판결요지 [SEP] 주장</span>, 최대 512 tokens</td></tr>
+        <tr><td class="l b">최적화</td><td class="l">AdamW, learning rate 2e-5, weight decay 0.01,<br>선형 감소 + warmup 10%, batch 16, 3 epochs</td></tr>
+        <tr><td class="l b">반복</td><td class="l">seed 3개 (13 · 42 · 77)</td></tr>
+        <tr><td class="l b">환경</td><td class="l">RTX 4090, 3회 반복과 평가 포함 153초</td></tr>
+      </table>
+    </div>
+    <div class="f5 col">
+      <div class="lbl">dev set 정확도 (학습에 쓰지 않은 77쌍, 3분류)</div>
+      <div class="f1 row" style="align-items:flex-end;justify-content:space-around;border-bottom:2px solid var(--ink);margin-top:10px">
+        <div class="col ctr"><div class="num mute" style="font-size:48px;margin-bottom:10px">71.4%</div><div style="width:120px;height:321px;background:#C6CCD8"></div></div>
+        <div class="col ctr"><div class="num em" style="font-size:48px;margin-bottom:10px">85.7%</div><div style="width:120px;height:386px;background:var(--blue)"></div></div>
+        <div class="col ctr"><div class="num em" style="font-size:48px;margin-bottom:10px">83.1%</div><div style="width:120px;height:374px;background:var(--blue)"></div></div>
+        <div class="col ctr"><div class="num em" style="font-size:48px;margin-bottom:10px">89.6%</div><div style="width:120px;height:403px;background:var(--blue)"></div></div>
+      </div>
+      <div class="row" style="justify-content:space-around;margin-top:10px"><div class="t22 mute" style="width:120px;text-align:center">학습 전</div><div class="t22 b" style="width:120px;text-align:center">seed 13</div><div class="t22 b" style="width:120px;text-align:center">seed 42</div><div class="t22 b" style="width:120px;text-align:center">seed 77</div></div>
+    </div>
+  </div>
+  <div class="src">자체 측정(2026.12.10) · ai/scripts/exp_nli_legal.py · ai/eval/results/nli_legal_v1.json</div>
+</section>
+
+<!-- 검사 모델 결과 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="학습에 쓰지 않은 판례로 만든 40문장으로 시험했습니다. 공개 모델은 뜻을 뒤집은 인용 20개 중 10개를 통과시켰습니다. 통과 기준을 0.8로 올리니 3개로 줄었지만, 맞는 인용을 맞다고 하는 수도 17개로 줄었습니다. 법률 문장으로 학습한 뒤에는 뒤집은 인용 통과는 3개 그대로이고, 맞는 인용 20개를 모두 맞다고 하고, 잘못된 경고도 없어졌습니다.">
+  <h1>NLI 분류기 측정 — 평가 40문장</h1>
+  <div class="body col jc" style="padding:0 80px">
+    <table>
+      <tr><th class="l">NLI 분류기</th><th>맞는 인용을 맞다고 함</th><th>뒤집은 인용을 통과시킴</th><th>잘못된 경고</th><th>정답</th></tr>
+      <tr><td class="l">공개 모델 (기준 0.5)</td><td>18 / 20</td><td class="bad b">10 / 20</td><td>1</td><td>28 / 40</td></tr>
+      <tr><td class="l">공개 모델 (기준 0.8)</td><td>17 / 20</td><td>3 / 20</td><td>1</td><td>34 / 40</td></tr>
+      <tr class="now"><td class="l">법률 문장 fine-tuning (기준 0.8) <span class="em">(현재)</span></td><td>20 / 20</td><td>3 / 20</td><td>0</td><td>37 / 40</td></tr>
+    </table>
+    <div class="t24 mute lh" style="margin-top:20px">평가 문장: 맞는 인용 20 + 뜻을 뒤집은 인용 20, 학습에 쓰지 않은 판례에서 작성</div>
+  </div>
+  <div class="cap">답을 쓰는 LLM과 별개인 <b>작은 encoder 모델</b>이라, 인용마다 돌려도 지연이 거의 없습니다</div>
+  <div class="src">자체 측정(2026.12.10~11) · 학습 709쌍, 개발 77쌍</div>
+</section>
+
+<!-- 후보 비교 -->
+<section class="slide" data-crumb="기술 · NLI 분류기" data-note="다른 선택지도 재 봤습니다. 먼저 일반 한국어 NLI 데이터인 KLUE-NLI 2만 5천 쌍으로 학습했더니, 일반 문장 정확도는 82에서 88%로 올랐지만 법률 문장 12건은 9건에서 8건으로 오히려 떨어졌습니다. 데이터 양보다 도메인이 맞아야 한다는 뜻입니다. 두 배 큰 XLM-R large도 같은 데이터로 fine-tuning해 봤는데, 조금 낫지만 차이가 크지 않았습니다. 인용마다 돌려야 하는 모델이라 작은 쪽을 골랐습니다.">
+  <h1>다른 선택지와의 비교</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th class="l" style="width:36%">모델과 학습</th><th>parameters</th><th>dev set 정확도</th><th>맞는 인용 인정<br><span style="font-weight:400">(20개)</span></th><th>뒤집은 인용 통과<br><span style="font-weight:400">(20개, 기준 0.8)</span></th></tr>
+      <tr><td class="l">mDeBERTa-v3-base, 학습 없음</td><td>2.8억</td><td>71.4%</td><td>17</td><td>3</td></tr>
+      <tr><td class="l">+ 일반 한국어 NLI (KLUE-NLI 2.5만 쌍)</td><td>2.8억</td><td class="mute">—</td><td colspan="2" class="bad b">법률 문장 12건 중 9 → 8건 (효과 없음)</td></tr>
+      <tr class="now"><td class="l">+ 법률 문장 쌍 709개 <span class="em">(현재)</span></td><td>2.8억</td><td>83.1 ~ 89.6%</td><td>20 / 20 / 20</td><td>1 / 3 / 3</td></tr>
+      <tr><td class="l">XLM-R large, 학습 없음</td><td>5.6억</td><td>74.0%</td><td>19</td><td>2</td></tr>
+      <tr><td class="l">XLM-R large + 법률 문장 쌍 709개</td><td>5.6억</td><td>85.7 ~ 89.6%</td><td>20 / 20 / 20</td><td>1 / 1 / 2</td></tr>
+    </table>
+    <div class="t24 mute lh" style="margin-top:18px">KLUE-NLI 학습 후 일반 한국어 정확도는 82.1 → 88.1%로 올랐지만 법률 문장에는 옮겨지지 않았습니다.</div>
+  </div>
+  <div class="cap">데이터의 양보다 <b>도메인이 맞는 데이터</b>가 효과가 있었고, 큰 모델의 이득은 작아 <b>작은 모델</b>을 골랐습니다</div>
+  <div class="src">자체 측정(2026.11.25, 12.10) · ai/eval/results/nli_train_v0.json, nli_legal_v1.json · 값 세 개는 seed 13 / 42 / 77</div>
+</section>
+
+<!-- harness 구조 -->
+<section class="slide" data-crumb="기술 · harness" data-note="이어지는 대화는 Tool-calling harness로 만들었습니다. ChatGPT나 Claude가 필요할 때 웹 검색을 스스로 꺼내 쓰는 것과 같은 방식, tool calling입니다. 모델에게 도구 두 개를 줬습니다. 판례 검색과 조문 조회입니다. 모델이 질문을 보고 도구가 필요하다고 판단하면 호출을 출력하고, 저희 프로그램인 harness가 그걸 실제로 실행해서 결과를 모델에게 돌려줍니다. 법적 판단을 묻는 질문이면 harness가 먼저 판례를 검색해서 넣어 줍니다.">
+  <h1>Tool-calling harness — 모델이 필요할 때 도구를 부릅니다</h1>
+  <div class="body col jc" style="gap:36px;padding:0 60px">
+    <div class="row ctr" style="gap:18px">
+      <div class="nb pub" style="width:300px;height:260px;font-size:30px">답변 모델<small style="font-size:22px">Qwen2.5-32B (vLLM)<br>평소에는 자유롭게 대화</small></div>
+      <div class="col f1 ctr" style="gap:40px">
+        <div class="col ctr"><span class="t24 b em">② tool call을 출력</span><span class="ar" style="font-size:44px">→</span></div>
+        <div class="col ctr"><span class="ar" style="font-size:44px">←</span><span class="t24 b ok">④ 실행 결과를 돌려줌</span></div>
+      </div>
+      <div class="nb own" style="width:360px;height:260px;font-size:30px">harness<small style="font-size:22px">직접 만든 프로그램<br>③ 호출을 실제로 실행<br>최대 3회 반복</small></div>
+      <span class="ar" style="font-size:44px">⇄</span>
+      <div class="col g16" style="width:330px"><div class="nb own" style="height:122px"><span class="mono">search_cases</span><small style="font-size:22px">판례 검색</small></div><div class="nb own" style="height:122px"><span class="mono">get_statute</span><small style="font-size:22px">조문 조회</small></div></div>
+    </div>
+    <div class="row" style="gap:18px">
+      <div class="nb f1" style="font-weight:400"><b>① 시작할 때</b>도구의 이름 · 설명 · 입력 형식을 모델에게 전달</div>
+      <div class="nb f1" style="font-weight:400"><b>법적 판단을 묻는 질문이면</b>harness가 먼저 판례를 검색해 넣어 줌</div>
+      <div class="nb f1" style="font-weight:400"><b>⑤ 나가기 전</b>출력 검사 (뒤에서 설명)</div>
+    </div>
+  </div>
+  <div class="cap">ChatGPT · Claude가 웹 검색을 꺼내 쓰는 것과 같은 방식 <b>(tool calling)</b>입니다</div>
+</section>
+
+<!-- harness 코드 -->
+<section class="slide" data-crumb="기술 · harness" data-note="실제 코드입니다. 도구는 이렇게 이름, 설명, 입력 형식으로 정의해서 모델에게 알려 줍니다. 모델은 이 설명을 읽고 언제 어떤 도구를 부를지 스스로 판단합니다.">
+  <h1>도구 정의 — 모델에게 알려 주는 내용</h1>
+  <div class="body col jc" style="padding:0 110px">
+    <div class="code" style="font-size:23px"><span class="c"># ai/src/agent.py</span>
+<span class="k">TOOLS</span> = [
+  {"type": "function", "function": {
+     "name": <span class="s">"search_cases"</span>,
+     "description": <span class="s ko">"교통사고 판례를 검색한다. 법적 판단에 근거가 필요할 때 부른다.
+                     판례 5건의 판시사항·판결요지를 돌려준다."</span>,
+     "parameters": {"type": "object", "required": ["query"], "properties": {
+        "query": {"type": "string", "description": <span class="s ko">"사고 상황의 핵심과 쟁점을 담은 한국어 검색 문장"</span>}}}}},
+  {"type": "function", "function": {
+     "name": <span class="s">"get_statute"</span>,
+     "description": <span class="s ko">"법령 조문 원문을 가져온다 (도로교통법, 교통사고처리 특례법, 민법 등)."</span>,
+     "parameters": {"type": "object", "required": ["law_name", "article"], "properties": {
+        "law_name": {"type": "string", "description": <span class="s ko">"법령 이름. 예: 도로교통법"</span>},
+        "article":  {"type": "string", "description": <span class="s ko">"조문. 예: 제25조"</span>}}}}},
+]</div>
+  </div>
+  <div class="src">ai/src/agent.py (발췌)</div>
+</section>
+
+<!-- harness 기록 -->
+<section class="slide" data-crumb="기술 · harness" data-note="실제 실행 기록입니다. 도로교통법 제25조가 뭐냐고 물으니 모델이 조문 조회를 불렀고, 감사합니다라는 인사에는 도구를 부르지 않고 1.2초 만에 답했습니다. 불리한 거냐는 걱정에는 harness가 먼저 판례를 검색했고, 근거 없는 줄 두 개를 판례를 붙여 고쳐 썼습니다.">
+  <h1>실제 실행 기록 — 질문에 따라 다르게 움직입니다</h1>
+  <div class="body col jc" style="padding:0 110px">
+    <div class="term" style="font-size:25px">
+      <div class="hd" style="font-size:20px"><span>이어지는 질문 실행 기록</span><span>2026.12.11</span></div>
+      <div class="bd" style="padding:22px 30px"><span class="c">사용자</span>   도로교통법 제25조가 정확히 뭐라고 되어 있나요?
+<span class="k">모델</span>     tool_call  get_statute(law_name="도로교통법", article="제25조")
+<span class="k">harness</span>   실행 → 조문 원문 반환
+<span class="k">모델</span>     “도로교통법 제25조는 교차로에서의 통행 방법을 규정하고 있습니다…”
+<span class="g">검사</span>     인용 1건(도로교통법 제25조) 실존 확인                          <span class="c">10.2초</span>
+
+<span class="c">사용자</span>   감사합니다, 이해됐어요.
+<span class="k">모델</span>     <span class="c">(tool call 없음)</span> 답변                                           <span class="c">1.2초</span>
+
+<span class="c">사용자</span>   그럼 제가 많이 불리한 건가요?
+<span class="k">harness</span>   법적 판단을 묻는 질문 → search_cases 먼저 실행
+<span class="k">모델</span>     “…단정하기는 어렵습니다. 유턴 허용 구역에서의 사고가 중앙선 침범
+         사고로 볼 수 없다는 판례가 있습니다(2016도18941)”
+<span class="g">검사</span>     근거 없는 줄 2개 → 판례를 붙여 고쳐 씀                        <span class="c">12.8초</span></div>
+    </div>
+  </div>
+  <div class="src">자체 측정(2026.12.11) · ai/eval/results/followup_agent_v4_linefix.json 에서 발췌</div>
+</section>
+
+<!-- 출력 검사 구조 -->
+<section class="slide" data-crumb="기술 · 출력 검사" data-note="그리고 답이 사용자에게 나가기 전에 한 번 더 검사합니다. 이 구조는 상용 AI 서비스에서 가져왔습니다. ChatGPT나 Claude 같은 서비스는 답을 쓰는 모델과 별도로 안전 분류기를 둡니다. 답을 쓰는 모델이 위험한 말을 하면 분류기가 막습니다. Claude Code의 자동 권한 분류기도 같은 구조입니다. 일하는 모델과 별도의 모델이 이 동작을 허용해도 되는지 판단합니다. 저희는 같은 구조로, 위험한 말 대신 근거 없는 법적 판단을 거릅니다.">
+  <h1>출력 검사 — 상용 AI의 안전 분류기와 같은 구조</h1>
+  <div class="body col jc" style="gap:60px;padding:0 20px">
+    <div>
+      <div class="t28 b" style="margin-bottom:14px">상용 AI 서비스 <span class="mute" style="font-weight:400;font-size:24px">— 안전 분류기, 권한 분류기</span></div>
+      <div class="row ctr" style="gap:14px">
+        <div class="nb pub f1" style="height:120px;font-size:27px">답을 쓰는 모델</div><span class="ar">→</span>
+        <div class="nb" style="flex:1.5;height:120px;font-size:27px">별도의 분류기<small style="font-size:21px">위험한 말 · 위험한 동작인가?</small></div><span class="ar">→</span>
+        <div class="nb" style="flex:1.5;height:120px;font-size:27px">걸리면 차단 · 중단</div><span class="ar">→</span>
+        <div class="nb f1" style="height:120px;font-size:27px">사용자</div>
+      </div>
+    </div>
+    <div>
+      <div class="t28 b em" style="margin-bottom:14px">CiteGuard <span class="mute" style="font-weight:400;font-size:24px">— 줄 단위 인용 검사</span></div>
+      <div class="row ctr" style="gap:14px">
+        <div class="nb pub f1" style="height:150px;font-size:27px">답변 모델</div><span class="ar">→</span>
+        <div class="nb own" style="flex:1.5;height:150px;font-size:27px">줄마다 검사<small style="font-size:21px">법적 판단인데 판례 · 조문이 없는가?<br>붙인 판례가 정말 그 내용인가?</small></div><span class="ar">→</span>
+        <div class="nb own" style="flex:1.5;height:150px;font-size:27px">그 줄만 판례를 찾아 고쳐 씀<small style="font-size:21px">안 되면 “확인된 판례만으로는<br>단정하기 어렵습니다”</small></div><span class="ar">→</span>
+        <div class="nb f1" style="height:150px;font-size:27px">사용자</div>
+      </div>
+    </div>
+  </div>
+  <div class="cap">공통 원리는 <b>일하는 모델과 검사하는 장치의 분리</b>입니다</div>
+</section>
+
+<!-- 줄 검사 코드 -->
+<section class="slide" data-crumb="기술 · 출력 검사" data-note="줄 단위 검사의 실제 코드입니다. 먼저 regex으로 법적 판단 표현을 잡습니다. 과실이 크다, 책임이 있다, 불리하다, 징역, 벌금, 몇 대 몇, 판례에 따르면 같은 표현입니다. 이런 표현이 있는데 그 줄에 사건번호도 조문도 없고, 단정하기 어렵다는 말도 없으면 근거 없는 줄로 봅니다. 걸린 줄만 판례를 붙여 고쳐 쓰게 하고, 붙인 판례가 정말 그 내용인지는 모델에게 한 단어로 다시 묻습니다.">
+  <h1>줄 단위 검사 — 근거 없는 법적 판단을 찾는 규칙</h1>
+  <div class="body col jc" style="padding:0 70px">
+    <div class="code" style="font-size:21px"><span class="c"># ai/src/agent.py — 인용 없이 나오면 안 되는 법적 판단 표현</span>
+<span class="k">_LEGAL</span> = re.compile(<span class="s ko">r"과실이\s*(더\s*)?(크|큽|많|인정|없)|책임이\s*(더\s*)?(있|없|인정|크|줄|가벼|무거)"</span>
+                    <span class="s ko">r"|(불리|유리)(한|하|할)|\d+\s*(%|퍼센트)|\d+\s*대\s*\d+|징역|벌금|처벌(을|이|받)"</span>
+                    <span class="s ko">r"|판례(는|에서는|상|에\s*따르면)|법원은|대법원은"</span>)
+<span class="k">_CASE_NO</span>     = re.compile(<span class="s ko">r"\d{2,4}\s*[가-힣]{1,3}\s*\d{2,7}"</span>)        <span class="c ko"># 사건번호</span>
+<span class="k">_STATUTE_REF</span> = re.compile(<span class="s ko">r"제\s*\d+\s*조"</span>)                           <span class="c ko"># 조문</span>
+<span class="k">_HEDGE</span>       = re.compile(<span class="s ko">r"단정하기 어렵|확인된 판례(만으로는|가 없)"</span>)
+
+<span class="k">def</span> _ungrounded(answer: str) -> list[str]:
+    <span class="c ko">"""법적 판단이 담겼는데 사건번호도 조문도 없는 줄."""</span>
+    out = []
+    <span class="k">for</span> ln <span class="k">in</span> answer.split("\n"):
+        t = ln.strip()
+        <span class="k">if</span> len(t) < 12 <span class="k">or not</span> _LEGAL.search(t):
+            <span class="k">continue</span>                                              <span class="c ko"># 법적 판단이 아닌 줄은 통과</span>
+        <span class="k">if</span> _CASE_NO.search(t) <span class="k">or</span> _STATUTE_REF.search(t) <span class="k">or</span> _HEDGE.search(t):
+            <span class="k">continue</span>                                              <span class="c ko"># 근거가 붙었거나 단정을 피한 줄은 통과</span>
+        out.append(t)                                             <span class="c ko"># → 판례를 붙여 고쳐 쓰게 함</span>
+    <span class="k">return</span> out</div>
+  </div>
+  <div class="src">ai/src/agent.py (regex은 일부 줄임)</div>
+</section>
+
+<!-- 대응표 -->
+<section class="slide" data-crumb="기술 · 출력 검사" data-note="표로 나란히 놓으면 이렇습니다. 상용 서비스는 위험한 내용과 허용되지 않은 동작을 거르고, 저희는 근거 없는 법적 판단을 거릅니다. 걸렸을 때 상용 서비스는 차단하지만, 저희는 그 줄만 판례를 찾아 고쳐 쓰게 하고, 그래도 근거가 없으면 단정하기 어렵다는 말로 바꿉니다.">
+  <h1>상용 AI의 검사 장치와 CiteGuard</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th class="l" style="width:17%"></th><th class="l" style="width:41%">상용 AI 서비스</th><th class="l us">CiteGuard</th></tr>
+      <tr><td class="l b">예</td><td class="l">Llama Guard, OpenAI Moderation,<br>Constitutional Classifiers, Claude Code 자동 권한 분류기</td><td class="l us">인용 강제 검사 + Citation Gate</td></tr>
+      <tr><td class="l b">거르는 것</td><td class="l">위험한 내용, 허용되지 않은 동작</td><td class="l us"><b>근거 없는 법적 판단</b></td></tr>
+      <tr><td class="l b">검사하는 주체</td><td class="l">답을 쓰는 모델과 분리된 분류 모델</td><td class="l us">regex 규칙 + 판례 DB + NLI 분류기 + LLM 재확인</td></tr>
+      <tr><td class="l b">걸렸을 때</td><td class="l">응답 차단, 동작 거부</td><td class="l us">그 줄만 고쳐 쓰기 → 안 되면 “단정하기 어렵습니다”</td></tr>
+    </table>
+  </div>
+  <div class="src">Meta Llama Guard · OpenAI Moderation API · Anthropic Constitutional Classifiers, Claude Code auto mode 공개 문서</div>
+</section>
+
+<!-- 18건 -->
+<section class="slide" data-crumb="기술 · harness" data-note="이어지는 질문 여섯 종류를 상담 세 건에 각각 물어 18건을 시험했습니다. 뜻풀이, 절차, 인사에는 도구를 부르지 않았고, 조문 질문에는 조문 조회를, 법적 판단과 걱정 질문에는 판례 검색을 썼습니다. 출력 검사에서 근거 없는 줄 10개가 걸렸는데 3개는 판례를 붙여 고쳤고 7개는 단정하기 어렵다는 말로 바꿨습니다. 18건 모두 오류가 없었고, 없는 판례를 인용한 경우도 없었습니다.">
+  <h1>이어지는 질문 18건 측정 (질문 6종 × 상담 3건)</h1>
+  <div class="body col jc">
+    <table>
+      <tr><th class="l" style="width:35%">질문</th><th style="width:17%">호출한 도구</th><th style="width:17%">답변 시간 (3건)</th><th class="l">출력 검사 결과</th></tr>
+      <tr><td class="l">상대방이 과속했다면 제 책임이 줄어드나요?</td><td><span class="mono">search_cases</span></td><td>6.7 · 8.5 · 9.5초</td><td class="l">근거 없는 줄 5개 → “단정하기 어렵습니다”</td></tr>
+      <tr><td class="l">그럼 제가 많이 불리한 건가요?</td><td><span class="mono">search_cases</span></td><td>12.8 · 12.8 · 9.3초</td><td class="l">3개는 판례를 붙여 고침, 2개는 “단정하기 어렵습니다”</td></tr>
+      <tr><td class="l">도로교통법 제25조가 뭐라고 되어 있나요?</td><td><span class="mono">get_statute</span></td><td>10.2 · 5.2 · 10.5초</td><td class="l">조문 인용, 실존 확인</td></tr>
+      <tr><td class="l">주의의무가 무슨 뜻인지 설명해 주세요</td><td class="mute">없음</td><td>4.2 · 3.3 · 5.4초</td><td class="l">판례 없이 뜻풀이</td></tr>
+      <tr><td class="l">보험사에는 뭐부터 말해야 하나요?</td><td class="mute">없음</td><td>7.9 · 6.6 · 6.8초</td><td class="l">판례 없이 절차 안내</td></tr>
+      <tr><td class="l">감사합니다, 이해됐어요</td><td class="mute">없음</td><td>1.2 · 1.0 · 1.0초</td><td class="l">인사</td></tr>
+    </table>
+  </div>
+  <div class="cap">18건 모두 오류 없음 · <b>존재하지 않는 판례 인용 0건</b></div>
+  <div class="src">자체 측정(2026.12.11) · ai/eval/results/followup_agent_v4_linefix.json</div>
+</section>
+
+<!-- MCP 개념 -->
+<section class="slide" data-crumb="기술 · MCP" data-note="이 검증 기능을 저희 서비스 안에만 두지 않았습니다. MCP 서버로 열어 두었습니다. MCP는 AI 앱에 외부 도구를 연결하는 공개 표준 규격입니다. 규격만 맞으면 어떤 AI 앱이든 저희 도구를 연결해서 쓸 수 있습니다. 다른 법률 AI 서비스가 자기 답변을 내보내기 전에 저희 검증 도구를 불러 쓸 수 있습니다.">
+  <h1>MCP 서버 — 검증 기능을 다른 AI의 도구로</h1>
+  <div class="body" style="gap:50px">
+    <div class="f1 fig" style="display:flex"><img src="img/web/mcp.png" style="object-fit:cover;object-position:left top;width:100%;height:100%"></div>
+    <div class="col jc" style="width:760px;flex:none;gap:30px">
+      <div class="t28 lh"><b>MCP</b> (Model Context Protocol)<br>AI 앱이 외부 도구를 연결하는 <b>공개 표준 규격</b></div>
+      <div class="row ctr" style="gap:12px">
+        <div class="col g12" style="width:300px"><div class="nb pub">MCP를 지원하는 AI 앱</div><div class="nb pub">다른 법률 AI 서비스</div><div class="nb pub">일반 프로그램<small>REST · /api/verify</small></div></div>
+        <div class="col ctr f1"><span class="b t22">MCP</span><span class="ar">⇄</span><span class="mono" style="font-size:20px">/mcp</span></div>
+        <div class="nb own" style="width:290px;height:210px">CiteGuard<br>MCP 서버<small>판례 1,783건 · 조문 1,081개<br>Citation Gate</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">modelcontextprotocol.io 화면(2026.12.11) · 자체 구현 backend/app/mcp_server.py</div>
+</section>
+
+<!-- MCP 응답 -->
+<section class="slide" data-crumb="기술 · MCP" data-note="도구는 네 가지입니다. 글 속 판례와 조문이 실제로 있는지 검증하는 verify_citations, 판례 검색, 판례 원문 조회, 조문 조회입니다. 오른쪽은 표준 규격대로 요청을 보냈을 때의 실제 응답입니다.">
+  <h1>공개한 도구 4개와 실제 응답</h1>
+  <div class="body" style="gap:44px">
+    <div class="f5 col jc">
+      <table>
+        <tr><th class="l">도구</th><th class="l">하는 일</th></tr>
+        <tr><td class="l" style="white-space:nowrap"><span class="mono" style="font-size:22px">verify_citations(text)</span></td><td class="l">글 속 판례 · 조문의 실존과 내용 일치 검사</td></tr>
+        <tr><td class="l" style="white-space:nowrap"><span class="mono" style="font-size:22px">search_cases(query)</span></td><td class="l">상황 문장으로 판례 검색</td></tr>
+        <tr><td class="l" style="white-space:nowrap"><span class="mono" style="font-size:22px">get_case(case_no)</span></td><td class="l">판시사항 · 판결요지 원문</td></tr>
+        <tr><td class="l" style="white-space:nowrap"><span class="mono" style="font-size:22px">get_statute(law, article)</span></td><td class="l">법령 조문 원문</td></tr>
+      </table>
+    </div>
+    <div class="f5 col jc">
+      <div class="term">
+        <div class="hd"><span>POST /mcp · tools/call</span><span>시연 서버 · 2026.12.11</span></div>
+        <div class="bd"><span class="c">요청</span>
+{ "jsonrpc": "2.0", "id": 1, "method": "<span class="k">tools/call</span>",
+  "params": { "name": "<span class="k">search_cases</span>",
+    "arguments": { "query": "밤에 사거리에서 유턴 표시가 있는
+      곳에서 유턴을 했는데, 맞은편에서 직진해 오던…" } } }
+
+<span class="c">응답</span>
+{ "jsonrpc": "2.0", "id": 1, "result": { "content": [
+  { "type": "text", "text": {
+      "사건번호": "<span class="k">2016도18941</span>", "법원": "대법원",
+      "선고일": "2017-01-25", "사건종류": "형사",
+      "판시사항": "…유턴이 허용되어 중앙선이 백색 점선으로
+        표시되어 있는 경우 … 중앙선 침범 사고인지 여부(소극)" } },
+  { "type": "text", "text": { "사건번호": "<span class="k">2015고정263</span>", … } },
+  { "type": "text", "text": { "사건번호": "<span class="k">95도3093</span>", … } } ] } }</div>
+      </div>
+    </div>
+  </div>
+  <div class="src">시연 서버의 실제 응답(줄임)</div>
+</section>
+
+<!-- 운영 -->
+<section class="slide" data-crumb="기술 · 운영" data-note="운영입니다. 답변 모델, 검색 모델, NLI 분류기를 모두 GPU 서버 한 대에 직접 올렸습니다. 서버에서 찍은 실제 상태입니다. 언어 모델이 59기가, 검색 모델과 NLI 분류기가 5.6기가를 쓰고 있습니다. 첫 글자는 1.1초, 답변 전체는 약 10초에 나오고, 20명이 동시에 물어도 모두 성공했습니다. 사용자의 사고 내용이 외부 AI 회사로 나가지 않습니다.">
+  <h1>운영 — 모델을 GPU 서버에 직접 올렸습니다</h1>
+  <div class="body" style="gap:44px">
+    <div class="f1 col jc"><div class="tm2">$ nvidia-smi
++-------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07    Driver Version: 595.112.07   CUDA Version: 13.2 |
+|-----------------------------------+------------------+------------------|
+| GPU  Name                         |     Memory-Usage | GPU-Util         |
+|===================================+==================+==================|
+|   0  <span class="y">NVIDIA RTX PRO 6000 Blackwell</span> | <span class="g">64592MiB</span> / 97887MiB |   0%         |
++-----------------------------------+------------------+------------------+
+| Processes:                                                   GPU Memory |
+|   12958   C   <span class="b">VLLM::EngineCore</span>          <span class="c"># 답변 모델 Qwen2.5-32B</span>     58958MiB |
+|   19050   C   <span class="b">/usr/bin/python3.12</span>       <span class="c"># retriever·reranker·NLI 모델  </span>       5620MiB |
++-------------------------------------------------------------------------+</div></div>
+    <div class="col jc" style="width:520px;flex:none">
+      <table>
+        <tr><td class="l">첫 글자까지</td><td class="b em t28">1.1초</td></tr>
+        <tr><td class="l">답변 전체</td><td class="b em t28">약 10초</td></tr>
+        <tr><td class="l">동시 20명</td><td class="b em t28">모두 성공</td></tr>
+        <tr><td class="l">외부 AI 호출</td><td class="b em t28">없음</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="src">시연 서버(2026.12.11) 실제 출력(열 일부 줄임, # 설명은 추가) · 자체 측정</div>
+</section>
+
+<!-- 문제 1 -->
+<section class="slide" data-crumb="기술 · 겪은 문제" data-note="만들면서 겪은 문제입니다. 공개 모델로 바꾸니 스무 번에 두 번꼴로 답이 중국어로 나왔습니다. 한국어로 답하라는 지시나 재시도로는 안 잡혔습니다. 그래서 출력을 줄 단위로 보다가 한자가 섞인 줄은 내보내지 않고, 같은 모델로 번역한 뒤 그 뒤를 이어 쓰게 했습니다. 50문항 모두 한국어가 됐습니다.">
+  <h1>겪은 문제 ① — 답변이 중국어로 나왔습니다</h1>
+  <div class="body col jc" style="padding:0 200px;gap:10px">
+    <div class="q" style="font-size:32px;padding:34px;display:block">공개 모델(Qwen)이 20문항 중 2문항을 중국어로 답함.<br>한국어 지시, 재시도로는 해결되지 않음</div>
+    <div class="ard em" style="font-size:40px;margin:10px 0">▼</div>
+    <div class="a" style="font-size:32px;padding:34px;display:block">한자가 섞인 줄은 내보내지 않고, 같은 모델로 번역한 뒤<br>그 뒤를 이어 쓰게 함 → <b>&nbsp;50문항 모두 한국어</b></div>
+  </div>
+  <div class="src">자체 측정(2026.12.11) · ai/src/llm.py</div>
+</section>
+
+<!-- 문제 2 -->
+<section class="slide" data-crumb="기술 · 겪은 문제" data-note="둘째, 답변에 26초가 걸렸습니다. 모델을 4비트로 압축해서 속도를 세 배로 올려 10초로 줄였고, 쓰는 대로 화면에 보내서 첫 글자는 1.1초에 나옵니다.">
+  <h1>겪은 문제 ② — 답변이 느렸습니다</h1>
+  <div class="body col jc" style="padding:0 200px;gap:10px">
+    <div class="q" style="font-size:32px;padding:34px;display:block">32B 모델 원본은 22 tokens/s, 답변 하나에 <b>&nbsp;26초</b></div>
+    <div class="ard em" style="font-size:40px;margin:10px 0">▼</div>
+    <div class="a" style="font-size:32px;padding:34px;display:block">AWQ 4-bit quantization(가중치를 16 → 4 bit로)로 66 tokens/s, <b>&nbsp;약 10초</b>.<br>streaming으로 첫 글자는 1.1초</div>
+  </div>
+  <div class="src">자체 측정(2026.12.11)</div>
+</section>
+
+<!-- 문제 3 -->
+<section class="slide" data-crumb="기술 · 겪은 문제" data-note="셋째, 지시문에 출처 표기 예시로 적어 둔 사건번호를 모델이 실제 인용처럼 그대로 베껴 썼습니다. 측정하다가 같은 번호가 34번 나오는 것을 보고 발견했습니다. 예시 번호를 지우고 형식의 틀만 보여 주도록 바꿨고, 다시 잰 결과에서는 없었습니다.">
+  <h1>겪은 문제 ③ — 지시문의 예시를 모델이 베꼈습니다</h1>
+  <div class="body col jc" style="padding:0 200px;gap:10px">
+    <div class="q" style="font-size:32px;padding:34px;display:block">출처 표기 예시로 적어 둔 사건번호를<br>모델이 실제 인용처럼 <b>&nbsp;34번</b> 사용 (측정 중 발견)</div>
+    <div class="ard em" style="font-size:40px;margin:10px 0">▼</div>
+    <div class="a" style="font-size:32px;padding:34px;display:block">예시 번호를 지우고 형식의 틀만 제시 → <b>&nbsp;재측정에서 0건</b></div>
+  </div>
+  <div class="src">자체 측정(2026.12.11)</div>
+</section>
