@@ -56,7 +56,7 @@ _NOT_A_CODE = {
 #   → 조문 위치를 먼저 찾고, 그 앞을 알려진 법령명 사전과 긴 것부터 대조한다.
 #   → 사전에 없으면 공백 없는 단일 토큰으로 폴백한다.
 _ARTICLE = re.compile(
-    r"제\s*(\d+(?:의\d+)?)\s*조"
+    r"제\s*(\d+)\s*조(?:\s*의\s*(\d+))?"          # 가지 조문은 '제5조의2' 순서다
     r"(?:\s*제\s*(\d+)\s*항)?"
     r"(?:\s*제\s*(\d+)\s*호)?"
 )
@@ -84,9 +84,11 @@ _KNOWN_SORTED = tuple(sorted(KNOWN_LAWS, key=len, reverse=True))
 
 def _law_before(text: str, end: int) -> tuple[str, int] | None:
     """`제N조` 바로 앞에서 법령명을 찾는다. (법령명, 시작위치) 또는 None."""
-    head = text[:end]
+    head = text[:end].rstrip()
+    if head.endswith(("」", "』")):      # 「자동차손해배상 보장법」 제3조 — 낫표 안의 법령명
+        head = head[:-1].rstrip()
     for name in _KNOWN_SORTED:
-        stripped = head.rstrip()
+        stripped = head
         if stripped.endswith(name):
             return name, len(stripped) - len(name)
     m = _LAW_TAIL.search(head)        # 사전에 없는 법령: 공백 없는 단일 토큰
@@ -115,7 +117,8 @@ def normalize_statute(law: str, article: str, para: str | None,
                       item: str | None) -> str:
     """`도로교통법제5조제1항` 형태. statutes.ref_key와 같은 규칙."""
     law = re.sub(r"\s+", "", law)
-    key = f"{law}제{article}조"
+    num, _, branch = str(article).partition("의")          # '5의2' → 제5조의2
+    key = f"{law}제{num}조" + (f"의{branch}" if branch else "")
     if para:
         key += f"제{para}항"
     if item:
@@ -158,8 +161,8 @@ def extract_statutes(text: str) -> list[dict]:
         if not found:
             continue                   # 법령명 없는 '제3조'는 앞 문장의 생략 인용
         law, law_start = found
-        article, para, item = m.groups()
-        ref_no = normalize_statute(law, article, para, item)
+        num, branch, para, item = m.groups()
+        ref_no = normalize_statute(law, num + (f"의{branch}" if branch else ""), para, item)
         if ref_no in seen:
             continue
         seen.add(ref_no)

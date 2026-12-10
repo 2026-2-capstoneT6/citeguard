@@ -2,21 +2,24 @@
 Citation Gate v1 — 1단계 실존 검증과 신뢰 등급 요약. 규칙은 docs/architecture.md, docs/api.md 기준.
 
   verification   verified_exists | not_found | unverifiable
-  consistency    v1 에서는 항상 not_checked (2단계 정합성은 Phase 3)
+  consistency    2단계 정합성 (consistency.py). CONSISTENCY_ENABLED=1 일 때만 판정하고, 아니면 not_checked.
+                 기본은 꺼 둔다. 사람 판정과 비교해 보정하기 전까지 서비스 화면에 판정을 내보내지 않기 위해서다.
 
 판정 원칙 (D-3)
   판례  코퍼스에 있으면 verified_exists. 없다고 환각이라 단정하지 않는다. 코퍼스는 교통사고 판례만 모아서
         답변이 인용하는 판례의 상당수가 코퍼스 밖에 있다(실측 66.6%). 그래서 형식상 존재할 수 없는
         번호(미래 연도, 일련번호 0 등)만 not_found 로 하고, 나머지는 unverifiable 로 둔다.
         `대법원 사법정보공개포털 허위사건번호 확인` 같은 외부 확인은 붙이지 않았다 (후속 과제).
-  법령  statutes 테이블이 비어 있어 DB 대조를 못 한다. 제공한 근거 판례의 참조조문 등에 실제로 나온
-        조문(in_context)이면 실존으로 보고, 아니면 unverifiable 로 둔다.
+  법령  statutes 테이블(도로교통법·교통사고처리 특례법·자동차손해배상 보장법 전체, 그 밖의 법령은 일부 조문)과
+        대조한다. 전체를 적재한 법령에 없는 조문 번호는 not_found. DB 에 없는 다른 법령은 제공한 근거 판례의
+        참조조문 등에 실제로 나온 조문(in_context)이면 실존으로 보고, 아니면 unverifiable 로 둔다.
 
 in_context 는 파이프라인이 근거 문서와 비교해 raw_citations 에 미리 넣어 준다.
 """
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import date
 
@@ -31,7 +34,7 @@ _CASE_PARTS = re.compile(r"^(\d{2,4})([가-힣]{1,3})(\d+)$")
 _STATUTE_PARTS = re.compile(r"^(.+?)(제\d+조(?:의\d+)?)(제\d+항)?(제\d+호)?$")
 
 _FIND = """
-SELECT case_no_norm,
+SELECT id, case_no_norm,
        regexp_replace(split_part(case_no, ',', 1), '[^0-9가-힣]', '', 'g') AS first_norm,
        case_no, court, decided_at, source_url
 FROM cases
@@ -65,10 +68,43 @@ def _lookup_cases(refs: set[str]) -> dict[str, tuple]:
         return found
     with psycopg.connect(get_dsn()) as conn, conn.cursor() as cur:
         cur.execute(_FIND, {"r": list(refs)})
-        for norm, first, case_no, court, decided_at, url in cur.fetchall():
-            row = (case_no, court, decided_at, url)
+        for case_id, norm, first, case_no, court, decided_at, url in cur.fetchall():
+            row = (case_no, court, decided_at, url, case_id)
             found.setdefault(norm, row)
             found.setdefault(first, row)
+    return found
+
+
+# 조문 전체를 적재한 법령. 이 법령에서 없는 조문 번호를 인용하면 형식상 존재할 수 없는 인용이다.
+# (그 밖의 법령은 필요한 조문만 적재해서 DB 에 없다고 환각이라 할 수 없다. ai/scripts/load_statutes.py)
+_COMPLETE_LAWS = ("도로교통법", "교통사고처리특례법", "자동차손해배상보장법")
+_TAIL = re.compile(r"제\d+호$|제\d+항$")
+
+
+def _candidates(ref_no: str) -> list[str]:
+    """도로교통법제25조제1항제2호 → [그대로, ...제1항, 도로교통법제25조]. 더 구체적인 것부터."""
+    out, cur = [ref_no], ref_no
+    while _TAIL.search(cur):
+        cur = _TAIL.sub("", cur)
+        out.append(cur)
+    return out
+
+
+def _lookup_statutes(refs: set[str]) -> dict[str, tuple]:
+    """ref_no → (law_name, article_no, paragraph_no, url, 찾은 key). 없으면 키가 없다."""
+    found: dict[str, tuple] = {}
+    if not refs:
+        return found
+    keys = sorted({k for r in refs for k in _candidates(r)})
+    with psycopg.connect(get_dsn()) as conn, conn.cursor() as cur:
+        cur.execute("SELECT ref_key, law_name, article_no, paragraph_no, source_url FROM statutes WHERE ref_key = ANY(%s)",
+                    (keys,))
+        rows = {r[0]: r for r in cur.fetchall()}
+    for r in refs:
+        for k in _candidates(r):
+            if k in rows:
+                found[r] = (*rows[k][1:], k)
+                break
     return found
 
 
@@ -80,28 +116,44 @@ def _statute_source(ref_no: str) -> dict:
     return {"law_name": law, "article_no": article + (para or "") + (item or ""), "url": None}
 
 
-def verify_citations(raw: list[dict]) -> tuple[list[dict], list[str]]:
-    """raw_citations → (검증 결과가 붙은 인용, 추가 flags). DB 오류가 나도 예외를 던지지 않는다."""
+def _consistency_enabled() -> bool:
+    return os.environ.get("CONSISTENCY_ENABLED", "0") == "1"
+
+
+def verify_citations(raw: list[dict], answer: str | None = None) -> tuple[list[dict], list[str]]:
+    """raw_citations → (검증 결과가 붙은 인용, 추가 flags). DB 오류가 나도 예외를 던지지 않는다.
+    answer 를 주고 CONSISTENCY_ENABLED=1 이면 실존이 확인된 판례 인용에 2단계 정합성을 붙인다."""
     flags: list[str] = []
     refs = {_norm(c["ref_no"]) for c in raw if c.get("ref_type") == "court_case"}
+    srefs = {c["ref_no"] for c in raw if c.get("ref_type") == "statute"}
     try:
         found = _lookup_cases(refs)
+        sfound = _lookup_statutes(srefs)
     except Exception:                                   # 검증이 일부 실패해도 답변은 유효하다 (api.md)
-        found, flags = {}, ["gate_partial_failure"]
+        found, sfound, flags = {}, {}, ["gate_partial_failure"]
 
     out = []
     for c in raw:
         in_context = bool(c.get("in_context", True))
         source = None
         if c.get("ref_type") == "statute":
-            verification = "verified_exists" if in_context else "unverifiable"
-            if verification == "verified_exists":
-                source = _statute_source(c["ref_no"])
+            hit = sfound.get(c["ref_no"])
+            if hit:                                       # 법령 DB 에 있는 조문
+                law, art, para, url, _ = hit
+                verification = "verified_exists"
+                source = {"law_name": law, "article_no": art + (para or ""), "url": url}
+            elif "gate_partial_failure" not in flags and c["ref_no"].startswith(_COMPLETE_LAWS):
+                verification = "not_found"                # 전체를 적재한 법령에 없는 조문 번호
+            else:
+                verification = "verified_exists" if in_context else "unverifiable"
+                if verification == "verified_exists":
+                    source = _statute_source(c["ref_no"])
         else:
             row = found.get(_norm(c["ref_no"]))
             if row:
                 verification = "verified_exists"
-                case_no, court, decided_at, url = row
+                case_no, court, decided_at, url, case_id = row
+                c = {**c, "_case_id": case_id}
                 source = {"case_no": case_no, "court": court,
                           "decided_at": decided_at.isoformat() if decided_at else None, "url": url}
             elif "gate_partial_failure" in flags:
@@ -113,6 +165,19 @@ def verify_citations(raw: list[dict]) -> tuple[list[dict], list[str]]:
         out.append({**c, "in_context": in_context, "verification": verification,
                     "consistency": "not_checked", "consistency_score": None,
                     "claim_text": None, "source": source})
+
+    if answer and _consistency_enabled():
+        targets = [c for c in out if c.get("_case_id") and c.get("char_offset") is not None]
+        try:
+            from .consistency import check
+            for c, r in zip(targets, check(answer, [{"case_id": c["_case_id"], "char_offset": c["char_offset"],
+                                                     "raw": c.get("raw", "")} for c in targets])):
+                c.update(consistency=r["consistency"], consistency_score=r["consistency_score"],
+                         claim_text=r["claim_text"])
+        except Exception:                               # 2단계가 실패해도 1단계 결과와 답변은 유효하다
+            flags.append("consistency_failed")
+    for c in out:
+        c.pop("_case_id", None)
     return out, flags
 
 

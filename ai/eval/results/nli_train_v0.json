@@ -1,0 +1,36 @@
+{
+ "run": "2026-11-25 RunPod RTX 4090 (secure, EU-RO-1, $0.89/h) 1대, 학습 2.6분 + 환경 준비",
+ "base": "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
+ "train": "KLUE-NLI train 24,998쌍 x 2 epoch, lr 1e-5, batch 32, fp32",
+ "klue_dev": {
+  "before": 0.8207,
+  "after": 0.8807,
+  "n": 3000
+ },
+ "legal_eval": {
+  "n": 12,
+  "note": "판결요지·판시사항을 읽고 직접 정답을 붙인 12건. 통계가 아니라 점검용",
+  "before": {
+   "acc": 0.75,
+   "wrong": [
+    "B5 entailment로 오판",
+    "C1 contradiction으로 오판",
+    "C2 contradiction으로 오판"
+   ]
+  },
+  "after": {
+   "acc": 0.667,
+   "wrong": [
+    "B3 neutral",
+    "B5 entailment",
+    "C1 contradiction",
+    "C2 neutral"
+   ]
+  }
+ },
+ "finding": "KLUE-NLI 학습으로 일반 한국어 정확도는 82.1->88.1%로 올랐지만 법률 문장 12건은 9건->8건으로 개선되지 않았다. 판결문의 부정 표현('의무는 없으나 ~해야 한다')과 뒤집은 주장은 일반 문장 학습만으로 풀리지 않는다.",
+ "bugs_found": [
+  "최신 transformers 가 모델을 float16 으로 불러와 학습 2단계에서 loss nan (torch_dtype=float32 로 해결)"
+ ],
+ "model_saved": false
+}
