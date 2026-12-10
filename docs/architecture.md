@@ -1,58 +1,83 @@
 # 시스템 아키텍처
 
-제안서 v3 §6 기준. 구성도 이미지는 `architecture.png`.
+2026-12-11 기준 구성입니다. 구성도는 `architecture.png` 에 있습니다.
 
-## 구성
+![시스템 구성](architecture.png)
 
-시스템은 사용자 요청을 처리하는 **온라인 경로**, 판례·법령을 미리 구축하는 **오프라인 경로**, 그리고 생성된 답변을 되짚어 검증하는 **근거 검증 경로**로 구성된다.
+파란색은 직접 설계·제작한 부분, 회색은 공개 모델과 부품입니다. 전체가 GPU 서버 한 대에서 실행됩니다.
 
-| 컴포넌트 | 역할 | 담당 |
+## 구성 요소
+
+| 구성 요소 | 역할 | 위치 |
 |---|---|---|
-| 프론트엔드 | 위저드 입력, 병렬 뷰, 스트리밍 렌더링 | FE |
-| 백엔드 API 서버 | 요청 오케스트레이션, SSE | BE |
-| AI 파이프라인 | 질의 변환 → 하이브리드 검색 → 리랭커 → 답변 생성 | AI |
-| Citation Gate | 인용 추출 → 실존 검증 → 정합성 검증 → 신뢰 등급 산출 | AI(설계) / BE(구현) |
-| 데이터 저장소 | PostgreSQL + pgvector (벡터·판례 원문·법령·과실비율 기준) | BE |
-| 오프라인 적재 배치 | 수집 → 전처리·정규화 → 구조 단위 청킹 → 임베딩 → 적재 | BE |
-| 외부 | LLM API, 공공 법률 데이터 | — |
+| Frontend | 단계별 질문, 채팅 화면, 출처·검증 결과·판결 원문 표시 | `frontend/` |
+| Backend | 상담 생성, SSE streaming, 상담 기록 저장, 판례·조문 조회, 인용 검증 API | `backend/app/main.py` |
+| MCP 서버 | 검증·검색 기능을 MCP 도구로 제공 (`/mcp`) | `backend/app/mcp_server.py` |
+| 검색 | 질의 구성, dense retrieval, tag re-ranking, Cross-encoder | `ai/src/query.py`, `tags.py`, `retrieval.py` |
+| 생성 | prompt 구성, 답변 모델 호출, 한자 줄 차단 | `ai/src/prompt.py`, `llm.py`, `pipeline.py` |
+| Tool-calling harness | 이어지는 질문에서 도구 호출과 줄 단위 출력 검사 | `ai/src/agent.py` |
+| Citation Gate | 인용 추출, 실존 확인, 내용 정합성(NLI) | `ai/src/citation.py`, `gate.py`, `consistency.py` |
+| 저장소 | PostgreSQL 16 + pgvector (판례, chunk, embedding, 법령 조문, 상담 기록) | `backend/db/init/` |
+| 데이터 적재 | 법제처 API 수집 → 범위 선별 → chunking → embedding → 적재 | `ai/scripts/` |
 
 ## 처리 흐름
 
-백엔드 AI 처리는 두 갈래다.
-
-**검색·생성 갈래 (4단계)**
+### 첫 답변
 
 ```
-위저드 입력 → 질의 구조화
-  → 하이브리드 검색 (pg_trgm 키워드 ∪ pgvector 벡터, RRF 결합)
-  → 리랭커 재정렬 → 상위 근거 문서 top-K
-  → 근거 문서만 사용해 LLM 답변 생성
+입력 (단계별 질문의 선택값 + 사용자 글, 또는 글만)
+  → 질의: 사용자 글 (선택값은 tag 로만 사용)
+  → Dense retrieval: BGE-M3 embedding(1,024차원), pgvector cosine similarity → 판례 단위로 묶어 상위 30건
+  → Tag re-ranking: 사고 유형 tag 8종(유턴·좌회전·우회전·신호 없음·점멸·보행자·오토바이·자전거)이 많이 맞는 순
+  → Cross-encoder: 상위 10건을 bge-reranker-v2-m3 로 다시 비교 → 5건
+       (최고 점수가 0.2 미만이면 "유사한 판례를 찾지 못했습니다")
+  → 생성: 판례 5건을 근거 문서로 넣은 prompt → Qwen2.5-32B-Instruct-AWQ (vLLM), token 단위 streaming
+       (한자가 섞인 줄은 내보내지 않고 번역한 뒤 이어 씀)
+  → Citation Gate → 인용별 검증 결과와 상담 단위 신뢰도
 ```
 
-**검증 갈래 — Citation Gate (3단계)**
+### 이어지는 질문 (tool-calling harness)
 
 ```
-생성된 답변
-  → ① 인용 추출·정규화 (사건번호, 법조문)
-  → ② 실존 검증: 데이터 저장소와 대조
-  → ③ 정합성 검증: 판결요지 vs 답변 주장의 함의 관계 판정
-       (②가 verified_exists인 인용만 대상)
-  → 두 판정을 종합해 인용별 신뢰 등급 산출
+질문
+  → 법적 판단을 묻는 질문이면 harness 가 먼저 search_cases 를 실행해 결과를 넣어 줌
+  → 모델이 필요하면 tool call 을 출력 (search_cases, get_statute) → harness 가 실행해 결과 반환 (최대 3회)
+  → 줄 단위 출력 검사: 법적 판단 표현이 있는데 사건번호·조문이 없는 줄을 찾음
+       → 그 줄만 판례를 붙여 고쳐 쓰게 함 → 붙인 판례가 그 내용인지 모델에 재확인
+       → 안 되면 "확인된 판례만으로는 단정하기 어렵습니다" 로 교체
+  → Citation Gate
 ```
 
-### 스트리밍과 검증의 관계
+harness 가 실패하면 예전 방식(이전 답변의 판례를 근거로 다시 답변)으로 자동 복귀합니다.
 
-검증은 답변 전체가 있어야 가능하므로 생성 이후에 오지만, **토큰 출력을 막지 않는다.**
+### Citation Gate
 
 ```
-retrieval → token (반복, 실시간) → citations (검증 결과 후속 푸시) → done
+답변
+  → 인용 추출: 사건번호와 법령 조문을 regex 로 뽑아 정규화
+  → 1단계 실존 확인: 판례·법령 DB 와 대조 (모델에게 묻지 않음)
+  → 2단계 내용 정합성: 인용이 붙은 문장(hypothesis)과 판결요지·판결 이유 chunk(premise)를
+       mDeBERTa-v3 NLI 분류기로 비교. entailment 확률이 0.8 이상이면 일치
+       (1단계가 verified_exists 인 인용만 대상)
+  → 두 결과로 인용별 등급과 상담 단위 신뢰도 산출
 ```
 
-사용자 체감 대기 시간은 첫 토큰까지의 시간으로 결정된다. 프론트엔드는 `citations` 수신 전까지 인용 배지를 "확인 중" 상태로 둔다. 상세는 [api.md](api.md).
+2단계 분류기는 판결요지에서 만든 문장 쌍 709개로 fine-tuning 한 모델(`ai/models/mdeberta-base-legal-v1`)입니다.
+학습 설정과 측정 결과는 [evaluation/eval-data-v2.md](evaluation/eval-data-v2.md) 에 있습니다.
+
+### Streaming 과 검증의 관계
+
+검증은 답변 전체가 있어야 가능하므로 생성 뒤에 오지만, token 출력을 막지 않습니다.
+
+```
+retrieval → token (반복, 실시간) → citations (검증 결과) → done
+```
+
+화면은 `citations` 를 받기 전까지 인용을 "확인 중" 상태로 둡니다. 상세는 [api.md](api.md).
 
 ## Citation Gate 출력 계약
 
-FE·BE·AI가 공유하는 계약이다. 필드를 바꾸려면 세 파트가 합의하고 [api.md](api.md)를 먼저 고친다.
+FE·BE·AI 가 공유하는 형식입니다.
 
 ```json
 {
@@ -72,49 +97,43 @@ FE·BE·AI가 공유하는 계약이다. 필드를 바꾸려면 세 파트가 �
   ],
   "trust_score": 0.86,
   "trust_band": "high",
-  "flags": ["uncited_claim_detected"]
+  "flags": []
 }
 ```
 
 | 필드 | 값 |
 |---|---|
 | `ref_type` | `court_case` \| `statute` |
-| `verification` | **1단계.** `verified_exists` \| `not_found` \| `unverifiable` |
-| `consistency` | **2단계.** `entailment` \| `neutral` \| `contradiction` \| `not_checked` |
-| `consistency_score` | 0.0~1.0. 임계값 튜닝용 |
-| `claim_text` | 2단계가 판정한 답변 문장. 오답 분석에 필수 |
+| `verification` | 1단계. `verified_exists` \| `not_found` \| `unverifiable` |
+| `consistency` | 2단계. `entailment` \| `neutral` \| `contradiction` \| `not_checked` |
+| `consistency_score` | 0.0 ~ 1.0 |
+| `claim_text` | 2단계가 판정한 답변 문장 |
 | `trust_band` | `high` \| `medium` \| `low` \| `unverified` (상담 단위) |
 
-2단계는 1단계가 `verified_exists`일 때만 수행한다. 그 외에는 `not_checked`로 남는다.
+## 인용 등급 (파생)
 
-### 2단계 비교 대상 선택
+등급은 저장하지 않고 `(verification, consistency, in_context)` 로 계산합니다.
 
-정합성 판정은 판결요지와 주장 문장을 비교한다. 그런데 **실측 결과 판결요지는 전체의 75%에만 존재한다**(형사·하급심 판례에 자주 비어 있다). 없을 때를 위해 아래 순서로 대체한다.
-
-| 순위 | 비교 대상 | 비고 |
+| 등급 | 조건 | 화면 표시 |
 |---|---|---|
-| 1 | `summary` (판결요지) | 충족률 75% |
-| 2 | `holding` (판시사항) | 충족률 90%. 판결요지가 없을 때 |
-| 3 | — | 둘 다 없으면 `consistency = not_checked`, 등급은 **부분 검증** |
+| 검증 완료 | `verified_exists` + `entailment` | 초록 표시, 누르면 판결 원문 |
+| 부분 검증 | `verified_exists` + (`neutral` \| `contradiction` \| `not_checked`), 또는 `unverifiable` | 회색 표시, 원문을 직접 확인하도록 안내 |
+| 표시하지 않음 | `not_found` | 근거로 표시하지 않고 신뢰도를 낮춤 |
 
-전문(`full_text`)은 비교 대상으로 쓰지 않는다. 수천 자라 함의 판정의 신호가 묻힌다.
+## 공개 인터페이스
 
-## 인용 신뢰 등급 (파생)
-
-등급은 저장하지 않고 `(verification, consistency, in_context)`로 계산한다. 기준이 바뀌면 과거 기록도 같은 규칙으로 다시 계산되어야 하기 때문이다.
-
-| 등급 | 조건 | 사용자 표시 |
+| 방식 | 주소 | 내용 |
 |---|---|---|
-| 검증 완료 | `verified_exists` + `entailment` | 초록 배지, 클릭 시 원문 병렬 표시 |
-| 부분 검증 | `verified_exists` + (`neutral` \| `not_checked`), 또는 `unverifiable` | 회색 배지 "확인 필요" + 사유 툴팁 |
-| 인용 오류 의심 | `verified_exists` + `contradiction`, 또는 `in_context = false` | 주황 배지 + 경고 아이콘 |
-| 환각 | `not_found` | 빨강 배지 + 경고 |
+| REST | `POST /api/verify` | 글 속 판례·조문 인용의 실존과 내용 일치 검사 |
+| MCP | `/mcp` (Streamable HTTP) | `verify_citations`, `search_cases`, `get_case`, `get_statute` |
 
-## 구현 단계
+## 실행 구성
 
-| 단계 | 범위 | 시점 |
-|---|---|---|
-| Citation Gate v1 | 1단계 실존 검증까지 | Phase 2 (MVP, ~10/16) |
-| Citation Gate v2 | 2단계 정합성 검증 추가 | Phase 3 (~11/12) |
+| 항목 | 시연 구성 |
+|---|---|
+| 서버 | GPU 서버 한 대 (RTX PRO 6000 96GB) |
+| 답변 모델 | Qwen2.5-32B-Instruct-AWQ, vLLM (`127.0.0.1:18001`), tool call 사용 |
+| 검색·검사 모델 | BGE-M3, bge-reranker-v2-m3, mDeBERTa-v3 (백엔드 프로세스 안에서 실행) |
+| 외부 호출 | 없음 (판례·법령 수집 때만 법제처 API) |
 
-v2의 함의 판정은 상용 LLM 프롬프트로 시작하고, 검증 픽스처에서 사람 라벨과의 일치율을 측정한다. 목표(0.85)에 미달하면 KLUE-NLI로 학습된 한국어 자연어 추론 모델(RoBERTa 계열)로 교체한다.
+외부 API(Gemini)로 답변 모델을 바꿔 실행할 수도 있습니다. 설정은 `ai/README.md` 의 환경 변수 표와 `deploy/pod/README.md` 에 있습니다.
