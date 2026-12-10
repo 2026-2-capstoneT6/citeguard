@@ -5,7 +5,7 @@ const [src, out] = process.argv.slice(2);
 const F = "맑은 고딕";
 const runs = (t, o = {}) => t.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x => x.startsWith("**") ? new TextRun({ text: x.slice(2, -2), bold: true, font: F, ...o }) : new TextRun({ text: x, font: F, ...o }));
 const kids = []; let rows = null;
-const flush = () => { if (!rows) return; const W = [900, 4300, 4438];
+const flush = () => { if (!rows) return; const n = rows[0].length; const W = n === 2 ? [3000, 6638] : (rows[0][0] === "번호" ? [900, 4300, 4438] : [3300, 3500, 2838]);
   kids.push(new Table({ width: { size: 9638, type: WidthType.DXA }, columnWidths: W, rows: rows.map((r, i) => new TableRow({ children: r.map((c, j) => new TableCell({ width: { size: W[j], type: WidthType.DXA }, margins: { top: 80, bottom: 80, left: 120, right: 120 }, shading: i === 0 ? { type: ShadingType.CLEAR, fill: "EEF3FF" } : undefined, children: [new Paragraph({ children: runs(c, { size: 21, bold: i === 0 }) })] })) })) }));
   kids.push(new Paragraph({ children: [] })); rows = null; };
 for (const ln of fs.readFileSync(src, "utf8").split("\n")) {
