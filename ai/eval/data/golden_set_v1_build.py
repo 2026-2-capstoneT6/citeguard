@@ -6,7 +6,7 @@
 - gold_case_ids 에 정답 판례를 넣는다. 같은 사고를 다룬 1심·항소심·상고심이 DB 에 있으면 모두 정답이다(원심판결 표기로 확인).
 - review: done — 검수 완료(최준화).
 
-    python -m ai.eval.data.golden_set_v1_build      # → ai/eval/data/golden_set_v1.jsonl (기존 Gemini 작성판은 _gemini 로 보관)
+    python -m ai.eval.data.golden_set_v1_build      # → ai/eval/data/golden_set_v1.jsonl
 """
 
 import json
@@ -132,8 +132,6 @@ ITEMS = [
 
 def main() -> None:
     old = D / "golden_set_v1.jsonl"
-    if old.exists() and not (D / "golden_set_v1_gemini.jsonl").exists():
-        old.rename(D / "golden_set_v1_gemini.jsonl")             # Gemini 가 만든 첫 판은 비교용으로 남긴다
     out = []
     for i, (no, ids, ct, shape, req) in enumerate(ITEMS, 1):
         out.append({"id": f"G{i:02d}", "request": req, "gold_case_id": ids[0], "gold_case_ids": ids, "gold_case_no": no,

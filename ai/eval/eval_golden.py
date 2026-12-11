@@ -8,7 +8,7 @@
 교수님(11/20) 요청: 같은 기준으로 기술을 적용하기 전후를 비교한다 → LLM 단독 → 검색 → Gate 순서의 표.
 
     python -m ai.eval.eval_golden retrieval                 # 유사 사건 판정은 파일에서 읽는다. LLM 호출 0회
-    python -m ai.eval.eval_golden retrieval --judge llm     # 예전 방식: Gemini 가 판정 (약 200~300회)
+    python -m ai.eval.eval_golden retrieval --judge llm     # 판정 파일 대신 LLM 이 판정 (약 200~300회)
     python -m ai.eval.eval_golden answers                   # LLM 호출: 답변 60회 + 충실도 30회, 법제처 조회
 결과: ai/eval/results/golden_{tag}_retrieval.json, golden_{tag}_answers.json  (--golden, --tag 로 바꾼다)
 
