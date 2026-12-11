@@ -105,11 +105,11 @@ uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
 
 ## 팀
 
-| 이름 | 역할 | 맡은 일 |
-|---|---|---|
-| 강제희김 | Backend · Data | FastAPI 서버 구조와 상담 생성 흐름, SSE streaming endpoint, DB schema 와 상담 기록 저장, 판례 조회·피드백 API, 오류 처리, 판례 데이터 수집·전처리 |
-| 하동엽 | Frontend | 랜딩·단계별 질문·결과 화면 전체 설계와 구현, 출처 칩과 판례 상세 창, 검증 등급 표시, 이어 묻기, 도움말·별점·히스토리, SSE 연동 |
-| 최준화 (팀장) | AI · RAG | 판례 데이터 수집·전처리, 검색, Citation Gate, NLI 분류기 fine-tuning, tool-calling harness 와 출력 검사, MCP 서버, 평가, 모델 서버 운영 |
+| 이름 | GitHub | 역할 | 맡은 일 |
+| --- | --- | --- | --- |
+| 강제희김 | [@kangjeheekim](https://github.com/kangjeheekim) | Backend · Data | FastAPI 서버 구조와 상담 생성 흐름, SSE streaming endpoint, DB schema 와 상담 기록 저장, 판례 조회·피드백 API, 오류 처리, 판례 데이터 수집·전처리 |
+| 하동엽 | [@jd5302](https://github.com/jd5302) | Frontend | 랜딩·단계별 질문·결과 화면 전체 설계와 구현, 출처 칩과 판례 상세 창, 검증 등급 표시, 이어 묻기, 도움말·별점·히스토리, SSE 연동 |
+| 최준화 (팀장) | [@aka722](https://github.com/aka722) | AI · RAG | 판례 데이터 수집·전처리, 검색, Citation Gate, NLI 분류기 fine-tuning, tool-calling harness 와 출력 검사, MCP 서버, 평가, 모델 서버 운영 |
 
 지도교수 이준우 · 외부 멘토 김현이
 
