@@ -102,7 +102,8 @@ export default function Hero() {
             <Words text={LINE2} start={N1} />
           </span>
         </h1>
-        <p className={styles.sub} aria-label={SUB}>
+        <p className={styles.sub}>
+          <span className={styles.srOnly}>{SUB}</span>
           <span aria-hidden="true">
             <Words text={SUB} start={N1 + N2 + 1} />
           </span>
