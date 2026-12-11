@@ -81,7 +81,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# TODO: POST /consultations — 상담 요청 (FR-01~11)
+# POST /consultations — 상담 요청 (FR-01~11)
 Movement = Literal[
     "straight", "left_turn", "right_turn", "u_turn",
     "stopped", "reversing", "lane_change", "parked",
@@ -297,7 +297,6 @@ def get_statute(ref_key: str):
             "effective_date": row[5].isoformat() if row[5] else None, "source_url": row[6]}
 
 
-# TODO: GET  /cases/{case_no} — 판례 원문 조회 (FR-12)
 @app.get("/api/cases/{case_no}")
 def get_case(case_no: str) -> dict:
     """판례 원문 조회. 병렬 뷰에서 인용 클릭 시 호출."""
@@ -321,7 +320,6 @@ def get_case(case_no: str) -> dict:
     columns = ["case_no", "court", "decided_at", "case_type", "instance", "title", "holding", "summary", "referenced", "full_text", "source_url"]
     return dict(zip(columns, row))
 
-# TODO: POST /feedback — 답변 피드백 (FR-14)
 
 # --- 요청 횟수 제한 (IP당, 메모리 보관). LLM 호출 비용이 새지 않게 한다. ---
 # 터널(Cloudflare) 뒤에서는 접속자 IP 가 cf-connecting-ip 헤더로 온다. 백엔드는 127.0.0.1 에만 열려 있어
