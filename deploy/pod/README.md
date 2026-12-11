@@ -17,6 +17,7 @@
 `.env` 에 넣은 값 중 비밀이 아닌 것입니다. DB 접속 정보와 API 키는 환경에 맞게 따로 넣습니다.
 
 ```
+MCP_ALLOWED_HOSTS=<pod-id>-8000.proxy.runpod.net   # /mcp 를 공개 주소로 받을 때. 없으면 이 컴퓨터에서 온 요청만 받는다
 LLM_PROVIDER=openai
 LLM_MODEL=qwen
 LLM_BASE_URL=http://127.0.0.1:18001/v1
