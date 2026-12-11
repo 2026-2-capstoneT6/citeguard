@@ -67,3 +67,490 @@
   width: 100%;
   padding-bottom: calc(var(--space-section) + 120px);
 }
+
+/* ───────── 디자인 다듬기: 밝은 바탕 + 남색 글자 ───────── */
+.eyebrow {
+  color: var(--dg-muted);
+}
+
+.headline {
+  color: var(--color-navy-deep);
+}
+
+.sub {
+  font-weight: var(--fw-text);
+  color: var(--dg-muted);
+}
+
+.cta {
+  height: 56px;
+  border: none;
+  font-size: var(--fs-body-lg);
+}
+
+/* ───────── 어두운 히어로: 큰 가운데 제목 + 파란 버튼 + 주변에 떠 있는 카드 ───────── */
+.hero {
+  max-width: none;
+  padding: 0;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.headline {
+  margin-bottom: var(--space-md);
+  font-size: clamp(40px, 6.4vw, 96px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: #fff;
+  word-break: keep-all;
+}
+
+.sub {
+  max-width: 560px;
+  margin-bottom: var(--space-xl);
+  font-size: clamp(15px, 1.3vw, 18px);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  margin: 0;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: #2f6bff;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.cta:hover {
+  background: #4a80ff;
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.floats {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.float {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+  animation: drift 9s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-6px);
+  }
+  to {
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+}
+
+/* 사고 그림 (왼쪽 위) */
+.fDiagram {
+  top: 4%;
+  left: 4%;
+  width: clamp(230px, 21vw, 380px);
+  background: #fff;
+}
+
+.fDiagram > * {
+  margin: 0;
+}
+
+.fDiagram figcaption {
+  display: none;
+}
+
+/* 로고 타일 (오른쪽 위) */
+.fLogo {
+  top: 5%;
+  right: 11%;
+  width: clamp(120px, 12vw, 200px);
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, #16264a, #0a1226);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation-delay: -3s;
+}
+
+.fLogo img {
+  width: 56%;
+  filter: brightness(0) invert(1);
+}
+
+/* 검증 배지 (오른쪽 가운데) */
+.fBadge {
+  top: 42%;
+  right: 1.5%;
+  width: clamp(150px, 12.5vw, 210px);
+  padding: 20px;
+  gap: 6px;
+  background: #eef0f4;
+  animation-delay: -5s;
+}
+
+.badgeOk {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--status-ok);
+}
+
+.badgeLine {
+  font-size: 12px;
+  color: #566074;
+}
+
+/* 답변 조각 (왼쪽 아래) */
+.fAnswer {
+  bottom: -4%;
+  left: 10%;
+  width: clamp(230px, 21vw, 360px);
+  padding: 24px 24px 56px;
+  background: #fff;
+  animation-delay: -2s;
+}
+
+.answerTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #131a26;
+}
+
+.bar {
+  height: 9px;
+  border-radius: 5px;
+  background: #e2e5eb;
+}
+
+.barDark {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(19, 26, 38, 0.06);
+  font-size: 12px;
+  font-weight: 500;
+  color: #566074;
+}
+
+.chip::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-neutral);
+}
+
+.chipOk::before {
+  background: var(--status-ok);
+}
+
+/* 판례 카드 (오른쪽 아래) */
+.fCase {
+  bottom: 6%;
+  right: 17%;
+  width: clamp(210px, 17vw, 300px);
+  padding: 22px;
+  background: #121a2c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation-delay: -7s;
+}
+
+.caseHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.caseNo {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--status-ok);
+  font-size: 12px;
+  color: #fff;
+}
+
+.caseLabel {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 카드가 제목과 겹치는 폭에서는 카드를 숨긴다 */
+@media (max-width: 1180px) {
+  .floats {
+    display: none;
+  }
+}
+
+/* ───────── 등장 애니메이션: 글자는 단어별로, 버튼과 카드는 살짝 올라오며 나타난다 ───────── */
+.word {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(6px);
+  translate: 0 0.25em;
+  animation: wordIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(0.15s + var(--i) * 0.11s);
+}
+
+@keyframes wordIn {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* 글자가 다 나온 뒤 버튼 */
+.cta {
+  animation: riseIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 1.9s backwards;
+}
+
+/* 카드: 올라오며 나타난 뒤(translate) 제자리에서 천천히 떠다닌다(transform). 서로 다른 속성이라 겹치지 않는다. */
+.float {
+  animation:
+    riseIn 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--in, 2.1s) backwards,
+    drift var(--dur, 7s) ease-in-out var(--in, 2.1s) infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--dx, 4px), var(--dy, -12px)) rotate(var(--rot, 0.6deg));
+  }
+}
+
+.fDiagram { --in: 2.1s; --dur: 7s; --dx: 5px; --dy: -12px; --rot: 0.5deg; }
+.fLogo    { --in: 2.25s; --dur: 8.5s; --dx: -6px; --dy: -10px; --rot: -0.8deg; }
+.fBadge   { --in: 2.4s; --dur: 6.5s; --dx: -4px; --dy: 10px; --rot: 0.7deg; }
+.fAnswer  { --in: 2.55s; --dur: 9s; --dx: 6px; --dy: -8px; --rot: -0.5deg; }
+.fCase    { --in: 2.7s; --dur: 7.5s; --dx: -5px; --dy: -11px; --rot: 0.6deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .cta,
+  .float {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    translate: 0 0;
+  }
+}
+
+/* ───────── 히어로를 한 화면보다 길게: 카드가 잘리지 않게 아래 여유를 둔다 ───────── */
+.hero {
+  --hero-extra: 260px;
+  min-height: calc(100svh - 74px + var(--hero-extra));
+  justify-content: flex-start;
+}
+
+/* 제목은 첫 화면의 가운데에 그대로 둔다 */
+.center {
+  min-height: calc(100svh - 74px);
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.fDiagram { top: 4%; }
+.fLogo { top: 4%; }
+.fBadge { top: 36%; }
+.fAnswer { bottom: 5%; padding-bottom: 28px; }
+.fCase { bottom: 13%; }
+
+/* 떠다니는 폭을 키우고 주기를 줄여 움직임이 눈에 보이게 한다 */
+.fDiagram { --dur: 4.2s; --dx: 12px; --dy: -24px; --rot: 1.6deg; --par: -0.1; }
+.fLogo    { --dur: 5s; --dx: -14px; --dy: -20px; --rot: -2.4deg; --par: -0.22; }
+.fBadge   { --dur: 3.8s; --dx: -10px; --dy: 22px; --rot: 2deg; --par: -0.3; }
+.fAnswer  { --dur: 5.4s; --dx: 14px; --dy: -18px; --rot: -1.6deg; --par: -0.16; }
+.fCase    { --dur: 4.6s; --dx: -12px; --dy: -24px; --rot: 1.8deg; --par: -0.26; }
+
+/* 스크롤: 내릴수록 카드가 저마다 다른 속도로 위로 올라간다 (등장 애니메이션이 끝난 뒤에 적용된다) */
+.float {
+  translate: 0 calc(var(--sy, 0) * var(--par, -0.15) * 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    translate: 0 0;
+  }
+}
+
+/* 첫 화면 기준 위치: '관련 판례'는 전부, '당신의 경우'는 2/3쯤 보이게 (74px 는 상단 메뉴 높이) */
+.fCase {
+  top: calc(100svh - 74px - 240px);
+  bottom: auto;
+}
+
+.fAnswer {
+  top: calc(100svh - 74px - 135px);
+  bottom: auto;
+}
+
+/* ───────── 좁은 화면(1180px 이하): 카드를 숨기지 않고 제목 위·아래에 작게 배치한다 ───────── */
+@media (max-width: 1180px) {
+  .floats {
+    display: block;
+  }
+
+  .hero {
+    --hero-extra: 250px;
+  }
+
+  .float {
+    border-radius: 16px;
+    gap: 7px;
+  }
+
+  /* 위: 사고 그림(왼쪽) + 로고(오른쪽) */
+  .fDiagram {
+    top: 18px;
+    left: 5%;
+    width: min(46vw, 320px);
+  }
+
+  .fLogo {
+    top: 28px;
+    right: 7%;
+    width: min(25vw, 170px);
+  }
+
+  /* 버튼 아래: 검증 배지(왼쪽) + 판례 카드(오른쪽) */
+  .fBadge {
+    top: calc(100svh - 74px - 150px);
+    right: auto;
+    left: 5%;
+    width: min(37vw, 210px);
+    padding: 14px;
+  }
+
+  .fCase {
+    top: calc(100svh - 74px - 190px);
+    right: 5%;
+    width: min(48vw, 280px);
+    padding: 16px;
+  }
+
+  /* 첫 화면 아래 여유 공간: 답변 조각 */
+  .fAnswer {
+    top: calc(100svh - 74px + 36px);
+    left: calc(50% - min(33vw, 180px));
+    width: min(66vw, 360px);
+    padding: 18px 18px 22px;
+  }
+
+  .badgeOk {
+    font-size: 13px;
+  }
+
+  .badgeLine {
+    font-size: 11px;
+  }
+
+  .caseHead {
+    font-size: 13px;
+  }
+
+  .bar {
+    height: 7px;
+  }
+
+  /* 화면이 좁아 좌우로 흔들리면 넘치므로 움직임 폭을 줄인다 */
+  .fDiagram { --dx: 5px; --dy: -12px; }
+  .fLogo    { --dx: -5px; --dy: -10px; }
+  .fBadge   { --dx: 4px; --dy: 10px; }
+  .fAnswer  { --dx: 5px; --dy: -9px; }
+  .fCase    { --dx: -5px; --dy: -12px; }
+}
+
+/* 휴대폰: 제목이 카드와 겹치지 않게 글자를 조금 줄인다 */
+@media (max-width: 640px) {
+  .headline {
+    font-size: clamp(32px, 9.4vw, 44px);
+  }
+
+  .sub {
+    margin-bottom: var(--space-lg);
+  }
+}
+
+/* 화면에는 안 보이고 화면 낭독기만 읽는다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

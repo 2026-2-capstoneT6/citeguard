@@ -22,6 +22,10 @@
 
     # 3) 여러 검색어
     python ai/scripts/collect_cases.py --query "손해배상(자)"
+
+    # 4) 본문 검색 + 사건 종류 제한 (교차로 범위, 2026-11-19)
+    python ai/scripts/collect_cases.py --fulltext --type 민사 --type 형사 \
+        --query 교차로 --query 좌회전 --query 우회전 --query 신호위반 --query 비보호
 """
 
 import argparse
@@ -76,7 +80,7 @@ def call(url: str, params: dict, delay: float, retries: int = 3) -> dict:
             print("\n[중단] JSON이 아닌 응답. OC 값을 확인할 것.")
             sys.exit(1)
 
-    raise RateLimited(f"{retries}회 재시도 실패. 잠시 후 다시 실행할 것: {full}")
+    raise RateLimited(f"{retries}회 재시도 실패. 잠시 후 다시 실행할 것: {url}")   # full 에는 OC 가 들어 있다
 
 
 def unwrap(data: dict) -> dict:
@@ -93,14 +97,16 @@ def as_list(v) -> list:
     return v if isinstance(v, list) else [v]
 
 
-def fetch_list(oc: str, query: str, delay: float) -> list:
-    """검색어 하나에 대한 판례 목록 전체를 페이지 넘겨가며 받는다."""
+def fetch_list(oc: str, query: str, delay: float, fulltext: bool = False) -> list:
+    """검색어 하나에 대한 판례 목록 전체를 페이지 넘겨가며 받는다.
+    기본은 사건명 검색이다. fulltext=True 면 본문 검색(search=2)이라 훨씬 많이 걸린다."""
     collected, page = [], 1
     while True:
-        data = unwrap(call(BASE_LIST, {
-            "OC": oc, "target": "prec", "type": "JSON",
-            "query": query, "display": 100, "page": page,
-        }, delay))
+        params = {"OC": oc, "target": "prec", "type": "JSON",
+                  "query": query, "display": 100, "page": page}
+        if fulltext:
+            params["search"] = 2
+        data = unwrap(call(BASE_LIST, params, delay))
 
         items = as_list(data.get("prec"))
         if not items:
@@ -114,7 +120,7 @@ def fetch_list(oc: str, query: str, delay: float) -> list:
         page += 1
 
     LIST_DIR.mkdir(parents=True, exist_ok=True)
-    safe = urllib.parse.quote(query, safe="")
+    safe = ("본문_" if fulltext else "") + urllib.parse.quote(query, safe="")
     (LIST_DIR / f"{safe}.json").write_text(
         json.dumps(collected, ensure_ascii=False, indent=2), encoding="utf-8")
     return collected
@@ -126,6 +132,9 @@ def main() -> None:
     ap.add_argument("--delay", type=float, default=1.0,
                     help="요청 사이 대기 초. 낮추지 말 것 (기본 1.0)")
     ap.add_argument("--limit", type=int, help="본문을 받을 최대 건수 (테스트용)")
+    ap.add_argument("--fulltext", action="store_true", help="사건명 대신 본문 검색")
+    ap.add_argument("--type", action="append", dest="types",
+                    help="받을 사건 종류 (목록의 사건종류명, 예: 민사). 여러 번 지정 가능. 없으면 전부")
     ap.add_argument("--oc", default=os.environ.get("LAW_OC", ""))
     args = ap.parse_args()
 
@@ -144,12 +153,15 @@ def main() -> None:
     index = {}                      # 판례일련번호 -> 목록 항목 (중복 자동 제거)
     for q in queries:
         print(f"  · {q!r}")
-        for it in fetch_list(args.oc, q, args.delay):
+        for it in fetch_list(args.oc, q, args.delay, args.fulltext):
             cid = it.get("판례일련번호") or it.get("판례정보일련번호")
             if cid:
                 index[str(cid)] = it
 
     print(f"\n  중복 제거 후 고유 판례: {len(index)}건")
+    if args.types:
+        index = {k: v for k, v in index.items() if v.get("사건종류명") in args.types}
+        print(f"  사건 종류 {args.types} 만 남김: {len(index)}건")
 
     # ---------- 2. 이미 받은 것 제외 ----------
     have = {p.stem for p in CASE_DIR.glob("*.json")}

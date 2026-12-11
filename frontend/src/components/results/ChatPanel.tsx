@@ -4,6 +4,7 @@ import SummaryPanel from '../wizard/SummaryPanel';
 import RatingBar from './RatingBar';
 import { makeCitationComponents } from './linkifyCitations';
 import ReactMarkdown from 'react-markdown';
+import { Link } from 'react-router-dom';
 import type { Citation, ConsultationResponse } from '../../types/api';
 import { ConsultationError, sendFollowUp, type FollowUpResponse } from '../../lib/api';
 import { uniqueCourtCases } from '../../lib/citationIndex';
@@ -11,10 +12,11 @@ import { newId } from '../../lib/newId';
 import { MESSENGER_STYLE } from './messengerStyle';
 import AccidentDiagram from '../diagram/AccidentDiagram';
 import { useWizard } from '../../context/WizardContext';
+import { sessionTitleOf } from '../../lib/sessionStore';
 import ConfirmDialog from '../ui/ConfirmDialog';
 import styles from './ChatPanel.module.css';
 
-interface ChatMessage {
+export interface ChatMessage {
   id: string;
   role: 'user' | 'ai';
   text: string;
@@ -41,6 +43,16 @@ interface ChatPanelProps {
   onHoverRef?: (refNo: string | null) => void;
   /** '처음부터 입력하기'를 확인한 뒤 호출 */
   onReset?: () => void;
+  /** 사이드바의 '도움말'을 누르면 호출 (없으면 버튼을 그리지 않는다) */
+  onHelp?: () => void;
+  /** 저장된 상담을 다시 열 때 처음부터 보여 줄 추가 질문·답변 */
+  initialFollowUps?: ChatMessage[];
+  /** 추가 질문·답변이 바뀔 때마다 알린다(상담 저장용) */
+  onMessagesChange?: (messages: ChatMessage[]) => void;
+  /** 사이드바 '상담 내역'에 보일 지난 상담들 (최근 것이 위) */
+  sessions?: { id: string; title: string }[];
+  onOpenSession?: (id: string) => void;
+  onDeleteSession?: (id: string) => void;
 }
 
 /** 추가 질문을 이만큼 하면 '이 답변이 도움이 되었나요?'를 보여준다 */
@@ -48,6 +60,7 @@ const RATING_AFTER_QUESTIONS = 2;
 
 const NO_NUMBERS = new Map<string, number>();
 const NO_CITATIONS: Citation[] = [];
+const NO_SESSIONS: { id: string; title: string }[] = [];
 const AI_AVATARS = ['/characters/dragon1.png', '/characters/dragon2.png', '/characters/dragon3.png'];
 
 function randomAvatar() {
@@ -129,15 +142,32 @@ export default function ChatPanel({
   activeRef = null,
   onHoverRef,
   onReset,
+  onHelp,
+  initialFollowUps,
+  onMessagesChange,
+  sessions = NO_SESSIONS,
+  onOpenSession,
+  onDeleteSession,
 }: ChatPanelProps) {
   const [resetAsk, setResetAsk] = useState(false);
+  // 왼쪽 사이드바: 펼치면 아이콘+이름, 접으면 아이콘만. 시작 화면의 예시 창(onReset 없음)과 좁은 화면에서는 접힌 채로 시작한다.
+  const [sideOpen, setSideOpen] = useState(() => !!onReset && window.innerWidth >= 1100);
   const { answers } = useWizard();
-  const [followUps, setFollowUps] = useState<ChatMessage[]>([]);
+  const [followUps, setFollowUps] = useState<ChatMessage[]>(() => initialFollowUps ?? []);
+  // 추가 질문·답변이 바뀌면 부모에 알려 상담을 다시 저장하게 한다.
+  const reportMessages = useRef(onMessagesChange);
+  useEffect(() => {
+    reportMessages.current = onMessagesChange;
+  });
+  useEffect(() => {
+    reportMessages.current?.(followUps);
+  }, [followUps]);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const [startedAt] = useState(nowLabel);
   const [mainAvatar] = useState(randomAvatar);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  // 사이드바의 '상담 내역' 목록. 처음부터 펼쳐 두고, 제목을 누르면 접힌다.
+  const [historyOpen, setHistoryOpen] = useState(true);
   const [inputOpen, setInputOpen] = useState(false);
   const inputWrapRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -172,6 +202,13 @@ export default function ChatPanel({
 
   const firstCase = uniqueCourtCases(response.citations)[0];
   const userQuestions = followUps.filter((m) => m.role === 'user');
+  // 사이드바 '상담 내역'에 보일 이 상담의 제목
+  const sessionTitle = useMemo(() => sessionTitleOf(answers), [answers]);
+  // 지금 상담은 저장 전(답변이 나오는 중)에도 목록 맨 위에 보이게 한다.
+  const currentId = response.consultation_id;
+  const sessionRows = sessions.some((x) => x.id === currentId)
+    ? sessions
+    : [{ id: currentId, title: sessionTitle }, ...sessions];
   // 성공한 추가 답변에 1, 2, … 번호를 매긴다 (오른쪽 '추가 질문 n' 묶음과 같은 번호)
   const answerNos = new Map<string, number>();
   followUps.forEach((m) => {
@@ -216,7 +253,6 @@ export default function ChatPanel({
       : (log.firstElementChild as HTMLElement | null);
     // 채팅 영역이 따로 스크롤되든, 페이지 전체가 스크롤되든 알아서 해당 위치로 이동한다.
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setHistoryOpen(false);
   };
 
   // 검색: 대화 영역의 텍스트에서 검색어를 찾아 CSS Custom Highlight 로 표시한다 (DOM 은 건드리지 않음).
@@ -311,14 +347,80 @@ export default function ChatPanel({
   };
 
   return (
-    <div className={`${styles.panel} ${MESSENGER_STYLE ? styles.messenger : ''}`}>
-      <div className={styles.panelHead}>
-        <div>
+    <div className={`${styles.panel} ${MESSENGER_STYLE ? styles.messenger : ''} ${sideOpen ? styles.sideOpen : ''} ${onReset ? styles.app : ''}`}>
+      {/* 좁은 화면 전용: 위쪽 한 줄(메뉴 버튼 + 이름). 메뉴는 왼쪽에서 화면의 2/3 폭으로 채팅 위에 덮여 나온다. */}
+      {onReset && (
+        <>
+          <div className={styles.mobileBar}>
+            <button type="button" className={styles.mobileMenuBtn} aria-label="메뉴 열기" aria-expanded={sideOpen} onClick={() => setSideOpen(true)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+            <Link to="/" className={styles.mobileBrand}>
+              <img src="/logo.png" alt="" className={styles.sideLogo} />
+              CiteGuard
+            </Link>
+          </div>
+          {sideOpen && <div className={styles.sideBackdrop} onClick={() => setSideOpen(false)} aria-hidden="true" />}
+        </>
+      )}
+      <div
+        className={styles.panelHead}
+        // 좁은 화면: 메뉴에서 항목을 고르면 메뉴를 닫는다('상담 내역' 펼치기 버튼은 제외).
+        onClick={(e) => {
+          if (!onReset || !window.matchMedia('(max-width: 860px)').matches) return;
+          const hit = (e.target as Element).closest('button, a');
+          if (hit && !hit.matches('[data-coach="history"]') && !hit.matches('[aria-label$="상담 기록 지우기"]')) setSideOpen(false);
+        }}
+      >
+        <div className={styles.sideTop}>
+          <Link to="/" className={styles.sideBrand}>
+            <img src="/logo.png" alt="" className={styles.sideLogo} />
+            CiteGuard
+          </Link>
+          <button
+            type="button"
+            className={styles.sideToggle}
+            aria-label={sideOpen ? '메뉴 접기' : '메뉴 펼치기'}
+            title={sideOpen ? '메뉴 접기' : '메뉴 펼치기'}
+            aria-expanded={sideOpen}
+            onClick={() => setSideOpen((v) => !v)}
+          >
+            {/* 접힌 상태에서는 로고를 보여 주고, 마우스를 올리면 펼치기 아이콘으로 바뀐다 */}
+            <img src="/logo.png" alt="" className={styles.sideToggleLogo} />
+            <svg className={styles.sideToggleIcon} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
+        <div className={styles.sideHeading}>
           <h2>AI 법률 상담</h2>
           <div className={styles.count}>판례와 법령에 근거해 답변해요</div>
         </div>
-        {/* 입력 정보 · 처음부터 입력 · 검색 · 히스토리 · (맨 오른쪽) 도움말 */}
+        {/* 새 상담 · 입력 정보 · 검색 · 상담 내역 · (맨 아래) 도움말 */}
         <div className={styles.headBtns}>
+          {onReset && (
+            <button
+              type="button"
+              className={styles.historyBtn}
+              data-coach="reset"
+              aria-label="처음부터 다시 입력하기"
+              title="새 상담"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setResetAsk(true);
+                setSearchOpen(false);
+                setInputOpen(false);
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span className={styles.sideLabel}>새 상담</span>
+            </button>
+          )}
           <div ref={inputWrapRef} className={styles.inputWrap}>
             <button
               type="button"
@@ -330,7 +432,6 @@ export default function ChatPanel({
               onClick={() => {
                 setInputOpen((v) => !v);
                 setSearchOpen(false);
-                setHistoryOpen(false);
               }}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -338,29 +439,9 @@ export default function ChatPanel({
                 <path d="M9 4V3h6v1" />
                 <path d="M9 10h6M9 14h6M9 18h3" />
               </svg>
+              <span className={styles.sideLabel}>입력 정보</span>
             </button>
           </div>
-          {onReset && (
-            <button
-              type="button"
-              className={styles.historyBtn}
-              data-coach="reset"
-              aria-label="처음부터 다시 입력하기"
-              title="처음부터 입력하기"
-              aria-haspopup="dialog"
-              onClick={() => {
-                setResetAsk(true);
-                setSearchOpen(false);
-                setHistoryOpen(false);
-                setInputOpen(false);
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 12a8 8 0 1 1-2.6-5.9" />
-                <path d="M20 4v5h-5" />
-              </svg>
-            </button>
-          )}
           <button
             type="button"
             className={styles.historyBtn}
@@ -368,31 +449,84 @@ export default function ChatPanel({
             aria-label="대화 검색"
             title="대화 검색"
             aria-expanded={searchOpen}
-            onClick={() => (searchOpen ? closeSearch() : (setSearchOpen(true), setHistoryOpen(false), setInputOpen(false)))}
+            onClick={() => (searchOpen ? closeSearch() : (setSearchOpen(true), setInputOpen(false)))}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round">
               <circle cx="10.5" cy="10.5" r="6.5" />
               <path d="M15.5 15.5L21 21" />
             </svg>
+            <span className={styles.sideLabel}>대화 검색</span>
           </button>
           <button
             type="button"
             className={styles.historyBtn}
             data-coach="history"
-            aria-label="질문 히스토리"
-            title="질문 히스토리"
+            aria-label="상담 내역"
+            title="상담 내역"
             aria-expanded={historyOpen}
             onClick={() => {
-              setHistoryOpen((v) => !v);
-              setSearchOpen(false);
-              setInputOpen(false);
+              // 접힌 사이드바에서 누르면 사이드바를 펼치면서 목록을 보여준다.
+              if (!sideOpen) {
+                setSideOpen(true);
+                setHistoryOpen(true);
+              } else {
+                setHistoryOpen((v) => !v);
+              }
             }}
           >
-            <span />
-            <span />
-            <span />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" />
+            </svg>
+            <span className={styles.sideLabel}>상담 내역</span>
+            <svg className={`${styles.sideChevron} ${historyOpen ? styles.sideChevronOpen : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
           </button>
+          {historyOpen && (
+            <div className={styles.sideHistory}>
+              {/* 상담(세션) 하나당 한 줄. 추가 질문은 같은 상담 안의 대화라 따로 쌓지 않는다. */}
+              {sessionRows.map((row) => {
+                const isCurrent = row.id === currentId;
+                return (
+                  <div key={row.id} className={styles.sessionRow}>
+                    <button
+                      type="button"
+                      className={`${styles.historyItem} ${isCurrent ? styles.historyItemOn : ''}`}
+                      title={row.title}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      // 답변이 나오는 중에는 다른 상담으로 넘어가지 못하게 한다(지금 답변이 저장되지 않는다).
+                      disabled={!isCurrent && (streaming || pending)}
+                      onClick={() => (isCurrent ? scrollToQuestion() : onOpenSession?.(row.id))}
+                    >
+                      {row.title}
+                    </button>
+                    {!isCurrent && onDeleteSession && (
+                      <button
+                        type="button"
+                        className={styles.sessionDelete}
+                        aria-label={`${row.title} 상담 기록 지우기`}
+                        title="이 상담 기록 지우기"
+                        onClick={() => onDeleteSession(row.id)}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
+        {onHelp && (
+          <button type="button" className={`${styles.historyBtn} ${styles.sideHelp}`} aria-label="도움말" title="도움말" aria-haspopup="dialog" onClick={onHelp}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9M12 16.8v.2" />
+            </svg>
+            <span className={styles.sideLabel}>도움말</span>
+          </button>
+        )}
       </div>
 
       <ConfirmDialog
@@ -440,22 +574,14 @@ export default function ChatPanel({
         </div>
       )}
 
-      {historyOpen && (
-        <div className={styles.historyMenu}>
-          <div className={styles.historyTitle}>질문 히스토리</div>
-          <button type="button" className={styles.historyItem} onClick={() => scrollToQuestion()}>
-            처음 상담 · AI 종합 분석
-          </button>
-          {userQuestions.map((q, i) => (
-            <button key={q.id} type="button" className={styles.historyItem} onClick={() => scrollToQuestion(q.id)}>
-              {i + 1}. {q.text}
-            </button>
-          ))}
-          {userQuestions.length === 0 && <div className={styles.historyEmpty}>추가로 질문하면 여기에 쌓여요</div>}
-        </div>
-      )}
 
       <div className={styles.log} ref={logRef} data-chat-log>
+        {/* 채팅으로 바로 시작한 상담: 사용자가 처음 적은 문장을 맨 위에 보여준다 */}
+        {answers.direct && answers.description && (
+          <div className={styles.userRow}>
+            <div className={styles.userMessage}>{answers.description}</div>
+          </div>
+        )}
         <div className={styles.aiMessage} data-answer={0}>
           {streaming && (
             <div className={styles.aiHead}>
@@ -475,7 +601,7 @@ export default function ChatPanel({
                     </div>
                   )}
                   {/* 첫 카드(당신의 경우): 입력한 사고 정보를 그림으로 먼저 보여준다 */}
-                  {i === 0 && <AccidentDiagram answers={answers} />}
+                  {i === 0 && !answers.direct && <AccidentDiagram answers={answers} />}
                   <div className={styles.markdown}>
                     <ReactMarkdown components={mdComponents}>{section.body}</ReactMarkdown>
                     {streaming && isLast && <span className={styles.cursor} aria-hidden="true" />}
@@ -492,11 +618,6 @@ export default function ChatPanel({
             {streaming && sections.length === 0 && <span className={styles.cursor} aria-hidden="true" />}
           </div>
 
-          {!streaming && (
-            <>
-              <p className={styles.disclaimer}>{response.disclaimer}</p>
-            </>
-          )}
         </div>
 
         {followUps.map((msg, mi) =>
@@ -570,6 +691,11 @@ export default function ChatPanel({
           ↑
         </button>
       </form>
+      {/* 면책 안내: 답변 끝이 아니라 입력칸 아래에 항상 보여 준다 */}
+      <p className={styles.footNote}>
+        AI가 작성한 답변이라 실수가 있을 수 있어요.{' '}
+        {response.disclaimer || '본 답변은 법률 자문이 아니며 참고용 안내예요. 정확한 판단을 위해서는 변호사 상담을 권장해요.'}
+      </p>
     </div>
   );
 }

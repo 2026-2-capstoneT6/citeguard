@@ -47,3 +47,31 @@
 .body {
   height: 600px;
 }
+
+/* ───────── 디자인 다듬기: 가벼운 창 테두리, 예시 표시 ───────── */
+.window {
+  border: 1px solid var(--dg-line);
+  border-radius: 16px;
+  box-shadow: 0 30px 60px -30px rgba(19, 26, 38, 0.35);
+}
+
+.titlebar {
+  background: var(--dg-raised);
+  border-bottom: 1px solid var(--dg-line);
+}
+
+/* 실제 답변이 아니라 예시 연출임을 알린다 */
+.titlebarLabel::after {
+  content: ' · 예시 화면';
+}
+
+/* 예시 채팅은 창 높이에 정확히 맞춘다 (좁은 화면에서 아래 안내 문구가 잘리던 문제) */
+.body > div {
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .body {
+    height: 620px;
+  }
+}

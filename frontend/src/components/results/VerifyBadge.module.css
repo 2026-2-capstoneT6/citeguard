@@ -101,3 +101,19 @@
   color: var(--color-ink-soft);
   line-height: var(--lh-label);
 }
+
+/* 디자인 다듬기: 배지·상자의 진한 테두리를 없앤다 (색의 뜻은 그대로) */
+.label {
+  padding: 1px var(--space-xs);
+  border-color: transparent;
+  font-size: 11px;
+}
+
+.box,
+.box.ok,
+.box.neutral,
+.box.warn,
+.box.danger {
+  border-color: transparent;
+  border-radius: 12px;
+}

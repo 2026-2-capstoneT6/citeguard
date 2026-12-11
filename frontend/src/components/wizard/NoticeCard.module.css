@@ -64,3 +64,19 @@
   font-weight: var(--fw-link);
   cursor: pointer;
 }
+
+/* 디자인 다듬기: 검은 테두리 대신 얇은 선, 확인 버튼은 남색 */
+.tip {
+  border: 1px solid var(--dg-line);
+  border-radius: 16px;
+}
+
+.title {
+  color: var(--dg-fg);
+}
+
+.confirm {
+  padding: 8px var(--space-lg);
+  border-color: var(--color-navy);
+  background: var(--color-navy);
+}

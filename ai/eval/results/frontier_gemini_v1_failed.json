@@ -1,0 +1,25 @@
+{
+ "failed_attempts": [
+  {
+   "model": "gemini-4-carbon",
+   "id": "G01",
+   "err": "Gemini HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your"
+  },
+  {
+   "model": "gemini-4-neon",
+   "id": "G01",
+   "err": "Gemini HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your"
+  },
+  {
+   "model": "gemini-4-hydrogen",
+   "id": "G02",
+   "err": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  {
+   "model": "gemini-4-hydrogen",
+   "id": "G03",
+   "err": "Gemini HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  }
+ ],
+ "note": "아래 results 만 유효"
+}

@@ -1,191 +1,123 @@
+/* 핵심 기능 세 가지: 큰 제목 + 둥근 카드 세 장 */
 .section {
   width: 100%;
-  max-width: 1024px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: var(--space-section) var(--space-lg) var(--space-xl);
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.section.visible {
-  opacity: 1;
-  transform: translateY(0);
+  padding: var(--space-section-lg) var(--space-lg) var(--space-section);
+  text-align: center;
 }
 
 .eyebrow {
-  text-align: center;
-  font-size: var(--fs-body-sm);
-  font-weight: var(--fw-label);
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--color-accent);
-  margin-bottom: var(--space-xl);
-}
-
-.orbit {
-  position: relative;
-  width: min(760px, 100%);
-  height: min(760px, 100%);
-  aspect-ratio: 1;
-  margin: 88px auto 40px;
-}
-
-.ringWrap {
-  position: absolute;
-  inset: 8%;
-}
-
-.ringSvg {
-  width: 100%;
-  height: 100%;
-}
-
-.center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 62%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-canvas);
-  box-shadow: 0 20px 48px -20px rgba(20, 20, 20, 0.18);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-lg);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.85);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-.section.visible .center {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.centerEyebrow {
-  font-size: var(--fs-body-sm);
-  font-weight: var(--fw-label);
-  color: var(--color-accent);
+  color: var(--color-navy-soft);
   margin-bottom: var(--space-sm);
 }
 
-.centerHeading {
-  font-size: var(--fs-h4);
-  font-weight: var(--fw-heading);
-  line-height: var(--lh-title);
-  color: var(--color-ink);
+.heading {
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--dg-fg);
+  word-break: keep-all;
+  margin-bottom: var(--space-xxl);
 }
 
-.node {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
+.eyebrow,
+.heading,
+.card {
   opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.section.visible .node {
+.visible .eyebrow,
+.visible .heading,
+.visible .card {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
 }
 
-.nodeTop {
-  top: 8%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.6);
+.visible .heading {
+  transition-delay: 0.08s;
 }
 
-.section.visible .nodeTop {
-  transform: translate(-50%, -50%) scale(1);
-  transition-delay: 0.15s;
+.visible .card {
+  transition-delay: calc(0.2s + var(--i) * 0.12s);
 }
 
-.nodeLeft {
-  left: 10%;
-  bottom: 12%;
-  transform: translate(-50%, 50%) scale(0.6);
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  text-align: left;
 }
 
-.section.visible .nodeLeft {
-  transform: translate(-50%, 50%) scale(1);
-  transition-delay: 0.3s;
+.card {
+  padding: 32px;
+  border-radius: 28px;
+  background: var(--dg-bg);
+  border: 1px solid var(--dg-line);
 }
 
-.nodeRight {
-  right: 10%;
-  bottom: 12%;
-  transform: translate(50%, 50%) scale(0.6);
+/* 가운데 카드는 남색으로 강조 */
+.card:nth-child(2) {
+  background: linear-gradient(150deg, #1f3a63, #0f1b33);
+  border-color: transparent;
 }
 
-.section.visible .nodeRight {
-  transform: translate(50%, 50%) scale(1);
-  transition-delay: 0.45s;
-}
-
-.bubble {
-  width: 128px;
-  height: 128px;
-  border-radius: 50%;
-  display: flex;
+.iconTile {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: var(--color-navy);
-  box-shadow: 0 0 0 4px var(--color-canvas), 0 0 0 6px var(--color-gold),
-    0 18px 38px -14px rgba(31, 58, 99, 0.5);
-  flex: none;
+  margin-bottom: 72px;
 }
 
-.bubbleIcon {
-  width: 52px;
-  height: 52px;
-  color: #ffffff;
+.card:nth-child(2) .iconTile {
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.caption {
-  max-width: 220px;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-text);
-  line-height: var(--lh-body-sm);
-  color: var(--color-text-muted);
-  text-align: center;
+.icon {
+  width: 28px;
+  height: 28px;
+  color: #fff;
 }
 
-@media (max-width: 640px) {
-  .orbit {
-    width: 100%;
-    aspect-ratio: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xl);
-    padding: var(--space-xl) 0;
+.cardTitle {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--dg-fg);
+  margin-bottom: 10px;
+}
+
+.cardText {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--dg-muted);
+  word-break: keep-all;
+}
+
+.card:nth-child(2) .cardTitle {
+  color: #fff;
+}
+
+.card:nth-child(2) .cardText {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 
-  .ringWrap {
-    display: none;
-  }
-
-  .center,
-  .nodeTop,
-  .nodeLeft,
-  .nodeRight {
-    position: static;
-    transform: none !important;
-  }
-
-  .center {
-    width: 100%;
-    max-width: 300px;
-    aspect-ratio: 1;
-  }
-
-  .nodeLeft {
-    flex-direction: column;
+  .iconTile {
+    margin-bottom: 32px;
   }
 }

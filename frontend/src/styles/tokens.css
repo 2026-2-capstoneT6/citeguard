@@ -10,7 +10,7 @@
   --color-field: #f0f0f0;
   --color-hairline-soft: #f0f0f0;
   --color-hairline: #e0e0e0;
-  --color-accent: #0066ff;
+  --color-accent: #1f3a63; /* 디자인 다듬기: 파랑(#0066ff) → 브랜드 남색 */
 
   /* ---------- Brand gradient: navy -> steel blue -> brass gold ---------- */
   --color-navy-deep: #152544;
@@ -98,4 +98,18 @@
   --glass-border: 1px solid #2c4166;
   --glass-blur: none;
   --hero-dots: none;
+}
+
+/* ---------- 문서형 답변·판례 패널 색 (결과 화면, 시작 화면의 예시 대화가 함께 쓴다) ---------- */
+:root {
+  --dg-bg: #f6f7f9;
+  --dg-surface: #ffffff;
+  --dg-raised: #eef0f4;
+  --dg-fg: #131a26;
+  --dg-muted: #566074;
+  --dg-faint: #8a93a3;
+  --dg-line: #e2e5eb;
+  --dg-accent: var(--color-navy);
+  --dg-chip: rgba(19, 26, 38, 0.06);
+  --dg-chip-hover: rgba(19, 26, 38, 0.11);
 }

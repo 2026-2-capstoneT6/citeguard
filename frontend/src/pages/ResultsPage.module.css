@@ -81,3 +81,171 @@ button.resetBtn:hover {
     flex: none;
   }
 }
+
+/* ───────── 문서형 결과 화면 (디자인 다듬기): 밝은 작업 면 + 가운데 답변 열 + 오른쪽 판례 패널 ───────── */
+.results {
+  padding: 0;
+  background: #f6f7f9;
+}
+
+.grid {
+  /* 색은 tokens.css 의 --dg-* 를 쓴다 */
+  --color-accent: var(--color-navy);
+  --topbar-h: 78px;
+
+  gap: 0;
+}
+
+@media (min-width: 861px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  /* 두 패널 모두 화면 높이에 맞추고 안에서 스크롤한다 → 입력창이 항상 화면 아래에 보인다 */
+  .grid > *,
+  .grid > :nth-child(n + 2) {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100svh - var(--topbar-h));
+  }
+}
+
+/* ───────── 사이드바 구조: 상단 바 없이 화면 전체를 쓰고, 오른쪽 판례 패널은 아이콘으로 여닫는다 ───────── */
+.results {
+  position: relative;
+}
+
+.grid {
+  --topbar-h: 0px;
+}
+
+.casesToggle {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  .grid {
+    transition: grid-template-columns 0.25s ease;
+  }
+
+  .grid.casesClosed {
+    grid-template-columns: minmax(0, 1fr) 0px;
+  }
+
+  .grid.casesClosed > :nth-child(2) {
+    visibility: hidden;
+    border-left: none;
+  }
+
+  /* 항상 화면 오른쪽 위 같은 자리에 있는 여닫기 아이콘 */
+  .casesToggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--dg-muted);
+    cursor: pointer;
+  }
+
+  .casesToggle:hover {
+    background: var(--dg-chip);
+    color: var(--dg-fg);
+  }
+
+  .casesToggleOn {
+    color: var(--dg-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    transition: none;
+  }
+}
+
+/* 채팅 화면에 들어올 때: 오른쪽 '관련 판례' 패널이 옆에서 부드럽게 들어온다 */
+@media (min-width: 861px) {
+  .grid > :nth-child(2) {
+    animation: casesIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s backwards;
+  }
+}
+
+@keyframes casesIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid > :nth-child(2) {
+    animation: none;
+  }
+}
+
+/* ═════════ 모바일(860px 이하): 채팅이 화면 전체, 판례 패널은 아이콘으로 여는 전체 화면 ═════════ */
+@media (max-width: 860px) {
+  .results {
+    flex: none;
+    height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .results .grid {
+    display: block;
+    height: 100%;
+  }
+
+  .results .grid > :first-child {
+    height: 100%;
+  }
+
+  .results .grid > :nth-child(2) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    background: var(--dg-surface);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .results .grid.casesClosed > :nth-child(2) {
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.3s;
+  }
+
+  .casesToggle {
+    position: fixed;
+    top: 6px;
+    right: 8px;
+    z-index: 60;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--dg-fg);
+    cursor: pointer;
+  }
+
+  .casesToggleOn {
+    color: var(--dg-accent);
+  }
+}

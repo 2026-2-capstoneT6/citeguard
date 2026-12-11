@@ -24,8 +24,8 @@ export const COACH_STEPS: CoachStep[] = [
   },
   {
     target: 'history',
-    title: '질문 히스토리',
-    text: '내가 했던 질문을 확인하고 누르면\n그 위치로 바로 이동해요.',
+    title: '상담 내역',
+    text: '지금 진행 중인 상담이 여기에 표시돼요.\n누르면 대화 맨 위로 이동해요.',
   },
   {
     target: 'composer',

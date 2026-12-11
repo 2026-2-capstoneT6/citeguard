@@ -86,3 +86,43 @@
     transform: rotate(360deg);
   }
 }
+
+/* ───────── 디자인 다듬기: 밝은 바탕 + 남색 진행 표시 ───────── */
+.step:not(:last-child)::after {
+  background: var(--dg-line);
+}
+
+.step.done:not(:last-child)::after {
+  background: var(--color-navy);
+}
+
+.dot {
+  border: 1px solid var(--dg-line);
+  background: var(--dg-surface);
+}
+
+.step.active .dot {
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 5px rgba(31, 58, 99, 0.12);
+}
+
+.step.done .dot {
+  background: var(--color-navy);
+}
+
+.spinner {
+  border-color: rgba(19, 26, 38, 0.14);
+  border-top-color: var(--color-navy);
+}
+
+.text {
+  color: var(--dg-faint);
+}
+
+.step.active .text {
+  color: var(--dg-fg);
+}
+
+.step.done .text {
+  color: var(--dg-muted);
+}

@@ -125,3 +125,13 @@
 .hasActions .chipRow {
   flex-basis: 100%;
 }
+
+/* ───────── 디자인 다듬기: 본문은 밝은 면, 상단 바만 남색 (위저드·로딩·결과 공통) ───────── */
+.app.dark {
+  background: var(--dg-bg);
+}
+
+.topbar.dark {
+  background: #0f1b33;
+  border-bottom: none;
+}

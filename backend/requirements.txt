@@ -7,3 +7,4 @@ pydantic-settings
 python-dotenv
 psycopg[binary]
 sqlalchemy
+mcp<2            # /mcp 서버 (CITEGUARD_MCP=1 일 때만 사용)

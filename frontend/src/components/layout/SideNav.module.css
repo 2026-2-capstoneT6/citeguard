@@ -1,0 +1,227 @@
+/* 시작 화면 왼쪽 사이드바: 접으면 아이콘만(56px), 펼치면 232px */
+.side {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 56px;
+  height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  background: var(--dg-raised);
+  border-right: 1px solid var(--dg-line);
+  transition: width 0.2s ease;
+  overflow: hidden;
+}
+
+.open {
+  width: 232px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin-bottom: 10px;
+}
+
+.open .top {
+  justify-content: space-between;
+  padding-left: 8px;
+}
+
+.brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--dg-fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.open .brand {
+  display: inline-flex;
+}
+
+.logo,
+.toggleLogo {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.toggle {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--dg-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+}
+
+/* 접힌 상태: 버튼 자리에 로고, 올리면 펼치기 아이콘 */
+.toggleIcon,
+.open .toggleLogo,
+.side:not(.open) .toggle:hover .toggleLogo,
+.side:not(.open) .toggle:focus-visible .toggleLogo {
+  display: none;
+}
+
+.open .toggleIcon,
+.side:not(.open) .toggle:hover .toggleIcon,
+.side:not(.open) .toggle:focus-visible .toggleIcon {
+  display: block;
+}
+
+.item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--dg-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.open .item {
+  justify-content: flex-start;
+  padding: 0 10px;
+}
+
+.item:hover {
+  background: var(--dg-chip);
+}
+
+.item svg {
+  flex: none;
+}
+
+.label,
+.chevron {
+  display: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.open .label,
+.open .chevron {
+  display: block;
+}
+
+.chevron {
+  margin-left: auto;
+  color: var(--dg-faint);
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: none;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 0 8px 30px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.history:hover {
+  scrollbar-color: rgba(19, 26, 38, 0.28) transparent;
+}
+
+.empty {
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dg-faint);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.rowBtn {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--dg-muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.rowBtn:hover {
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+}
+
+.rowDelete {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: var(--dg-raised);
+  color: var(--dg-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.row:hover .rowDelete,
+.rowDelete:focus-visible {
+  display: inline-flex;
+}
+
+.rowDelete:hover {
+  color: var(--status-danger);
+}
+
+/* 좁은 화면에서는 사이드바를 빼고 본문만 보여준다 */
+@media (max-width: 860px) {
+  .side {
+    display: none;
+  }
+}

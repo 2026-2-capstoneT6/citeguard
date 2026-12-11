@@ -23,3 +23,14 @@
   color: var(--color-text-muted);
   margin-top: var(--space-sm);
 }
+
+/* 디자인 다듬기 */
+.textarea {
+  border-width: 1px;
+  border-radius: 12px;
+}
+
+.textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(31, 58, 99, 0.14);
+}

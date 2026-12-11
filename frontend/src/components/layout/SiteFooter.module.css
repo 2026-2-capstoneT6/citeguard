@@ -49,3 +49,47 @@
   font-size: var(--fs-caption);
   line-height: var(--lh-body-sm);
 }
+
+/* 디자인 다듬기: 상단 바와 같은 남색 */
+.footer {
+  background: #0f1b33;
+}
+
+/* 새 로고는 남색 한 색이라 어두운 푸터에서는 흰색으로 뒤집어 보여 준다 */
+.logo {
+  filter: brightness(0) invert(1);
+}
+
+/* 랜딩 마무리 구역과 이어지도록 위쪽 둥근 모서리를 없앤다 */
+.footer {
+  border-radius: 0;
+}
+
+/* 푸터 바탕은 처음부터 보이게 두고, 안의 글자만 올라오며 나타난다.
+   (바탕까지 숨기면 위의 어두운 구역과 사이에 흰 화면이 잠깐 보였다가 올라온다) */
+.footer,
+.footer.visible {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  background: #0f1b33;
+}
+
+.inner {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.visible .inner {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

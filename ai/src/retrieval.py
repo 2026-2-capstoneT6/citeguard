@@ -78,7 +78,8 @@ class Hit:
 def _tsquery(terms: list[str]) -> str:
     """핵심어 → `'좌회전':* | '교차로':*`. 특수문자는 제거해 쿼리 주입을 막는다."""
     clean = [t for t in (_SAFE.sub("", t) for t in terms) if len(t) >= 2]
-    return " | ".join(f"'{t}':*" for t in clean) or "''"
+    # 핵심어가 없으면(짧은 자유 서술 등) 아무것도 맞지 않는 말을 넣는다. 빈 문자열 `''` 은 to_tsquery 에서 문법 오류가 난다.
+    return " | ".join(f"'{t}':*" for t in clean) or "'핵심어없음zz'"
 
 
 def hybrid_search(query: Query, *, top_n: int = CANDIDATES, rrf_k: int = RRF_K,

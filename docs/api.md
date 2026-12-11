@@ -15,6 +15,7 @@ FastAPI 실행 시 `/docs`에서 Swagger UI 자동 생성.
 | GET | `/api/cases/{case_no}` | 판례 원문 조회 (병렬 뷰) | FR-12 | MUST |
 | GET | `/api/statutes/{ref_key}` | 법령 조문 조회 | FR-12 | MUST |
 | POST | `/api/consultations/{id}/feedback` | 피드백 · 환각 제보 | FR-14 | SHOULD |
+| POST | `/api/consultations/{id}/messages` | 후속 질문 (이전 답변의 인용 판례를 근거에 포함) | FR-01 | SHOULD |
 | GET | `/health` | 상태 확인 | — | MUST |
 
 MVP는 **무인증**이다. 상담 결과는 `consultation_id`(UUID)를 아는 사람만 접근할 수 있다.
@@ -39,6 +40,7 @@ MVP는 **무인증**이다. 상담 결과는 `consultation_id`(UUID)를 아는 �
 |---|---|---|
 | 400 | `VALIDATION_ERROR` | 필수 필드 누락 (FR-02). `detail`에 누락 필드명 배열 |
 | 404 | `NOT_FOUND` | 판례·법령·상담 없음 |
+| 429 | `RATE_LIMITED` | IP 당 10분에 30회(`RATE_LIMIT_PER_10MIN`)를 넘음. LLM 비용 보호용 |
 | 502 | `LLM_UNAVAILABLE` | LLM API 실패 |
 | 500 | `INTERNAL_ERROR` | 기타 |
 
@@ -214,8 +216,8 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | 값 | 의미 |
 |---|---|
 | `verified_exists` | 공공 법률 DB에서 확인됨 |
-| `not_found` | DB에 없음 → **환각** |
-| `unverifiable` | 수집 범위 밖이라 판정 불가 |
+| `not_found` | **존재할 수 없는 인용** → 환각. 판례는 형식상 불가능한 번호(미래 연도, 일련번호 0 등)일 때, 법령은 조문 전체를 적재한 법령(도로교통법·교통사고처리 특례법·자동차손해배상 보장법)에 없는 조 번호일 때만 쓴다 |
+| `unverifiable` | 수집 범위 밖이라 판정 불가. **DB에 없다고 환각이라 단정하지 않는다** (D-G: 법제처 DB가 1차 지원 범위, 범위 밖은 "현재 지원 범위 밖") |
 
 ### `consistency` — 2단계 정합성 검증
 
@@ -261,6 +263,7 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | `insufficient_evidence` | 근거 문서가 임계값 미만 (D-1) |
 | `uncited_claim_detected` | 인용 없이 단정적 서술이 있음 |
 | `gate_partial_failure` | 검증 일부 실패 (답변 자체는 유효) |
+| `consistency_failed` | 2단계 정합성 판정 실패 (1단계 결과와 답변은 유효, 인용의 consistency 는 `not_checked`) |
 
 ---
 
@@ -307,7 +310,8 @@ data: {"consultation_id": "0f9c2b7e-..."}
 
 ## GET /api/consultations/{id}
 
-이미 생성된 상담 결과를 다시 조회한다. 응답 형식은 `POST /api/consultations`의 `200`과 동일.
+이미 생성된 상담 결과를 다시 조회한다. 응답 형식은 `POST /api/consultations`의 `200`과 동일하고, 입력한 위저드 값을 `input`으로 함께 돌려준다.
+인용은 `consultation_citations`에 저장해 둔 검증 결과(실존·정합성·판정한 문장)를 그대로 돌려준다. 없는 id·형식이 틀린 id는 `404 NOT_FOUND`.
 
 ---
 
@@ -368,6 +372,20 @@ data: {"consultation_id": "0f9c2b7e-..."}
 
 ---
 
+## POST /api/consultations/{id}/messages
+
+후속 질문. 원래 상담의 사고 정보와 답변을 바탕으로 질문 내용과 합쳐 다시 검색·생성하고, 이전 답변이 인용한 판례도 근거에 포함한다.
+첫 답변과 같은 Citation Gate로 인용을 검증한다. 스트리밍은 지원하지 않는다.
+
+```json
+{ "message": "신호가 노란불이었다면요?", "history": [{"role": "user", "text": "..."}, {"role": "ai", "text": "..."}] }
+```
+
+`message`는 500자까지, `history`는 이번 질문 이전의 후속 대화로 마지막 6턴만 쓴다(프론트가 보관). 응답은 `POST /api/consultations`의 `200`에서
+`consultation_id`를 뺀 모양이다. 후속 대화는 아직 저장하지 않는다. 상담이 없으면 `404`, 질문이 비면 `400 VALIDATION_ERROR`.
+
+---
+
 ## GET /health
 
 ```json
@@ -388,3 +406,17 @@ data: {"consultation_id": "0f9c2b7e-..."}
 | D-6 | `consistency`는 v1에서 항상 `not_checked` | Gate v1(Phase 2)은 실존까지만. FE는 v1 시점부터 `not_checked` 분기를 갖춰 둔다 |
 | D-7 | 위저드 선택지 필드(`signal`~`other_movement`)는 **엄격한 열거형 대신 `string`** | FE 실제 연동 중 "선택지에 없는 상황" 자유 입력 요구 확인(2026-10-02). 엄격한 검증보다 입력 유연성이 우선. AI 파트의 질의 생성 로직은 목록 외 값 처리를 고려해야 함 |
 | D-8 | 피드백 `rating`을 추천/비추천(`1`/`-1`)에서 **`1`~`5` 별점**으로 변경 | FE가 결과 화면 개편(3차 멘토링, 2026-11-05)에서 별점 UI(`RatingBar`)로 교체. 2단계 평가(추천/비추천)보다 세분화된 신호가 모델 개선에 더 유용함. DB `feedback.rating`의 `CHECK` 제약도 함께 변경(`BETWEEN 1 AND 5`) |
+
+
+---
+
+## 추가 (2026-12-11, AI 파트가 넣음 — 백엔드 담당 확인 필요)
+
+### POST /api/verify
+붙여 넣은 글의 판례·조문 인용을 Citation Gate 로 검증한다. 요청 `{"text": "..."}` (6,000자까지 사용). 응답: `인용_수`, `실존_확인`, `찾지_못함`, `신뢰도`, `인용[]`(인용, 종류, 실존, 내용_일치, 검사한_문장, 출처), `안내`. 요청 한도는 상담과 같은 IP 제한을 쓴다.
+
+### MCP 서버 `/mcp` (`CITEGUARD_MCP=1` 일 때만)
+Streamable HTTP, 인증 없음. 도구: `verify_citations(text)`, `search_cases(query)`, `get_case(case_no)`, `get_statute(law_name, article)`. 구현 `backend/app/mcp_server.py`.
+
+### 후속 질문 `POST /api/consultations/{id}/messages`
+요청·응답 형식은 그대로다. `FOLLOWUP_MODE=agent` 이면 판례 인용 없이 답하는 경우가 있어 `citations` 가 빈 배열, `trust_band` 가 `unverified` 로 올 수 있다(오류가 아니다).

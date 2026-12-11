@@ -2,6 +2,7 @@ import { Children, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import type { Citation } from '../../types/api';
 import { flexPattern } from '../../lib/citationIndex';
+import { citationGrade } from '../../lib/citationGrade';
 
 interface CitationLinkOptions {
   /** ref_no → 번호. 있으면 판례 인용에 번호 칩을 붙여 오른쪽 '관련 판례' 카드와 연결한다. */
@@ -34,19 +35,35 @@ export function makeCitationComponents(
   const linkify = (node: ReactNode): ReactNode =>
     Children.map(node, (child) => {
       if (typeof child !== 'string') return child;
-      return child.split(splitter).map((part, i) => {
+      const parts = child.split(splitter);
+      // 합쳐진 사건번호('98다14252, 14269')는 뒤에 붙은 번호까지 칩 안에 넣는다. 칩 밖에 숫자만 남아 보이지 않게.
+      const tails: Record<number, string> = {};
+      for (let k = 1; k < parts.length; k += 2) {
+        const isCasePart = entries.find((e) => e.exact.test(parts[k]))?.citation.ref_type === 'court_case';
+        const m = isCasePart ? /^\s*,\s*\d{3,6}(?![0-9가-힣])/.exec(parts[k + 1] ?? '') : null;   // 조문 뒤의 숫자는 건드리지 않는다
+        if (m) {
+          tails[k] = m[0];
+          parts[k + 1] = parts[k + 1].slice(m[0].length);
+        }
+      }
+      return parts.map((part, i) => {
         if (i % 2 === 0) return part;
         const entry = entries.find((e) => e.exact.test(part));
-        if (!entry) return part;
+        if (!entry) return part + (tails[i] ?? '');
         const { citation } = entry;
         const isCase = citation.ref_type === 'court_case';
         const num = isCase ? numbers?.get(citation.ref_no) : undefined;
+        // 칩 색 = 검증 등급. 오른쪽 목록의 배지와 같게, '인용 오류 의심'은 '부분 검증'으로 합쳐 보여준다.
+        const grade = citationGrade(citation);
+        const gradeKey = grade.key === 'contradict' ? 'partial' : grade.key;
         return (
           <button
             key={i}
             type="button"
             className={className}
             data-cite-ref={isCase ? citation.ref_no : undefined}
+            data-grade={gradeKey}
+            title={gradeKey === 'partial' ? '부분 검증' : grade.label}
             data-coach={isCase ? 'chip' : undefined}
             aria-label={num ? `${part} (관련 판례 ${num}번)` : undefined}
             onClick={() => onClick(citation)}
@@ -57,6 +74,7 @@ export function makeCitationComponents(
           >
             {num && <span className={badgeClassName}>{num}</span>}
             {part}
+            {isCase ? (tails[i] ?? '') : ''}
           </button>
         );
       });

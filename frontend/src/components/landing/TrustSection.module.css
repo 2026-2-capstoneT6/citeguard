@@ -1,44 +1,47 @@
+/* 검증 등급 안내 + 마무리 구역. 아래로 갈수록 어두워져 푸터와 이어진다. */
 .section {
-  background: var(--color-canvas-soft);
-  padding: var(--space-section) 0;
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.section.visible {
-  opacity: 1;
-  transform: translateY(0);
+  background: linear-gradient(to bottom, #fff 0, var(--dg-bg) 220px, var(--dg-bg) calc(100% - 520px), #24406f calc(100% - 260px), #0f1b33 100%);
+  padding: var(--space-section) 0 0;
 }
 
 .inner {
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 var(--space-lg);
   text-align: center;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.visible .inner {
+  opacity: 1;
+  transform: none;
+}
+
+.eyebrow {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-navy-soft);
+  margin-bottom: var(--space-sm);
 }
 
 .heading {
-  font-size: var(--fs-h2);
-  font-weight: var(--fw-heading);
-  line-height: var(--lh-heading);
-  padding-bottom: var(--space-lg);
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--dg-fg);
   margin-bottom: var(--space-md);
-  border-bottom: 1px solid var(--color-hairline);
-}
-
-@media (max-width: 640px) {
-  .heading {
-    font-size: var(--fs-h3);
-  }
 }
 
 .sub {
-  font-size: var(--fs-body);
-  color: var(--color-text-muted);
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto var(--space-xl);
-  line-height: var(--lh-body);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--dg-muted);
+  word-break: keep-all;
 }
 
 .grid {
@@ -46,6 +49,64 @@
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-md);
   text-align: left;
+}
+
+/* 등급 상자를 큰 둥근 카드로 (색의 뜻은 그대로) */
+.grid > * {
+  padding: 24px;
+  border: none;
+  border-radius: 24px;
+  min-height: 150px;
+}
+
+.grid > * > :first-child {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.grid > * p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 200px var(--space-lg) 140px;
+  text-align: center;
+}
+
+.closingTitle {
+  font-size: clamp(32px, 4.6vw, 64px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  color: #fff;
+  margin-bottom: var(--space-xl);
+  word-break: keep-all;
+}
+
+.closingCta {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #2f6bff;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.closingCta:hover {
+  background: #4a80ff;
+}
+
+.closingCta:active {
+  transform: scale(0.97);
 }
 
 @media (max-width: 860px) {

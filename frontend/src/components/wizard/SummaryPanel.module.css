@@ -311,3 +311,61 @@
   pointer-events: none;
   cursor: default;
 }
+
+/* ───────── 밝은 요약 패널 (디자인 다듬기): 위저드 오른쪽 카드와 결과 화면 팝업이 함께 쓴다 ───────── */
+.panel,
+.panel.readOnly {
+  --color-ink: var(--dg-fg);
+  --color-ink-soft: #2a3342;
+  --color-on-primary: #ffffff;
+  --color-text-muted: var(--dg-muted);
+  --color-text-faint: var(--dg-faint);
+  --color-canvas: #f8f9fb;
+  --color-canvas-soft: var(--dg-raised);
+  --color-field: var(--dg-surface);
+  --color-hairline: var(--dg-line);
+  --color-accent: var(--color-navy);
+  --color-primary: var(--color-navy);
+
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-line);
+  border-radius: 16px;
+  color: var(--dg-fg);
+  backdrop-filter: none;
+}
+
+.panel {
+  box-shadow: 0 8px 24px -18px rgba(19, 26, 38, 0.35);
+}
+
+.panel.readOnly {
+  box-shadow: none;
+}
+
+.title {
+  font-size: var(--fs-title);
+}
+
+.num {
+  border-width: 1px;
+}
+
+.numOn {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.empty,
+.rows,
+.party,
+.tile,
+.descBox {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+.party:hover,
+.tile:hover,
+.descBox:hover {
+  border-color: var(--color-text-faint);
+}

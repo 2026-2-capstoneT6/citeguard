@@ -230,3 +230,78 @@
   color: #0084ff;
 }
 
+
+/* ───────── 문서형 판례 상세 (디자인 다듬기): 회색 말풍선 대신 구분선으로 나눈 문단 ───────── */
+.body.messenger {
+  padding: var(--space-xs) 20px 20px;
+  gap: 0;
+  background: transparent;
+}
+
+.messenger .section {
+  padding: 14px 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--dg-line);
+  border-radius: 0;
+}
+
+.messenger .section:first-child {
+  border-top: none;
+}
+
+.messenger .section h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dg-faint);
+}
+
+.messenger .section p,
+.messenger .section li {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--dg-fg);
+}
+
+.messenger .jump {
+  background: var(--dg-chip);
+  color: var(--dg-fg);
+}
+
+.messenger .jump:hover {
+  background: var(--dg-chip-hover);
+}
+
+.messenger .sourceLink {
+  color: var(--dg-accent);
+}
+
+.messenger .quoteBtn {
+  padding: 2px 0 2px 12px;
+  background: none;
+  border: none;
+  border-left: 2px solid var(--dg-line);
+  border-radius: 0;
+  color: var(--dg-muted);
+}
+
+.messenger .quoteBtn:hover,
+.messenger .quoteBtn:focus-visible {
+  background: none;
+  border-color: var(--dg-accent);
+  color: var(--dg-fg);
+}
+
+.messenger .quoteGo {
+  color: var(--dg-accent);
+}
+
+/* 스크롤바: 얇게, 스크롤하는 동안에만 보인다 */
+.body.messenger {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.body.messenger[data-scrolling] {
+  scrollbar-color: rgba(19, 26, 38, 0.28) transparent;
+}

@@ -28,6 +28,7 @@ from ai.src.chunking import chunk_case          # noqa: E402
 from ai.src.citation import strip_html           # noqa: E402
 
 CASE_DIR = Path("data/raw/cases")
+EXCLUDED = Path(__file__).resolve().parents[1] / "data" / "corpus_v2_excluded.json"
 SOURCE_URL = "https://www.law.go.kr/LSW/precInfoP.do?precSeq={seq}"
 
 # 교통사고 판별. 수집 검색어가 이미 교통사고 계열이지만 형사·기타가 섞여 있어 표시해 둔다.
@@ -78,16 +79,26 @@ def to_row(d: dict) -> dict:
     }
 
 
+def _excluded() -> set[str]:
+    """코퍼스에서 뺄 사건번호. 본문 검색으로 함께 걸린 무관한 판례 (규칙은 파일 안에 적혀 있다)."""
+    if not EXCLUDED.exists():
+        return set()
+    return {e["case_no"] for e in json.loads(EXCLUDED.read_text(encoding="utf-8"))["excluded"]}
+
+
 def load_rows() -> tuple[list[dict], int]:
     """파일을 읽어 사건번호 기준으로 중복을 제거한다. (행 목록, 제거한 중복 수)"""
     best: dict[str, dict] = {}
     total = 0
+    skip = _excluded()
     for f in sorted(CASE_DIR.glob("*.json")):
         d = unwrap(json.loads(f.read_text(encoding="utf-8")))
         if not d.get("사건번호"):
             continue
-        total += 1
         row = to_row(d)
+        if row["case_no"] in skip:
+            continue
+        total += 1
         cur = best.get(row["case_no"])
         if cur is None or len(row["full_text"] or "") > len(cur["full_text"] or ""):
             best[row["case_no"]] = row

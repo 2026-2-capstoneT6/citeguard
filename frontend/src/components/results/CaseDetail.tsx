@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { CaseDetail as CaseDetailData, Citation, Statute } from '../../types/api';
 import { consistencyLabel, verificationLabel } from '../../lib/labels';
+import { fetchStatute } from '../../lib/api';
 import { VerifyBox } from './VerifyBadge';
 import { MESSENGER_STYLE } from './messengerStyle';
 import styles from './CaseDetail.module.css';
@@ -26,7 +27,23 @@ function ExternalIcon() {
 }
 
 /** '관련 판례' 패널 안의 판례 상세. 검증 배지 → 인용 원문 → 판례 설명 순으로 한 줄로 쭉 스크롤한다. */
-export default function CaseDetail({ citation, caseDetail, statute, onJump }: CaseDetailProps) {
+export default function CaseDetail({ citation, caseDetail, statute: statuteProp, onJump }: CaseDetailProps) {
+  // 조문 인용이면 조문 원문을 서버에서 가져온다 (판례 원문은 부모가 넘겨준다).
+  const isStatute = citation.ref_type === 'statute';
+  const [fetched, setFetched] = useState<Statute | null>(null);
+  useEffect(() => {
+    if (!isStatute || statuteProp) return;
+    let alive = true;
+    fetchStatute(citation.ref_no).then((s) => {
+      if (alive) setFetched(s);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [isStatute, statuteProp, citation.ref_no]);
+  const statute = statuteProp ?? fetched ?? undefined;
+  const statuteOk = isStatute && citation.verification === 'verified_exists';
+
   // 다른 판례로 바뀌면 본문을 맨 위로 되돌린다.
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -36,16 +53,23 @@ export default function CaseDetail({ citation, caseDetail, statute, onJump }: Ca
   return (
     <div className={`${styles.body} ${MESSENGER_STYLE ? styles.messenger : ''}`} ref={bodyRef}>
       {/* 검증 배지: 실존 여부와 내용 일치 여부를 배지 안에서 바로 보여준다 */}
-      <VerifyBox citation={citation}>
+      <VerifyBox citation={citation} heading={statuteOk ? '조문 확인' : undefined}>
         <div className={styles.rows}>
           <div className={styles.row}>
-            <span>① 판례 실존 여부</span>
+            <span>{isStatute ? '① 조문 실존 여부' : '① 판례 실존 여부'}</span>
             <b>{verificationLabel[citation.verification]}</b>
           </div>
-          <div className={styles.row}>
-            <span>② 상담 내용과 판결 내용의 일치 여부</span>
-            <b>{consistencyLabel[citation.consistency === 'contradiction' ? 'neutral' : citation.consistency]}</b>
-          </div>
+          {isStatute ? (
+            <div className={styles.row}>
+              <span>② 조문 원문</span>
+              <b>{statute ? '아래에 표시' : '불러오는 중'}</b>
+            </div>
+          ) : (
+            <div className={styles.row}>
+              <span>② 상담 내용과 판결 내용의 일치 여부</span>
+              <b>{consistencyLabel[citation.consistency === 'contradiction' ? 'neutral' : citation.consistency]}</b>
+            </div>
+          )}
         </div>
       </VerifyBox>
 
@@ -122,7 +146,8 @@ export default function CaseDetail({ citation, caseDetail, statute, onJump }: Ca
           <section className={styles.section}>
             <h4>조문 개요</h4>
             <p>
-              {statute.law_name} {statute.article_no} {statute.paragraph_no} · 시행일 {statute.effective_date}
+              {statute.law_name} {statute.article_no} {statute.paragraph_no ?? ''}
+              {statute.effective_date ? ` · 시행일 ${statute.effective_date}` : ''}
             </p>
           </section>
           <section className={styles.section}>
@@ -156,7 +181,7 @@ export default function CaseDetail({ citation, caseDetail, statute, onJump }: Ca
             </p>
           ) : citation.ref_type === 'statute' ? (
             <p>
-              검색된 판례의 참조조문에 나온 조문이에요. 조문 원문은 아직 연결되지 않아서 법제처 국가법령정보센터에서
+              조문 원문을 불러오는 중이거나, 저희가 적재한 법령 범위 밖의 조문이에요. 법제처 국가법령정보센터에서
               확인해주세요.
             </p>
           ) : (

@@ -129,3 +129,55 @@
   margin-bottom: 0;
   flex: none;
 }
+
+/* ───────── 밝은 위저드 (디자인 다듬기) ───────── */
+.question {
+  letter-spacing: -0.01em;
+}
+
+.opt {
+  border-width: 1px;
+  border-radius: 12px;
+  padding: 14px var(--space-md);
+}
+
+.opt:hover {
+  border-color: var(--color-text-faint);
+}
+
+.opt.selected {
+  border-color: var(--color-accent);
+  background: rgba(31, 58, 99, 0.06);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.optNum {
+  font-variant-numeric: tabular-nums;
+}
+
+.selected .optNum {
+  color: var(--color-accent);
+}
+
+.noteTextarea {
+  border-width: 1px;
+  border-radius: 12px;
+}
+
+.noteTextarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(31, 58, 99, 0.14);
+}
+
+.noteTextareaActive {
+  border-color: var(--color-accent);
+  background: var(--color-canvas);
+}
+
+.scroll {
+  scrollbar-color: rgba(19, 26, 38, 0.2) transparent;
+}
+
+.dense .opt {
+  padding: var(--space-sm) var(--space-md);
+}

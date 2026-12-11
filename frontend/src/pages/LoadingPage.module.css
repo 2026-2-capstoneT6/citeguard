@@ -22,3 +22,12 @@
   color: rgba(255, 255, 255, 0.6);
   margin-bottom: var(--space-xxl);
 }
+
+/* 디자인 다듬기: 밝은 바탕용 글자색 */
+.title {
+  color: var(--dg-fg);
+}
+
+.sub {
+  color: var(--dg-muted);
+}

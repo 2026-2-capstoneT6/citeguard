@@ -35,10 +35,11 @@ uvicorn app.main:app --reload --app-dir backend
 ```bash
 docker run -d --name citeguard-db \
   -e POSTGRES_USER=citeguard -e POSTGRES_PASSWORD=devpassword -e POSTGRES_DB=citeguard \
-  -p 5432:5432 pgvector/pgvector:pg16
+  -p 5432:5432 \
+  -v "$(pwd)/backend/db/init:/docker-entrypoint-initdb.d:ro" pgvector/pgvector:pg16
 ```
 
-초기화 SQL 실행 (Windows/PowerShell 필독):
+위처럼 `backend/db/init` 을 연결하면 컨테이너가 처음 뜰 때 schema 가 만들어집니다. 연결하지 않고 띄웠다면 아래처럼 직접 실행합니다 (Windows/PowerShell):
 
 ```powershell
 docker cp backend/db/init/01_pgvector.sql citeguard-db:/tmp/01_pgvector.sql
