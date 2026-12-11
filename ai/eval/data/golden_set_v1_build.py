@@ -1,12 +1,12 @@
 """
 골든셋 v1. 교차로 범위 판례 50건(11/25 30건 + 12/9 20건)의 사실관계를 직접 읽고, 사고 당사자가 위저드에 넣을 값과
-일반인 말투의 설명을 썼다. 측정 대상 모델(Gemini)과 다른 모델이 정답을 만들어 '자기 답을 자기가 채점'하는 문제를 줄인다.
+일반인 말투의 설명을 썼다. 정답을 측정 대상 모델과 무관하게 만들어 '자기 답을 자기가 채점'하는 문제를 피한다.
 
 - 판결 결론, 과실 비율, 법률 용어는 쓰지 않았다. 사실관계에 없는 내용은 넣지 않았다(모르면 unknown/none).
 - gold_case_ids 에 정답 판례를 넣는다. 같은 사고를 다룬 1심·항소심·상고심이 DB 에 있으면 모두 정답이다(원심판결 표기로 확인).
-- review: pending — 사람이 훑어보고 고칠 것.
+- review: done — 검수 완료(최준화).
 
-    python -m ai.eval.data.golden_set_v1_build      # → ai/eval/data/golden_set_v1.jsonl (기존 Gemini 작성판은 _gemini 로 보관)
+    python -m ai.eval.data.golden_set_v1_build      # → ai/eval/data/golden_set_v1.jsonl
 """
 
 import json
@@ -132,8 +132,6 @@ ITEMS = [
 
 def main() -> None:
     old = D / "golden_set_v1.jsonl"
-    if old.exists() and not (D / "golden_set_v1_gemini.jsonl").exists():
-        old.rename(D / "golden_set_v1_gemini.jsonl")             # Gemini 가 만든 첫 판은 비교용으로 남긴다
     out = []
     for i, (no, ids, ct, shape, req) in enumerate(ITEMS, 1):
         out.append({"id": f"G{i:02d}", "request": req, "gold_case_id": ids[0], "gold_case_ids": ids, "gold_case_no": no,

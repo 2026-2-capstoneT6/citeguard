@@ -1,5 +1,4 @@
-// Mirrors .claude/api_v1.md exactly. Do not call the real API yet —
-// this file only exists so mock data and components share the backend's future shape.
+// Mirrors docs/api.md. Shared by the API client, mock data and components.
 
 // Each of these also accepts free-form text (via the `(string & {})` widening
 // below) because the wizard lets a user type their own words when none of the

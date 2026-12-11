@@ -1,7 +1,6 @@
 import type { CaseDetail } from '../types/api';
 
-// Mock data shaped exactly like the future GET /api/cases/{case_no} response
-// (see .claude/api_v1.md). Content adapted from .claude/traffic-accident-legal-mockup.html.
+// Mock data shaped like the GET /api/cases/{case_no} response (see docs/api.md).
 export const cases: CaseDetail[] = [
   {
     case_no: '2021다12345',

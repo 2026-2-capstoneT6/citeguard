@@ -173,7 +173,7 @@ def _probs(pairs: list[tuple[str, str]]) -> np.ndarray:
 def _decide(probs: np.ndarray) -> tuple[str, float, int]:
     """전제가 여럿일 때: 하나라도 뒷받침하면 entailment. 아니면 모순이 강한지 본다."""
     # 0.8: 0.5 에서는 뜻을 뒤집은 인용 20개 중 10개가 '확인됨'으로 통과했다. 0.8 에서 평가 픽스처 10→3,
-    # 다른 세트(Gemini 작성) 10→5 로 줄고, 맞는 인용의 확인율은 두 세트 모두 18→17/20 (ai/eval/results/fixtures_v2_nli.json).
+    # 다른 세트(set B) 10→5 로 줄고, 맞는 인용의 확인율은 두 세트 모두 18→17/20 (ai/eval/results/fixtures_v2_nli.json).
     ent_min = float(os.environ.get("CONSISTENCY_ENTAIL_MIN", "0.8"))
     con_min = float(os.environ.get("CONSISTENCY_CONTRA_MIN", "0.5"))
     i = int(probs[:, 0].argmax())

@@ -9,7 +9,7 @@ export interface CitationGrade {
   description: string;
 }
 
-// Priority order mirrors .claude/api_v1.md's "인용 신뢰 등급 계산 규칙":
+// Priority order mirrors docs/api.md's "인용 신뢰 등급 계산 규칙":
 // 1) not_found -> 환각, 2) in_context:false -> 인용 오류 의심,
 // 3) verified_exists+contradiction -> 인용 오류 의심,
 // 4) verified_exists+entailment -> 검증 완료, 5) everything else -> 부분 검증.

@@ -4,56 +4,55 @@
 
 ## 범위
 
-- 단계별 상황 입력 위저드 (입력 → 구조화 질의 변환)
-- 답변 · 판례 원문 병렬 뷰 (인용 ↔ 원문 정렬·하이라이트)
-- 실시간 스트리밍 렌더러 (SSE + 마크다운)
-- 신뢰 등급 시각화, 피드백 · 환각 제보 UI
-- 면책 고지 상시 노출
+- 첫 화면(랜딩), 단계별 질문, 결과 화면의 설계와 구현
+- 채팅 화면: 답변 streaming 표시, 이어 묻기, 채팅으로 바로 시작
+- 출처 칩과 관련 판례 목록, 판례·조문 원문 창
+- 검증 등급 표시, 도움말, 별점·의견, 상담 내역
+- 면책 고지 상시 표시, 모바일 화면
 
-## 담당 지표
-
-| 지표 | 의미 |
-|---|---|
-| 위저드 입력 완성률 | 위저드를 시작한 사용자 중 끝까지 제출한 비율 |
-| 사용성 테스트 완료 시간 | 주어진 시나리오를 입력·확인 완료하기까지 걸린 시간 |
-
-## 초기 세팅
-
-아직 스캐폴딩 전이다. 아래로 생성한다:
+## 실행
 
 ```bash
-npm create vite@latest . -- --template react-ts
+cd frontend
 npm install
-npm run dev
+npm run dev        # 개발 서버 http://localhost:5173
+npm run build      # frontend/dist 생성. 백엔드가 이 폴더를 같은 주소에서 제공한다
 ```
 
-- 개발 서버: http://localhost:5173
-- API 주소는 `.env`의 `VITE_API_BASE`로 주입 (기본 http://localhost:8000)
+개발 서버는 `/api` 요청을 `http://localhost:8000` 의 백엔드로 넘긴다 (`vite.config.ts`).
 
-> Vite가 생성하는 `frontend/.gitignore`는 지우지 말 것. 루트 `.gitignore`와 함께 동작한다.
+## 기술
 
-## 참고 문서
+React 19, TypeScript, Vite, react-router, react-markdown. 스타일은 CSS Modules.
 
-- API 스키마: [../docs/api.md](../docs/api.md)
-- 신뢰도 밴드 표시 규칙: [../docs/architecture.md](../docs/architecture.md)
+## 구조
 
-## 확정된 UI 규칙
+```
+frontend/src/
+├─ pages/          LandingPage, WizardPage(단계별 질문), LoadingPage, ResultsPage
+├─ components/
+│  ├─ landing/     첫 화면
+│  ├─ wizard/      단계별 질문
+│  ├─ results/     채팅(ChatPanel), 판례 목록(CaseList), 원문 창(CaseDetail), 검증 표시(VerifyBadge), 별점(RatingBar)
+│  ├─ diagram/     사고 상황 그림
+│  └─ coachmark/   처음 쓰는 사람을 위한 안내
+├─ lib/            API 호출(api.ts), 등급 계산(citationGrade.ts), 상담 내역 보관(sessionStore.ts)
+└─ types/          API 응답 형식
+```
 
-인용 신뢰 등급은 응답에 담겨 오지 않는다. `verification`·`consistency`·`in_context` 세 필드로 **프론트가 계산**한다.
+## 화면 규칙
 
-| 등급 | 조건 | 배지 |
-|---|---|---|
-| 검증 완료 | `verified_exists` + `entailment` | 초록. 클릭 시 원문 병렬 뷰 |
-| 부분 검증 | `verified_exists` + (`neutral` \| `not_checked`), 또는 `unverifiable` | **회색 "확인 필요"** + 사유 툴팁. 숨기지 않는다 |
-| 인용 오류 의심 | `verified_exists` + `contradiction`, 또는 `in_context: false` | 주황 + 경고 아이콘 |
-| 환각 | `not_found` | 빨강 + 경고 |
+**검증 등급은 응답에 담겨 오지 않는다.** 인용마다 오는 `verification`(실존), `consistency`(내용 일치), `in_context`(근거 문서에 있던 인용인가) 세 값으로 화면이 계산한다 (`lib/citationGrade.ts`).
 
-> **중간 발표까지는 `consistency`가 항상 `not_checked`로 온다.** Citation Gate 2단계는 Phase 3에 붙기 때문이다. 지금부터 `not_checked` 분기를 넣어 두면 나중에 고칠 게 없다.
-
-| 그 외 상황 | 표시 |
+| 화면 표시 | 조건 |
 |---|---|
-| `flags`에 `insufficient_evidence` | "관련 판례를 찾지 못했습니다" 안내 배너. 단, `answer` 본문은 그대로 렌더링 |
-| 스트리밍 중 | 인용 배지는 "확인 중" 상태. `citations` 이벤트 수신 후 확정 표시 |
+| 검증 완료 (초록) | 실존 확인 + 내용 일치 |
+| 부분 검증 (회색) | 실존은 확인했으나 내용 일치를 확인하지 못함, 또는 DB 범위 밖이라 실존을 확인할 수 없음 |
+| 표시하지 않음 | DB 에 없는 번호(`not_found`)는 근거로 보여 주지 않는다 |
 
-스트리밍은 `POST /api/consultations` (`stream: true`) → `202`로 받은 id로
-`GET /api/consultations/{id}/stream`을 `EventSource`로 구독하는 2단계 방식이다.
+- 조문 인용은 실존만 확인하고, 누르면 조문 원문을 보여 준다.
+- 합쳐진 사건번호(예: 98다14252, 14269)는 칩 하나로 묶어 보여 준다.
+- streaming 중에는 출처 칩이 "확인 중"이고, 검증 결과 이벤트를 받은 뒤 확정한다.
+- 관련 판례를 찾지 못한 경우(`flags` 의 `insufficient_evidence`) 안내 문구를 보여 준다.
+
+streaming 은 `POST /api/consultations`(`stream: true`)로 받은 id 로 `GET /api/consultations/{id}/stream` 을 `EventSource` 로 구독하는 2단계 방식이다. API 형식은 [../docs/api.md](../docs/api.md) 에 있다.

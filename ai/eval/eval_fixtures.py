@@ -6,7 +6,7 @@
   2단계(정합성): 판결요지에서 만든 (원래 뜻 / 뒤집은 뜻) 문장을 판례와 비교한 판정. NLI 만 쓸 때와
               NLI + LLM 재판정(불확실한 것만)을 같은 문장으로 비교한다. 화면에 내보내는 판정 기준(NLI 의 모순은 neutral 로 낮춤).
 
-    python -m ai.eval.eval_fixtures           # ai/eval/results/fixtures_v1.json
+    python -m ai.eval.eval_fixtures           # ai/eval/results/fixtures_v2_nli.json
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from ai.src.gate import verify_citations                  # noqa: E402
 
 DIR = Path(__file__).parent
 FX = DIR / "data" / "citation_fixtures.json"
-OUT = DIR / "results" / "fixtures_v1.json"
+OUT = DIR / "results" / "fixtures_v2_nli.json"
 
 
 def stage1(items: list[dict]) -> dict:

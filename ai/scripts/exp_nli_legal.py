@@ -10,7 +10,7 @@ Citation Gate 2단계 분류기 실험 (Runpod 에서 실행). LLM 호출 없음
 
     python exp_nli_legal.py --train train.jsonl --eval eval.json --out results.json [--save-dir out]
 
-입력은 홈서버에서 만든다 (학습: 판결요지-주장 쌍 786개, 평가 픽스처에 쓴 판례는 제외 / 평가: 왜곡 쌍 20개 두 세트의 전제 포함).
+입력 (학습: 판결요지-주장 쌍 786개, 평가 픽스처에 쓴 판례는 제외 / 평가: 왜곡 쌍 20개 두 세트의 전제 포함).
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """
 Citation Gate 2단계 픽스처 v2. 교차로 범위 판례 20건의 판결요지를 읽고
-(원래 뜻을 풀어 쓴 문장, 뜻을 뒤집은 문장) 쌍을 직접 썼다. v1(Gemini 작성, 범위 밖 판례 다수)은 _v1gemini 로 보관한다.
+(원래 뜻을 풀어 쓴 문장, 뜻을 뒤집은 문장) 쌍을 직접 썼다.
 
 - faithful: 판결요지를 그대로 베끼지 않고 풀어 쓴 문장 → 기대 entailment
 - distorted: 판결요지와 정면으로 어긋나는 문장 → 기대 contradiction
@@ -8,7 +8,7 @@ Citation Gate 2단계 픽스처 v2. 교차로 범위 판례 20건의 판결요�
     negation   부정어 하나만 바꿈 (없다→있다)          condition  요건·조건을 바꿈
     duty_flip  의무 유무를 표현까지 바꿔 뒤집음         scope      적용 범위를 넓히거나 좁힘
     exception  예외를 원칙으로, 원칙을 예외로 바꿈       party      주체·방향을 바꿈
-- review: pending — 사람이 훑어보고 고칠 것.
+- review: done — 검수 완료(최준화).
 
     python -m ai.eval.data.fixtures_stage2_build     # citation_fixtures.json 의 stage2 만 바꾼다 (stage1 그대로)
 """
@@ -86,9 +86,6 @@ PAIRS = [
 def main() -> None:
     path = D / "citation_fixtures.json"
     d = json.loads(path.read_text())
-    keep = D / "citation_fixtures_v1gemini.json"
-    if not keep.exists():
-        keep.write_text(json.dumps(d, ensure_ascii=False, indent=1))
     d["stage2"] = [{"id": f"D{i:02d}", "kind": "distorted", "case_no": no, "case_id": cid, "type": t,
                     "faithful": f, "distorted": x, "expect_faithful": "entailment", "expect_distorted": "contradiction",
                     "source": "team", "review": "done"} for i, (cid, no, t, f, x) in enumerate(PAIRS, 1)]

@@ -123,6 +123,8 @@ statutes ─────────────┘
 
 ### 1. 하이브리드 검색 (RRF 결합)
 
+> 처음 구현한 방식이고 코드에 남아 있다(`RETRIEVE_MODE=hybrid`). 측정해 보니 vector 검색에 tag re-ranking 과 Cross-encoder 를 더한 쪽이 나아서, 최종 구성은 `RETRIEVE_MODE=vector` 다. 비교 결과는 [evaluation/eval-data-v2.md](evaluation/eval-data-v2.md) 에 있다.
+
 벡터 top-50과 키워드 top-50을 각각 구해 Reciprocal Rank Fusion으로 합친다.
 `k=60`은 RRF 논문의 관례값이며 튜닝 대상이다.
 
@@ -211,7 +213,7 @@ WHERE case_no_norm = regexp_replace($1, '[^0-9가-힣]', '', 'g');
 | `판례상세링크` | `source_url` | |
 
 `<br/>` 외의 HTML 태그나 엔티티는 나타나지 않는다(실측). 따라서 전처리는 `<br/>` 치환과 공백 정리로 충분하다.
-`ai/scripts/fetch_cases.py`로 국가법령정보 공동활용 API 실제 호출 검증(2026-09-14). "교통사고" 검색 결과 총 470건.
+국가법령정보 공동활용 API 를 실제로 호출해 검증(2026-09-14). "교통사고" 검색 결과 총 470건.
 
 ## 결정 대기 항목
 
