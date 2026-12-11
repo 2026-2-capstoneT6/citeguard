@@ -231,6 +231,17 @@ def save_consultation(consultation_id: str, req: ConsultationRequest, answer: st
     conn.close()
 
 
+def _statute_sources(ref_nos: list[str]) -> dict[str, dict]:
+    """저장된 조문 인용의 출처(법령명, 조문 번호, 링크)를 다시 만든다. 출처는 DB 에 저장하지 않는다."""
+    if not ref_nos or _USE_STUB:
+        return {}
+    try:
+        from ai.src.gate import statute_sources
+        return statute_sources(ref_nos)
+    except Exception:
+        return {}
+
+
 @app.get("/api/consultations/{consultation_id}")
 def get_consultation(consultation_id: str):
     """저장된 상담을 다시 불러온다 (api.md MUST). 응답 모양은 POST /api/consultations 와 같고 input 이 더 붙는다."""
@@ -254,10 +265,11 @@ def get_consultation(consultation_id: str):
     if row is None:
         return _error(404, "NOT_FOUND", "상담 기록을 찾을 수 없어요.")
     inp, answer, score, band, flags, retrieved, created = row
+    statute_src = _statute_sources([r[2] for r in cites if r[1] == "statute" and r[4] == "verified_exists"])
     citations = [{"raw": r[0], "ref_type": r[1], "ref_no": r[2], "in_context": r[3], "verification": r[4],
                   "consistency": r[5], "consistency_score": r[6], "claim_text": r[7], "char_offset": r[8],
                   "source": ({"case_no": r[9], "court": r[10], "decided_at": r[11].isoformat() if r[11] else None,
-                              "url": r[12]} if r[9] else None)} for r in cites]
+                              "url": r[12]} if r[9] else statute_src.get(r[2]))} for r in cites]
     return {"consultation_id": consultation_id, "input": inp, "answer": answer, "citations": citations,
             "trust_score": score, "trust_band": band, "flags": flags or [],
             "retrieved_count": (retrieved or {}).get("count"),
@@ -320,7 +332,11 @@ _rate_log: dict[str, deque] = defaultdict(deque)
 
 
 def _client_ip(request: Request) -> str:
-    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "unknown")
+    """접속자 IP. 헤더는 누구나 지어 보낼 수 있으므로, 앞단 프록시가 덮어쓰는 헤더 이름을
+    TRUSTED_IP_HEADER 에 적었을 때만 그 값을 쓴다(예: Cloudflare 터널 뒤 cf-connecting-ip). 기본은 연결의 실제 주소다."""
+    header = os.environ.get("TRUSTED_IP_HEADER", "").strip()
+    value = request.headers.get(header, "").split(",")[0].strip() if header else ""
+    return value or (request.client.host if request.client else "unknown")
 
 
 def _rate_limited(request: Request) -> bool:

@@ -12,17 +12,26 @@ CiteGuard 검증 도구를 MCP 서버로 연다 (CITEGUARD_MCP=1 일 때만, 주
 from __future__ import annotations
 
 import asyncio
+import os
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
+
+# DNS rebinding 보호는 켜 둔다. 기본은 이 컴퓨터에서 온 요청만 받고, 공개 주소로 열 때는 그 호스트 이름을
+# MCP_ALLOWED_HOSTS 에 적는다 (쉼표로 구분. 예: example-8000.proxy.runpod.net).
+_EXTRA_HOSTS = [h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "").split(",") if h.strip()]
+_SECURITY = TransportSecuritySettings(
+    enable_dns_rebinding_protection=True,
+    allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", *_EXTRA_HOSTS],
+    allowed_origins=["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*", *(f"https://{h}" for h in _EXTRA_HOSTS)],
+)
 
 mcp = FastMCP(
     "CiteGuard",
     instructions=("한국 교통사고(교차로 중심) 판례·법령 인용 검증 도구입니다. 법률 답변에 사건번호나 조문이 나오면 "
                   "verify_citations 로 실존 여부와 내용 일치를 확인하세요. 검증 결과는 참고용이며 법률 자문이 아닙니다."),
     stateless_http=True, json_response=True, streamable_http_path="/mcp",
-    # 공개 프록시 주소(…proxy.runpod.net)로 들어오므로 호스트 검사를 끈다
-    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+    transport_security=_SECURITY,
 )
 
 
@@ -49,7 +58,7 @@ def verify_text(text: str) -> dict:
                        "not_checked": "검사 안 함"}.get(c.get("consistency"), c.get("consistency")),
             "검사한_문장": c.get("claim_text"),
             "출처": _source_name(c.get("source")), "출처_URL": (c.get("source") or {}).get("url")} for c in cites]
-    s = summarize(cites, flags)
+    s = summarize(cites, flags, external=True)
     return {"인용_수": len(out), "실존_확인": sum(c.get("verification") == "verified_exists" for c in cites),
             "찾지_못함": sum(c.get("verification") != "verified_exists" for c in cites),
             "신뢰도": s["trust_band"], "인용": out,
