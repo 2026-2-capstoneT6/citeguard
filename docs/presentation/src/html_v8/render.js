@@ -1,9 +1,9 @@
 // src/*.html 을 합쳐 deck.html 을 만들고, Chromium 으로 장별 PNG, PDF, 미리보기 시트를 만든다.
-// 결과는 html/out2 에 덮어쓴다 (아무것도 지우지 않는다).
+// 사용: node render.js <HTML 폴더> <결과 폴더>. 경로는 이 파일이 있는 폴더 기준이다. 결과 폴더의 다른 파일은 지우지 않는다.
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright"), sharp = require("sharp");
-const H = path.join(__dirname, "html"), OUT = path.join(H, process.argv[3] || "out2");
+const H = __dirname, SRC = path.join(H, process.argv[2] || "src8"), OUT = path.join(H, process.argv[3] || "out8");
 (async () => {
-  const html = fs.readdirSync(path.join(H, process.argv[2] || "src")).sort().map(f => fs.readFileSync(path.join(H, process.argv[2] || "src", f), "utf8")).join("\n");
+  const html = fs.readdirSync(SRC).filter(f => f.endsWith(".html")).sort().map(f => fs.readFileSync(path.join(SRC, f), "utf8")).join("\n");   // script.json 같은 다른 파일은 뺀다
   fs.writeFileSync(path.join(H, "deck.html"), html);
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
