@@ -73,7 +73,12 @@ def _sentences(text: str) -> list[tuple[int, int]]:
 
 
 def _clean(text: str, raw: str) -> str:
-    t = _CITE_DECOR.sub(" ", text.replace(raw, "{no}")).replace("{no}", " ") if raw else text
+    if raw:
+        t = text.replace(raw, "{no}")
+        t = re.sub(r"\{no\}\s*,\s*\d{3,6}(?![0-9가-힣])", "{no}", t)   # 합쳐진 사건번호('98다14252, 14269')의 뒤 번호도 함께 뺀다
+        t = _CITE_DECOR.sub(" ", t).replace("{no}", " ")
+    else:
+        t = text
     t = _MARKDOWN.sub("", t).replace("*", "")
     t = re.sub(r"\(\s*(?:참조|참고)?\s*\)", " ", t)                  # 인용 표기를 지우고 남은 빈 괄호
     t = re.sub(r"^[\s:：,·\-()]+|[\s:：,·\-(]+$", "", t)
