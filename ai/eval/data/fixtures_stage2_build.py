@@ -8,7 +8,7 @@ Citation Gate 2단계 픽스처 v2. 교차로 범위 판례 20건의 판결요�
     negation   부정어 하나만 바꿈 (없다→있다)          condition  요건·조건을 바꿈
     duty_flip  의무 유무를 표현까지 바꿔 뒤집음         scope      적용 범위를 넓히거나 좁힘
     exception  예외를 원칙으로, 원칙을 예외로 바꿈       party      주체·방향을 바꿈
-- review: pending — 사람이 훑어보고 고칠 것.
+- review: done — 검수 완료(최준화).
 
     python -m ai.eval.data.fixtures_stage2_build     # citation_fixtures.json 의 stage2 만 바꾼다 (stage1 그대로)
 """

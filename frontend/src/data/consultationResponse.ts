@@ -1,9 +1,8 @@
 import type { ConsultationResponse } from '../types/api';
 
-// Mock data shaped like the future POST /api/consultations response.
-// Per .claude/api_v1.md, the v1 backend always returns consistency: "not_checked" —
-// most citations below follow that, with a few varied (entailment/contradiction/not_found)
-// so every citationGrade() branch is exercised in the UI.
+// Mock data shaped like the POST /api/consultations response (docs/api.md).
+// Citations vary (not_checked/entailment/contradiction/not_found) so every
+// citationGrade() branch is exercised in the UI.
 export const mockConsultationResponse: ConsultationResponse = {
   consultation_id: '0f9c2b7e-3a41-4c8d-9e21-77b0d5a1c3f4',
   answer:

@@ -382,7 +382,7 @@ data: {"consultation_id": "0f9c2b7e-..."}
 ```
 
 `message`는 500자까지, `history`는 이번 질문 이전의 후속 대화로 마지막 6턴만 쓴다(프론트가 보관). 응답은 `POST /api/consultations`의 `200`에서
-`consultation_id`를 뺀 모양이다. 후속 대화는 아직 저장하지 않는다. 상담이 없으면 `404`, 질문이 비면 `400 VALIDATION_ERROR`.
+`consultation_id`를 뺀 모양이다. 후속 대화는 서버에 저장하지 않는다(화면이 보관한다). 상담이 없으면 `404`, 질문이 비면 `400 VALIDATION_ERROR`.
 
 ---
 

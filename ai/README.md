@@ -40,7 +40,7 @@ ai/
 │  ├─ prompt.py llm.py                                                    답변 생성
 │  ├─ citation.py gate.py consistency.py                                  Citation Gate
 │  └─ agent.py                                                            tool-calling harness, 출력 검사
-├─ scripts/    데이터 수집·적재, embedding, NLI 학습 데이터 생성과 학습
+├─ scripts/    데이터 수집·적재, embedding, NLI 분류기 학습
 ├─ eval/       평가 자료(data/), 평가 스크립트, 측정 결과(results/), GPU 서버에서 돌린 스크립트(pod/)
 ├─ data/       수집 범위에서 제외한 판례 목록
 └─ tests/      DB·GPU·LLM 없이 도는 기본 시험
@@ -87,7 +87,7 @@ ai/
 |---|---|
 | `scripts/collect_cases.py` | 법제처 Open API 로 판례 수집 |
 | `scripts/load_cases.py`, `load_statutes.py`, `embed_chunks.py` | 판례·조문 적재, chunk embedding |
-| `scripts/make_nli_data.py`, `exp_nli_legal.py` | NLI 학습 문장 쌍 생성, fine-tuning 과 모델 비교 |
+| `scripts/exp_nli_legal.py` | NLI 분류기 fine-tuning 과 모델 비교 |
 | `eval/exp_search.py`, `exp_search_text.py` | 검색 조건별 비교 (질의 구성, tag re-ranking, Cross-encoder) |
 | `eval/eval_golden.py` | 검색과 답변 평가 (모델 단독 / 검색 / 검색 + Gate) |
 | `eval/eval_fixtures.py` | Citation Gate 1단계 정확도, 2단계 판정 |

@@ -162,12 +162,11 @@ uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
 - **직접 fine-tuning한 NLI 분류기** (`ai/models/mdeberta-base-legal-v1`): 아래 명령으로 다시 만들 수 있습니다. RTX 4090 기준 약 3분입니다.
 
 ```bash
-python ai/scripts/make_nli_data.py                       # 판결요지에서 학습 쌍 생성
 python ai/scripts/exp_nli_legal.py --train train.jsonl --eval eval.json --out results.json --save-dir ai/models
 mv ai/models/*-legal ai/models/mdeberta-base-legal-v1     # 저장 폴더 이름은 "<모델 이름>-legal" 이다
 ```
 
-  입력 파일을 만드는 방법은 두 스크립트의 머리말에 있습니다. 만든 뒤 `.env` 에 `CONSISTENCY_MODEL=ai/models/mdeberta-base-legal-v1` 을 적습니다. 지정하지 않으면 공개 모델을 그대로 씁니다.
+  학습 문장 쌍은 `ai/eval/data/nli_legal_v0.jsonl` 에 있고, 입력 파일 형식은 스크립트 머리말에 있습니다. 만든 뒤 `.env` 에 `CONSISTENCY_MODEL=ai/models/mdeberta-base-legal-v1` 을 적습니다. 지정하지 않으면 공개 모델을 그대로 씁니다.
 
 ### 발표 시연과 같은 구성으로 실행하기
 
