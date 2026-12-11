@@ -39,7 +39,8 @@ export function makeCitationComponents(
       // 합쳐진 사건번호('98다14252, 14269')는 뒤에 붙은 번호까지 칩 안에 넣는다. 칩 밖에 숫자만 남아 보이지 않게.
       const tails: Record<number, string> = {};
       for (let k = 1; k < parts.length; k += 2) {
-        const m = /^\s*,\s*\d{3,6}(?![0-9가-힣])/.exec(parts[k + 1] ?? '');
+        const isCasePart = entries.find((e) => e.exact.test(parts[k]))?.citation.ref_type === 'court_case';
+        const m = isCasePart ? /^\s*,\s*\d{3,6}(?![0-9가-힣])/.exec(parts[k + 1] ?? '') : null;   // 조문 뒤의 숫자는 건드리지 않는다
         if (m) {
           tails[k] = m[0];
           parts[k + 1] = parts[k + 1].slice(m[0].length);
