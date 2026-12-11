@@ -324,7 +324,11 @@ def _client_ip(request: Request) -> str:
 
 
 def _rate_limited(request: Request) -> bool:
-    now, q = time.time(), _rate_log[_client_ip(request)]
+    return _rate_limited_ip(_client_ip(request))
+
+
+def _rate_limited_ip(ip: str) -> bool:
+    now, q = time.time(), _rate_log[ip]
     while q and now - q[0] > _RATE_WINDOW:
         q.popleft()
     if len(q) >= _RATE_MAX:
@@ -505,6 +509,14 @@ def verify_text_api(body: VerifyRequest, request: Request):
 
 if _MCP is not None:                                      # /mcp 는 아래 프론트 서빙(모든 경로)보다 먼저 걸려야 한다
     app.router.routes[0:0] = _MCP.streamable_http_app().routes
+
+    @app.middleware("http")
+    async def _mcp_rate_limit(request: Request, call_next):
+        """/mcp 의 도구 호출도 상담과 같은 IP 당 횟수 제한을 받는다(검색·검증이 같은 GPU 를 쓴다)."""
+        if request.url.path.rstrip("/") == "/mcp" and request.method == "POST" and _rate_limited(request):
+            return JSONResponse(status_code=429, content={"jsonrpc": "2.0", "id": None,
+                                "error": {"code": -32000, "message": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."}})
+        return await call_next(request)
 
 
 # --- 프론트엔드 정적 서빙 (터널 데모용). `npm run build` 로 frontend/dist 가 있을 때만 동작한다. ---

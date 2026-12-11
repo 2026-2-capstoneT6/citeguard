@@ -120,9 +120,10 @@ def _consistency_enabled() -> bool:
     return os.environ.get("CONSISTENCY_ENABLED", "0") == "1"
 
 
-def verify_citations(raw: list[dict], answer: str | None = None) -> tuple[list[dict], list[str]]:
+def verify_citations(raw: list[dict], answer: str | None = None, external: bool = False) -> tuple[list[dict], list[str]]:
     """raw_citations → (검증 결과가 붙은 인용, 추가 flags). DB 오류가 나도 예외를 던지지 않는다.
-    answer 를 주고 CONSISTENCY_ENABLED=1 이면 실존이 확인된 판례 인용에 2단계 정합성을 붙인다."""
+    answer 를 주고 CONSISTENCY_ENABLED=1 이면 실존이 확인된 판례 인용에 2단계 정합성을 붙인다.
+    external=True 는 밖에서 들어온 글(MCP, /api/verify)이다. 근거 문서가 없으므로 DB 에서 찾은 것만 실존으로 본다."""
     flags: list[str] = []
     refs = {_norm(c["ref_no"]) for c in raw if c.get("ref_type") == "court_case"}
     srefs = {c["ref_no"] for c in raw if c.get("ref_type") == "statute"}
@@ -134,7 +135,7 @@ def verify_citations(raw: list[dict], answer: str | None = None) -> tuple[list[d
 
     out = []
     for c in raw:
-        in_context = bool(c.get("in_context", True))
+        in_context = False if external else bool(c.get("in_context", True))
         source = None
         if c.get("ref_type") == "statute":
             hit = sfound.get(c["ref_no"])
