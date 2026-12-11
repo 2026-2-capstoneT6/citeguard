@@ -12,7 +12,7 @@
 청킹·임베딩·디버깅은 전부 로컬 파일 상대로 한다.
 
 실행:
-    export LAW_OC=citeguard
+    export LAW_OC=<발급받은 OC>
 
     # 1) 먼저 소량으로 확인
     python ai/scripts/collect_cases.py --limit 20
@@ -139,7 +139,7 @@ def main() -> None:
     args = ap.parse_args()
 
     if not args.oc:
-        print("LAW_OC가 비어 있다.  export LAW_OC=citeguard")
+        print("LAW_OC가 비어 있다.  export LAW_OC=<발급받은 OC>")
         sys.exit(1)
     if args.delay < 0.5:
         print("[거부] --delay는 0.5초 미만으로 낮출 수 없다. 이용 제한 사유가 된다.")
