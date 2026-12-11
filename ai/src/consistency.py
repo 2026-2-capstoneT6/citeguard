@@ -21,7 +21,7 @@ Citation Gate 2단계 — 인용 정합성. 답변이 판례를 근거로 든 �
   CONSISTENCY_SHOW_CONTRADICTION  1 이면 NLI 의 모순 판정을 그대로 내보낸다 (기본 0: neutral 로 낮춘다)
   CONSISTENCY_LLM          1 이면 NLI 가 확신하지 못한 인용만 LLM 이 다시 판정한다 (기본 0). LLM 이 모순이라 한 것은 그대로 낸다.
   CONSISTENCY_LLM_MIN      NLI 가 '뒷받침'이라 해도 이 값(기본 0.97)보다 확신이 낮으면 LLM 에게 다시 묻는다
-임계값은 사람 판정과 비교해 보정하기 전의 임시값이다.
+entailment 기준 0.8 은 평가 문장 두 세트로 정했다(docs/evaluation/eval-data-v2.md).
 
 모순 판정을 기본으로 낮추는 이유: 학습 없이 쓰는 NLI 모델은 한국어 판결문의 부정 표현('…까지 기대할 수는
 없다' vs '…할 의무는 없다')을 모순으로 잘못 본다(89다카9200 0.80). KLUE NLI 모델은 더 심했다(97다56129
