@@ -1443,7 +1443,8 @@
   transform: translateY(-50%);
   width: 22px;
   height: 22px;
-  display: none;
+  display: inline-flex;
+  opacity: 0;   /* display:none 이면 키보드로 닿지 않는다 */
   align-items: center;
   justify-content: center;
   border: none;
@@ -1455,8 +1456,9 @@
 }
 
 .sessionRow:hover .sessionDelete,
+.sessionRow:focus-within .sessionDelete,
 .sessionDelete:focus-visible {
-  display: inline-flex;
+  opacity: 1;
 }
 
 .sessionDelete:hover {
@@ -1740,7 +1742,7 @@
 
   /* 지우기 버튼은 올려놓기가 없으므로 항상 보인다 */
   .panel.messenger.app .sessionDelete {
-    display: inline-flex;
+    opacity: 1;
   }
 
   /* 팝업(입력 정보·새 상담 확인)은 화면 폭에 맞춘다 */
