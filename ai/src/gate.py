@@ -116,6 +116,25 @@ def _statute_source(ref_no: str) -> dict:
     return {"law_name": law, "article_no": article + (para or "") + (item or ""), "url": None}
 
 
+def statute_sources(ref_nos: list[str]) -> dict[str, dict]:
+    """ref_no → 출처. DB 에 있으면 그 조문의 법령명·번호·링크, 없으면 ref_no 에서 읽어 낸 이름과 번호."""
+    found = _lookup_statutes(set(ref_nos))
+    out = {}
+    for r in ref_nos:
+        if r in found:
+            law, art, para, url, _ = found[r]
+            out[r] = {"law_name": law, "article_no": art + (para or ""), "url": url}
+        else:
+            out[r] = _statute_source(r)
+    return out
+
+
+def _complete_law(ref_no: str) -> bool:
+    """조문 전체를 적재한 법령의 조문인가. '도로교통법 시행령'처럼 이름이 그 법령으로 시작하는 다른 법령은 아니다."""
+    m = _STATUTE_PARTS.match(ref_no)
+    return bool(m) and m.group(1) in _COMPLETE_LAWS
+
+
 def _consistency_enabled() -> bool:
     return os.environ.get("CONSISTENCY_ENABLED", "0") == "1"
 
@@ -143,7 +162,7 @@ def verify_citations(raw: list[dict], answer: str | None = None, external: bool 
                 law, art, para, url, _ = hit
                 verification = "verified_exists"
                 source = {"law_name": law, "article_no": art + (para or ""), "url": url}
-            elif "gate_partial_failure" not in flags and c["ref_no"].startswith(_COMPLETE_LAWS):
+            elif "gate_partial_failure" not in flags and _complete_law(c["ref_no"]):
                 verification = "not_found"                # 전체를 적재한 법령에 없는 조문 번호
             else:
                 verification = "verified_exists" if in_context else "unverifiable"
@@ -182,11 +201,11 @@ def verify_citations(raw: list[dict], answer: str | None = None, external: bool 
     return out, flags
 
 
-def grade(c: dict) -> str:
+def grade(c: dict, external: bool = False) -> str:
     """verified | partial | contradict | halluc. 프론트 citationGrade.ts 와 같은 우선순위."""
     if c["verification"] == "not_found":
         return "halluc"
-    if not c["in_context"]:
+    if not c["in_context"] and not external:        # 밖에서 들어온 글에는 근거 문서가 없어 이 기준을 쓰지 않는다
         return "contradict"
     if c["verification"] == "verified_exists" and c["consistency"] == "contradiction":
         return "contradict"
@@ -198,14 +217,14 @@ def grade(c: dict) -> str:
 _SCORE = {"verified": 1.0, "partial": 0.5, "contradict": 0.25, "halluc": 0.0}
 
 
-def summarize(citations: list[dict], extra_flags: list[str] | None = None) -> dict:
+def summarize(citations: list[dict], extra_flags: list[str] | None = None, external: bool = False) -> dict:
     """상담 단위 trust_score / trust_band / flags (api.md 의 trust_band 표).
     v1 은 consistency 가 not_checked 라 verified 등급이 나오지 않아 band 가 최대 medium 이다."""
     flags = list(extra_flags or [])
     if not citations:
         return {"trust_score": 0.0, "trust_band": "unverified",
                 "flags": ["insufficient_evidence"] + flags}
-    grades = [grade(c) for c in citations]
+    grades = [grade(c, external) for c in citations]
     score = round(sum(_SCORE[g] for g in grades) / len(grades), 2)
     if "halluc" in grades:
         band = "unverified"

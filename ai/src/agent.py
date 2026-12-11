@@ -137,7 +137,7 @@ def _statute(law_name: str, article: str) -> tuple[str, str | None]:
     key = re.sub(r"\s", "", f"{law_name}{article}")
     with psycopg.connect(get_dsn()) as conn:
         row = conn.execute("SELECT ref_key, law_name, article_no, content FROM statutes WHERE ref_key = %s "
-                           "OR ref_key LIKE %s ORDER BY length(ref_key) LIMIT 1", (key, key + "%")).fetchone()
+                           "OR ref_key LIKE %s ORDER BY length(ref_key) LIMIT 1", (key, key + "제%")).fetchone()   # 그 조의 항·호만. 제5조가 제5조의2·제50조로 넘어가지 않게
     if not row:
         return f"'{law_name} {article}' 조문은 자료에 없습니다. 이 조문의 내용을 단정해서 말하지 마세요.", None
     return f"[조문] {row[1]} {row[2]}\n{_cut(row[3], 1500)}", row[0]
