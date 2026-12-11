@@ -35,10 +35,20 @@ export function makeCitationComponents(
   const linkify = (node: ReactNode): ReactNode =>
     Children.map(node, (child) => {
       if (typeof child !== 'string') return child;
-      return child.split(splitter).map((part, i) => {
+      const parts = child.split(splitter);
+      // 합쳐진 사건번호('98다14252, 14269')는 뒤에 붙은 번호까지 칩 안에 넣는다. 칩 밖에 숫자만 남아 보이지 않게.
+      const tails: Record<number, string> = {};
+      for (let k = 1; k < parts.length; k += 2) {
+        const m = /^\s*,\s*\d{3,6}(?![0-9가-힣])/.exec(parts[k + 1] ?? '');
+        if (m) {
+          tails[k] = m[0];
+          parts[k + 1] = parts[k + 1].slice(m[0].length);
+        }
+      }
+      return parts.map((part, i) => {
         if (i % 2 === 0) return part;
         const entry = entries.find((e) => e.exact.test(part));
-        if (!entry) return part;
+        if (!entry) return part + (tails[i] ?? '');
         const { citation } = entry;
         const isCase = citation.ref_type === 'court_case';
         const num = isCase ? numbers?.get(citation.ref_no) : undefined;
@@ -63,6 +73,7 @@ export function makeCitationComponents(
           >
             {num && <span className={badgeClassName}>{num}</span>}
             {part}
+            {isCase ? (tails[i] ?? '') : ''}
           </button>
         );
       });

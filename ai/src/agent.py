@@ -45,7 +45,8 @@ SYSTEM_AGENT = """당신은 CiteGuard 의 교통사고 판례 안내 도우미�
 4. 인사, 용어 풀이, 이전 답변을 쉽게 다시 설명하기, 보험 접수·신고 같은 절차 안내는 도구 없이 바로 답해도 됩니다. 이때 새로운 법적 결론을 단정하지 않습니다.
 5. 사용자가 입력하지 않은 사실은 단정하지 않습니다. 사고와 무관한 질문은 짧게 답하고 상담으로 돌아옵니다.
 6. 답변 전체를 한국어(한글)로만 씁니다. 한자·중국어를 쓰지 않습니다.
-7. 면책 문구("본 답변은 법률 자문이 아니며 …")는 화면에 따로 표시되므로 답변에 쓰지 않습니다."""
+7. 면책 문구("본 답변은 법률 자문이 아니며 …")는 화면에 따로 표시되므로 답변에 쓰지 않습니다.
+8. 첫 답변의 틀을 되풀이하지 않습니다. "당신의 경우", "판례와 법령을 종합하면", "근거 판례와 법령", "확인해 볼 점" 같은 제목을 쓰지 않고, "문장: 사건번호" 꼴의 나열도 쓰지 않습니다. 같은 내용을 두 번 쓰지 않습니다."""
 
 TOOLS = [
     {"type": "function", "function": {
@@ -72,6 +73,28 @@ _CASE_NO = re.compile(r"\d{2,4}\s*[가-힣]{1,3}\s*\d{2,7}")
 
 _STATUTE_REF = re.compile(r"제\s*\d+\s*조")
 _HEDGE = re.compile(r"단정하기 어렵|확인된 판례(만으로는|가 없)|판례로는 확인")
+
+
+_HEAD = re.compile(r"^\s*(?:[-*•]\s*)?(?:#+\s*)?\**\s*(당신의 경우|당신의 상황|판례와 법령을 종합하면|판례와 법령|근거 판례와 법령|확인해 ?볼 ?점)\s*\**\s*:?\s*$")
+_TAIL_CITE = re.compile(r"\s*:\s*((?:\d{2,4}[가-힣]{1,3}\d{2,7})(?:\s*,\s*(?:\d{2,4}[가-힣]{1,3})?\d{2,7})*)\s*\.?\s*$")
+
+
+def _tidy(answer: str) -> str:
+    """이어지는 답변이 첫 답변의 틀을 따라 한 부분을 걷어 낸다.
+    제목 줄(판례와 법령을 종합하면, 근거 판례와 법령 등)을 지우고, 같은 줄이 두 번 나오면 뒤의 것을 지우고,
+    '문장: 사건번호' 꼴은 '문장 (사건번호)' 로 바꾼다. 내용과 사건번호는 건드리지 않는다."""
+    out, seen = [], set()
+    for ln in answer.split("\n"):
+        if _HEAD.match(ln):
+            continue
+        ln = _TAIL_CITE.sub(lambda m: " (" + m.group(1) + ")", ln)
+        key = re.sub(r"[\s*•\-]+", "", ln)
+        if len(key) >= 20:
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append(ln)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
 def _ungrounded(answer: str) -> list[str]:
@@ -191,6 +214,7 @@ def run_followup_agent(req: dict, prev_answer: str, history: list[dict], questio
     # 답변 전체를 다시 쓰게 하면 첫 답변 형식으로 돌아가거나 같은 사건번호를 모든 문장에 붙였다(12/11 시험) → 줄 단위로만 고친다.
     # (후속 답변은 완성본을 한 번에 보내므로, 생성 도중에 끊는 것과 사용자에게 보이는 결과는 같다.)
     forced, fixed, hedged = False, [], []
+    answer = _tidy(answer)
     bad = _ungrounded(answer)
     if bad:
         if not any(x["tool"] == "search_cases" for x in tool_log):
