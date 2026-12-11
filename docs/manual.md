@@ -129,8 +129,8 @@ pip install -r backend/requirements.txt -r ai/requirements.txt
 
 # 2) DB
 docker run -d --name citeguard-db -e POSTGRES_USER=citeguard -e POSTGRES_PASSWORD=devpassword \
-  -e POSTGRES_DB=citeguard -p 5432:5432 pgvector/pgvector:pg16
-psql ... -f backend/db/init/01_pgvector.sql
+  -e POSTGRES_DB=citeguard -p 5432:5432 \
+  -v "$(pwd)/backend/db/init:/docker-entrypoint-initdb.d:ro" pgvector/pgvector:pg16   # 처음 뜰 때 schema 를 만든다
 
 # 3) 판례·법령 수집과 적재 (법제처 API)
 python ai/scripts/collect_cases.py --fulltext --type 민사 --type 형사
@@ -164,6 +164,7 @@ uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
 ```bash
 python ai/scripts/make_nli_data.py                       # 판결요지에서 학습 쌍 생성
 python ai/scripts/exp_nli_legal.py --train train.jsonl --eval eval.json --out results.json --save-dir ai/models
+mv ai/models/*-legal ai/models/mdeberta-base-legal-v1     # 저장 폴더 이름은 "<모델 이름>-legal" 이다
 ```
 
   입력 파일을 만드는 방법은 두 스크립트의 머리말에 있습니다. 만든 뒤 `.env` 에 `CONSISTENCY_MODEL=ai/models/mdeberta-base-legal-v1` 을 적습니다. 지정하지 않으면 공개 모델을 그대로 씁니다.
