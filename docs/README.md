@@ -8,7 +8,6 @@
 | [db-schema.md](db-schema.md) | DB schema |
 | [evaluation/](evaluation/) | 데이터 구성(corpus-v1, v2), 평가 자료와 측정 결과(eval-data-v2), 충실도 표본 |
 | [presentation/](presentation/) | 최종 발표 자료(PDF, PPTX)와 그 원본 |
-| [proposal.md](proposal.md) · [proposal-v3.pdf](proposal-v3.pdf) | 제안서 |
 | [srs.md](srs.md) | 요구사항 명세 |
 
 ## 설계 결정
