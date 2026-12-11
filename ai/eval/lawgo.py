@@ -43,7 +43,9 @@ class Lookup:
                 d = r.json()
                 inner = next(iter(d.values())) if len(d) == 1 else d
                 items = inner.get("prec") or []
-                return [items] if isinstance(items, dict) else items
+                items = [items] if isinstance(items, dict) else items
+                # 응답의 상세 링크에 OC 가 그대로 들어 있다. 캐시 파일에 남지 않게 지운다.
+                return json.loads(json.dumps(items, ensure_ascii=False).replace(f"OC={self.oc}", "OC=OC"))
             except (httpx.TransportError, ValueError):
                 time.sleep(2)
         return None
