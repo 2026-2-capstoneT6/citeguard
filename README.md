@@ -121,7 +121,7 @@ uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
 | API 명세 | [docs/api.md](docs/api.md) |
 | DB schema | [docs/db-schema.md](docs/db-schema.md) |
 | 평가 자료와 측정 결과 | [docs/evaluation/](docs/evaluation/) |
-| 최종 발표 자료와 대본 | [docs/presentation/](docs/presentation/) |
+| 최종 발표 자료 | [docs/presentation/](docs/presentation/) |
 | 제안서, 요구사항 명세 | [docs/proposal.md](docs/proposal.md), [docs/srs.md](docs/srs.md) |
 | AI 모듈 설정 (환경 변수) | [ai/README.md](ai/README.md) |
 | GPU 서버 실행 스크립트 | [deploy/pod/](deploy/pod/) |
