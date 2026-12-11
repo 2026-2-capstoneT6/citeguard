@@ -123,6 +123,8 @@ statutes ─────────────┘
 
 ### 1. 하이브리드 검색 (RRF 결합)
 
+> 처음 구현한 방식이고 코드에 남아 있다(`RETRIEVE_MODE=hybrid`). 측정해 보니 vector 검색에 tag re-ranking 과 Cross-encoder 를 더한 쪽이 나아서, 최종 구성은 `RETRIEVE_MODE=vector` 다. 비교 결과는 [evaluation/eval-data-v2.md](evaluation/eval-data-v2.md) 에 있다.
+
 벡터 top-50과 키워드 top-50을 각각 구해 Reciprocal Rank Fusion으로 합친다.
 `k=60`은 RRF 논문의 관례값이며 튜닝 대상이다.
 

@@ -231,8 +231,8 @@ vehicle_type    car | truck | motorcycle | bicycle | pedestrian
 | `contradiction` | 판결요지가 답변의 주장과 모순됨 → **판시 왜곡** |
 | `not_checked` | 2단계 미수행. 실존 미확인, Gate v1 단계, 또는 **비교할 판결요지·판시사항이 없는 판례** |
 
-> Citation Gate v1(Phase 2, MVP)은 `consistency`를 항상 `not_checked`로 내려보낸다.
-> v2(Phase 3)부터 실제 판정값이 들어간다. **프론트엔드는 v1 시점부터 `not_checked`를 처리할 수 있게 만들어 둘 것.**
+> 2단계는 `CONSISTENCY_ENABLED=1` 일 때 돈다. 꺼져 있으면 `consistency` 는 항상 `not_checked` 다.
+> 판정은 NLI 분류기가 하고, entailment 확률이 0.8 이상일 때만 `entailment` 로 본다. 조문 인용은 실존만 확인한다.
 
 ### 인용 신뢰 등급 — UI 표시 규칙 (D-3, D-5)
 
@@ -403,7 +403,7 @@ data: {"consultation_id": "0f9c2b7e-..."}
 | D-3 | `unverifiable`은 **회색 배지 "확인 필요"** (부분 검증 등급) | 숨기면 근거를 못 보고, 경고색이면 실존 판례를 부당하게 의심하게 됨 |
 | D-4 | MVP는 **무인증**, `consultation_id`(UUID)로만 접근 | 학기 데모 범위. 인증은 확장 항목 |
 | D-5 | Citation Gate는 **2단계**. `verification`(실존) + `consistency`(정합성) 두 필드로 분리 | 실존만으로는 판시 왜곡 인용을 못 잡는다. 등급은 두 필드의 조합으로 파생시켜, 기준이 바뀌어도 과거 기록을 같은 규칙으로 재계산할 수 있게 한다 |
-| D-6 | `consistency`는 v1에서 항상 `not_checked` | Gate v1(Phase 2)은 실존까지만. FE는 v1 시점부터 `not_checked` 분기를 갖춰 둔다 |
+| D-6 | `consistency`는 2단계가 꺼져 있으면 항상 `not_checked` | 2단계는 환경 변수로 켠다. 화면은 `not_checked` 를 "부분 검증"으로 표시한다 |
 | D-7 | 위저드 선택지 필드(`signal`~`other_movement`)는 **엄격한 열거형 대신 `string`** | FE 실제 연동 중 "선택지에 없는 상황" 자유 입력 요구 확인(2026-10-02). 엄격한 검증보다 입력 유연성이 우선. AI 파트의 질의 생성 로직은 목록 외 값 처리를 고려해야 함 |
 | D-8 | 피드백 `rating`을 추천/비추천(`1`/`-1`)에서 **`1`~`5` 별점**으로 변경 | FE가 결과 화면 개편(3차 멘토링, 2026-11-05)에서 별점 UI(`RatingBar`)로 교체. 2단계 평가(추천/비추천)보다 세분화된 신호가 모델 개선에 더 유용함. DB `feedback.rating`의 `CHECK` 제약도 함께 변경(`BETWEEN 1 AND 5`) |
 
