@@ -26,20 +26,29 @@ mcp = FastMCP(
 )
 
 
+def _source_name(src: dict | None) -> str | None:
+    """판례는 사건번호(법원), 조문은 법령명과 조문 번호."""
+    if not src:
+        return None
+    if src.get("case_no"):
+        return src["case_no"] + (f" ({src['court']})" if src.get("court") else "")
+    return " ".join(x for x in (src.get("law_name"), src.get("article_no")) if x) or None
+
+
 def verify_text(text: str) -> dict:
     """글에서 인용을 뽑아 Citation Gate(1단계 실존, 켜져 있으면 2단계 정합성)로 검증한다."""
     from ai.src.citation import extract_citations
     from ai.src.gate import summarize, verify_citations
     text = (text or "")[:6000]
     raw = extract_citations(text)
-    cites, flags = verify_citations(raw, text)
+    cites, flags = verify_citations(raw, text, external=True)
     label = {"verified_exists": "실존 확인", "not_found": "DB에서 찾지 못함", "unverifiable": "확인 불가 (DB에 없는 번호)"}
     out = [{"인용": c.get("raw"), "종류": "판례" if c.get("ref_type") == "court_case" else "법령",
             "실존": label.get(c.get("verification"), c.get("verification")),
             "내용_일치": {"entailment": "일치", "neutral": "확인 필요", "contradiction": "모순 의심",
                        "not_checked": "검사 안 함"}.get(c.get("consistency"), c.get("consistency")),
             "검사한_문장": c.get("claim_text"),
-            "출처": (c.get("source") or {}).get("title") or (c.get("source") or {}).get("law_name")} for c in cites]
+            "출처": _source_name(c.get("source")), "출처_URL": (c.get("source") or {}).get("url")} for c in cites]
     s = summarize(cites, flags)
     return {"인용_수": len(out), "실존_확인": sum(c.get("verification") == "verified_exists" for c in cites),
             "찾지_못함": sum(c.get("verification") != "verified_exists" for c in cites),
