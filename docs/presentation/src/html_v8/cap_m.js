@@ -1,6 +1,6 @@
 // 모바일 화면을 다시 캡처한다 (첫 화면은 그림이 뜰 때까지 기다리고, 질문 화면은 안내 창을 닫은 뒤).
 const { chromium } = require("playwright"), path = require("path");
-const U = "https://tdp17jyrxog312-8000.proxy.runpod.net", OUT = path.join(__dirname, "html/img/app");
+const U = "https://tdp17jyrxog312-8000.proxy.runpod.net", OUT = path.join(__dirname, "img/app");
 (async () => {
   const b = await chromium.launch();
   const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: "ko-KR", isMobile: true, hasTouch: true });

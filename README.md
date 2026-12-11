@@ -78,7 +78,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt -r ai/requirements.txt
 
 docker run -d --name citeguard-db -e POSTGRES_USER=citeguard -e POSTGRES_PASSWORD=devpassword \
-  -e POSTGRES_DB=citeguard -p 5432:5432 pgvector/pgvector:pg16
+  -e POSTGRES_DB=citeguard -p 5432:5432 \
+  -v "$(pwd)/backend/db/init:/docker-entrypoint-initdb.d:ro" pgvector/pgvector:pg16   # 처음 뜰 때 schema 를 만든다
 
 python ai/scripts/collect_cases.py --fulltext --type 민사 --type 형사
 python ai/scripts/load_cases.py && python ai/scripts/load_statutes.py && python ai/scripts/embed_chunks.py

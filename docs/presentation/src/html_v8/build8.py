@@ -1,7 +1,7 @@
 # 7차안(src7)의 장을 본문과 부록으로 다시 나누고, 본문 대본을 15분 분량으로 바꿔 src8 을 만든다.
 import re, glob, json, os
 
-H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "html")
+H = os.path.dirname(os.path.abspath(__file__))
 head = open(f"{H}/src7/00_head.html", encoding="utf8").read()
 body = "".join(open(f, encoding="utf8").read() for f in sorted(glob.glob(f"{H}/src7/[1-4]*.html")))
 body, tail = body.split("<script>", 1)

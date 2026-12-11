@@ -1,6 +1,6 @@
 // 단계별 질문 진행 화면과 이어 묻기 화면을 캡처한다.
 const { chromium } = require("playwright"), path = require("path");
-const U = "https://tdp17jyrxog312-8000.proxy.runpod.net", OUT = path.join(__dirname, "html/img/app");
+const U = "https://tdp17jyrxog312-8000.proxy.runpod.net", OUT = path.join(__dirname, "img/app");
 const shot = (pg, n) => pg.screenshot({ path: path.join(OUT, n + ".png") }).then(() => console.log("shot", n));
 const ok = async pg => { const b = pg.getByText("확인했습니다"); if (await b.count()) { await b.first().click(); await pg.waitForTimeout(500); } const s = pg.getByText("건너뛰기"); if (await s.count()) { await s.first().click().catch(() => {}); await pg.waitForTimeout(300); } };
 const bottom = pg => pg.evaluate(() => document.querySelectorAll("*").forEach(e => { if (e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY.match(/auto|scroll/)) e.scrollTop = e.scrollHeight; }));

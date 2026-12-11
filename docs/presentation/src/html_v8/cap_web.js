@@ -1,6 +1,6 @@
 // 외부 자료(법령 원문, 논문 첫 화면)와 기술 로고를 받아 둔다.
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
-const OUT = path.join(__dirname, "html/img/web"); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.join(__dirname, "img/web"); fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1.5, locale: "ko-KR" });
