@@ -97,6 +97,14 @@ def _law_before(text: str, end: int) -> tuple[str, int] | None:
     return None
 
 
+def _blank(text: str) -> str:
+    """태그와 판례집 표기를 같은 길이의 공백으로 바꾼다. 글자 위치가 원문과 같아야 char_offset 으로
+    원문의 문장을 다시 찾을 수 있다."""
+    if not text:
+        return ""
+    return _TAG.sub(lambda m: " " * len(m.group()), text)
+
+
 def strip_html(text: str) -> str:
     """법제처 응답의 <br/>를 개행으로 바꾸고 잔여 태그를 제거한다."""
     if not text:
@@ -128,7 +136,7 @@ def normalize_statute(law: str, article: str, para: str | None,
 
 def extract_case_numbers(text: str) -> list[dict]:
     """사건번호를 추출한다. 반환 순서는 본문 등장 순서."""
-    clean = _REPORTER.sub(" ", strip_html(text))
+    clean = _REPORTER.sub(lambda m: " " * len(m.group()), _blank(text))
     out, seen = [], set()
     pos = 0
     while (m := _CASE_NO.search(clean, pos)):
@@ -154,7 +162,7 @@ def extract_case_numbers(text: str) -> list[dict]:
 
 def extract_statutes(text: str) -> list[dict]:
     """법조문을 추출한다."""
-    clean = strip_html(text)
+    clean = _blank(text)
     out, seen = [], set()
     for m in _ARTICLE.finditer(clean):
         found = _law_before(clean, m.start())

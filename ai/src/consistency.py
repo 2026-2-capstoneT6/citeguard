@@ -233,9 +233,9 @@ def judge_claim(claim: str, premises: list[tuple[str, str]]) -> dict:
         else:
             judged_by = "nli_llm_failed"                    # LLM 호출이 실패해 NLI 판정이 그대로 남았다 (평가에서 센다)
     shown = verdict
-    if (verdict == "contradiction" and judged_by == "nli"
+    if (verdict == "contradiction" and judged_by.startswith("nli")
             and os.environ.get("CONSISTENCY_SHOW_CONTRADICTION", "0") != "1"):
-        shown, score = "neutral", float(probs[k, 1])         # NLI 의 모순은 믿기 어려워 내리고, LLM 의 모순만 낸다
+        shown, score = "neutral", float(probs[k, 1])         # NLI 의 모순은 믿기 어려워 내리고, LLM 의 모순만 낸다 (LLM 호출이 실패해 NLI 판정이 남은 경우도 같다)
     return {"consistency": shown, "consistency_score": round(score, 3), "model_verdict": verdict, "nli_verdict": nli,
             "judged_by": judged_by, "claim_text": claim, "premise_source": premises[k][0]}
 
