@@ -53,3 +53,11 @@ CLAUDE.md
 .cursor/
 .aider*
 .github/copilot-instructions.md
+
+# 발표 준비용 내부 자료 (저장소에 올리지 않음)
+docs/presentation/*답변집*
+docs/presentation/발표_대본*
+ai/eval/pod/demo_inputs.py
+ai/eval/results/pod_raw/
+docs/presentation-notes.md
+docs/mentoring/
